@@ -1,0 +1,75 @@
+import os
+from pathlib import Path
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+
+from app.database import engine, Base, SessionLocal
+from app.models import RegulatoryRule
+from app.engines.regulatory_engine import FDA_CDSCO_RULES
+from app.api import cases, documents, regulatory, findings, audit, reports, analytical, admin_rules
+
+# Initialize Database Schema
+Base.metadata.create_all(bind=engine)
+
+# Seed Regulatory Rules if table is empty
+def seed_regulatory_rules():
+    db = SessionLocal()
+    try:
+        count = db.query(RegulatoryRule).count()
+        if count == 0:
+            for r in FDA_CDSCO_RULES:
+                db.add(RegulatoryRule(
+                    authority=r["authority"],
+                    regulation_code=r["regulation_code"],
+                    title=r["title"],
+                    section=r["section"],
+                    document_type_applied=r["document_type_applied"],
+                    requirement_text=r["requirement_text"],
+                    mandatory_fields=r["mandatory_fields"],
+                    severity_if_missing=r["severity_if_missing"],
+                    is_active=True
+                ))
+            db.commit()
+    finally:
+        db.close()
+
+seed_regulatory_rules()
+
+app = FastAPI(
+    title="AdversIQ Pro - Pharmaceutical Verification Platform",
+    description="Web-based regulatory and laboratory data verification platform for HPLC, TLC, and Cross-Document validation.",
+    version="1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# API Routers
+app.include_router(cases.router, prefix="/api/v1")
+app.include_router(documents.router, prefix="/api/v1")
+app.include_router(regulatory.router, prefix="/api/v1")
+app.include_router(findings.router, prefix="/api/v1")
+app.include_router(audit.router, prefix="/api/v1")
+app.include_router(reports.router, prefix="/api/v1")
+app.include_router(analytical.router, prefix="/api/v1")
+app.include_router(admin_rules.router, prefix="/api/v1")
+
+# Static frontend assets
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+STATIC_DIR.mkdir(exist_ok=True)
+
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+@app.get("/")
+def read_root():
+    index_file = STATIC_DIR / "index.html"
+    if index_file.exists():
+        return FileResponse(str(index_file))
+    return {"message": "AdversIQ Pro API running. Access frontend at /static/index.html or API docs at /docs"}

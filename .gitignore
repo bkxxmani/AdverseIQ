@@ -1,0 +1,31 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+adversiq.db
+
+# User uploads & runtime cache
+uploads/*
+!uploads/.gitkeep
+scratch/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editor directories and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
