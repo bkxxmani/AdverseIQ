@@ -153,6 +153,7 @@ def format_single_diagnostic(finding: Any) -> Dict[str, Any]:
     clause = f_dict.get("rule_clause") or f_dict.get("decision_impact") or "Statutory Monograph Standard"
     formula = f_dict.get("recalculated_formula") or f_dict.get("formula")
     inputs = f_dict.get("inputs_evaluated") or f_dict.get("inputs")
+    reason = f_dict.get("reason")
 
     val_a = f_dict.get("value_a")
     val_b = f_dict.get("value_b")
@@ -202,6 +203,14 @@ def format_single_diagnostic(finding: Any) -> Dict[str, Any]:
     if clause:
         raw_block += f"   = clause:   {clause}\n"
 
+    # Highlighted REASON and IMPACT — the actual cause and consequence
+    reason = f_dict.get("reason")
+    impact = f_dict.get("decision_impact")
+    if reason:
+        raw_block += f"   ! reason:   {reason}\n"
+    if impact:
+        raw_block += f"   ! impact:   {impact}\n"
+
     return {
         "code": meta["code"],
         "level": meta["level"],
@@ -217,6 +226,8 @@ def format_single_diagnostic(finding: Any) -> Dict[str, Any]:
         "clause": clause,
         "formula": formula,
         "inputs": inputs,
+        "reason": reason,
+        "impact": impact,
         "value_a": val_a,
         "value_b": val_b,
         "rendered_block": raw_block.strip()

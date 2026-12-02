@@ -3,489 +3,470 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AdversIQ Pro - Pharmaceutical Regulatory Verification & Document Consistency Platform</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Google Fonts: Inter -->
+  <title>AdversIQ Pro — Pharmaceutical Regulatory Verification</title>
+
+  <!-- Tabler Core CSS & Tabler Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.5/dist/css/tabler.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+  <!-- Google Fonts: 6-Font Typography System -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Custom Tabler Overrides & Flashy Error Cards -->
+  <link rel="stylesheet" href="/static/style.css?v=5.0">
 </head>
-<body class="bg-slate-50 text-slate-900 font-sans antialiased h-screen flex flex-col overflow-hidden">
+<body class="layout-fluid">
+  <div class="page">
 
-  <!-- TOP NAVIGATION BAR -->
-  <header class="bg-slate-900 text-white h-14 px-6 flex items-center justify-between shadow-md z-30 shrink-0">
-    <div class="flex items-center space-x-3">
-      <div class="w-8 h-8 rounded bg-teal-600 flex items-center justify-center font-bold text-white tracking-wider">
-        <i class="fa-solid fa-microscope text-sm"></i>
-      </div>
-      <div>
-        <span class="font-bold text-lg tracking-tight text-white">AdversIQ <span class="text-teal-400 font-semibold">Pro</span></span>
-        <span class="text-xs text-emerald-400 ml-2 border-l border-slate-700 pl-2 hidden sm:inline font-mono"><i class="fa-solid fa-shield-check mr-1"></i> FDA 21 CFR & USP Strict Mode</span>
-      </div>
-    </div>
-
-    <!-- Right Controls: Role Switcher & Actions -->
-    <div class="flex items-center space-x-3">
-      <!-- Role Toggle Button -->
-      <button onclick="openModal('modal-login-role')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3 py-1.5 rounded font-medium border border-slate-700 flex items-center transition shadow-xs">
-        <i class="fa-solid fa-user-shield text-teal-400 mr-1.5"></i>
-        <span id="top-role-label">Mode: User (QA Analyst)</span>
-        <i class="fa-solid fa-chevron-down text-[10px] ml-1.5 text-slate-400"></i>
-      </button>
-
-      <div class="h-6 w-px bg-slate-700"></div>
-
-      <!-- Action Button (Context Sensitive) -->
-      <div id="top-action-container">
-        <button onclick="switchTab('upload')" class="user-only bg-teal-600 hover:bg-teal-500 text-white text-xs px-3.5 py-1.5 rounded font-semibold flex items-center transition shadow-sm">
-          <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Upload Report
+    <!-- ============================================================ -->
+    <!-- TABLER VERTICAL SIDEBAR (CONTRASTING SLATE-NAVY)             -->
+    <!-- ============================================================ -->
+    <aside class="navbar navbar-vertical navbar-expand-lg sidebar-contrasting" data-bs-theme="dark">
+      <div class="container-fluid">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
         </button>
-        <button onclick="switchTab('admin-books')" class="admin-only hidden bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3.5 py-1.5 rounded font-semibold flex items-center transition shadow-sm">
-          <i class="fa-solid fa-book-medical mr-1.5"></i> Upload Rule Book
-        </button>
-      </div>
 
-      <div class="h-6 w-px bg-slate-700"></div>
-
-      <!-- Active User Profile Pill -->
-      <div class="flex items-center space-x-2 text-xs text-slate-300">
-        <div id="user-avatar-badge" class="w-7 h-7 rounded-full bg-slate-800 text-teal-300 flex items-center justify-center font-semibold text-xs border border-teal-500/30">
-          QA
-        </div>
-        <div class="hidden md:block">
-          <div id="user-display-name" class="font-medium text-slate-200">Analytical QA Analyst</div>
-          <div id="user-display-email" class="text-[10px] text-teal-400 font-mono">qa_analyst@adversiq.local</div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- MAIN WRAPPER (SIDEBAR + WORKSPACE) -->
-  <div class="flex-1 flex overflow-hidden">
-
-    <!-- LEFT SIDEBAR -->
-    <aside class="w-64 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 text-slate-300 text-xs">
-      
-      <!-- USER (ANALYST) SIDEBAR NAVIGATION -->
-      <div id="sidebar-user-nav" class="p-3">
-        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-3 mb-2 flex items-center justify-between">
-          <span>Analyst Workspace</span>
-          <span id="sidebar-jurisdiction-mode-badge" class="text-[10px] bg-teal-900/60 text-teal-300 px-1.5 py-0.2 rounded font-mono font-bold">FDA MODE</span>
-        </div>
-        <nav class="space-y-1">
-          <a href="#" data-tab="upload" class="nav-item flex items-center px-3 py-2.5 rounded text-slate-200 hover:bg-slate-800 transition active">
-            <i class="fa-solid fa-microscope w-5 text-teal-400 mr-2"></i> <span id="sidebar-studio-nav-label">FDA Verification Studio</span>
+        <!-- Brand -->
+        <div class="navbar-brand navbar-brand-autodark py-3 px-2">
+          <a href="#" onclick="switchTab('upload'); return false;" class="d-flex align-items-center text-decoration-none gap-2">
+            <span class="avatar avatar-sm bg-indigo text-white rounded-2 shadow-sm">
+              <i class="ti ti-microscope fs-2"></i>
+            </span>
+            <div>
+              <div class="font-display fw-bold text-white fs-3 lh-1">AdversIQ <span class="text-indigo">Pro</span></div>
+              <div class="text-secondary fs-5 font-mono">Compliance Engine</div>
+            </div>
           </a>
-          <a href="#" data-tab="audit" class="nav-item flex items-center px-3 py-2.5 rounded text-slate-300 hover:bg-slate-800 transition">
-            <i class="fa-solid fa-shield-halved w-5 text-purple-400 mr-2"></i> ALCOA+ Audit Trail
-          </a>
-        </nav>
+        </div>
 
-        <div class="mt-6 p-3 bg-slate-800/60 border border-slate-700/50 rounded-lg text-[11px] text-slate-400 space-y-1.5">
-          <div class="font-semibold text-slate-200 flex items-center">
-            <i class="fa-solid fa-check-double text-teal-400 mr-1.5"></i> Regulatory Scope
+        <div class="collapse navbar-collapse" id="sidebar-menu">
+          <!-- USER NAVIGATION -->
+          <div id="sidebar-user-nav" class="w-100 pt-2">
+            <div class="px-3 mb-2 d-flex align-items-center justify-content-between">
+              <span class="text-uppercase text-secondary fw-bold fs-5 font-saas">Workspace</span>
+              <span id="sidebar-jurisdiction-mode-badge" class="badge bg-indigo-lt font-mono">FDA</span>
+            </div>
+            <ul class="navbar-nav pt-lg-1">
+              <li class="nav-item">
+                <a class="nav-link active" href="#" data-tab="upload">
+                  <span class="nav-link-icon d-md-none d-lg-inline-block">
+                    <i class="ti ti-microscope text-indigo"></i>
+                  </span>
+                  <span class="nav-link-title" id="sidebar-studio-nav-label">FDA Verification Studio</span>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#" data-tab="audit">
+                  <span class="nav-link-icon d-md-none d-lg-inline-block">
+                    <i class="ti ti-shield-check text-azure"></i>
+                  </span>
+                  <span class="nav-link-title">ALCOA+ Audit Trail</span>
+                </a>
+              </li>
+            </ul>
+
+            <div class="mt-4 mx-2 p-3 rounded-3 border" style="background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08) !important;">
+              <div class="fw-semibold text-white fs-5 mb-1 d-flex align-items-center gap-1">
+                <i class="ti ti-checks text-indigo"></i> Active Scope
+              </div>
+              <div class="text-secondary fs-5 lh-base" id="sidebar-scope-text">
+                Enforcing <strong class="text-white">US FDA 21 CFR</strong> (Part 11, § 211.165, § 211.194) and <strong class="text-white">USP &lt;621&gt;</strong>.
+              </div>
+              <div class="text-muted fs-5 font-mono mt-1" id="sidebar-scope-subtext">
+                &bull; CDSCO / IP rules filtered out
+              </div>
+            </div>
           </div>
-          <div class="text-[10px] text-slate-300 leading-relaxed" id="sidebar-scope-text">
-            Strictly enforcing <strong class="text-teal-300">US FDA 21 CFR</strong> (Part 11, § 211.165, § 211.194) and <strong class="text-teal-300">USP &lt;621&gt;</strong>.
+
+          <!-- ADMIN NAVIGATION -->
+          <div id="sidebar-admin-nav" class="w-100 pt-2 hidden">
+            <div class="px-3 mb-2 d-flex align-items-center justify-content-between">
+              <span class="text-uppercase text-secondary fw-bold fs-5 font-saas">Administration</span>
+              <span class="badge bg-indigo-lt font-mono">ADMIN</span>
+            </div>
+            <ul class="navbar-nav pt-lg-1">
+              <li class="nav-item">
+                <a class="nav-link" href="#" data-tab="admin-books">
+                  <span class="nav-link-icon"><i class="ti ti-books text-indigo"></i></span>
+                  <span class="nav-link-title">Rule Books &amp; Ingestion</span>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#" data-tab="admin-chunking">
+                  <span class="nav-link-icon"><i class="ti ti-layers-intersect text-azure"></i></span>
+                  <span class="nav-link-title">Chunking Workbench</span>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#" data-tab="admin-catalog">
+                  <span class="nav-link-icon"><i class="ti ti-list-check text-amber"></i></span>
+                  <span class="nav-link-title">Active Rule Catalog</span>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#" data-tab="audit">
+                  <span class="nav-link-icon"><i class="ti ti-shield-check text-azure"></i></span>
+                  <span class="nav-link-title">System Audit Log</span>
+                </a>
+              </li>
+            </ul>
           </div>
-          <div class="text-[9px] text-amber-300/80 font-mono" id="sidebar-scope-subtext">
-            &bull; CDSCO / IP rules filtered out
+
+          <!-- Sidebar Footer -->
+          <div class="mt-auto p-3 border-top d-flex align-items-center justify-content-between fs-5 text-secondary" style="border-color: rgba(255,255,255,0.08) !important;">
+            <span>Stateless Engine</span>
+            <span class="badge bg-indigo-lt d-inline-flex align-items-center gap-1">
+              <span class="status-dot status-dot-animated bg-indigo"></span> Ready
+            </span>
           </div>
         </div>
-      </div>
-
-      <!-- ADMIN (REGULATORY MASTER) SIDEBAR NAVIGATION -->
-      <div id="sidebar-admin-nav" class="p-3 hidden">
-        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-3 mb-2 flex items-center justify-between">
-          <span>Admin & Rules</span>
-          <span class="text-[10px] bg-indigo-900/60 text-indigo-300 px-1.5 py-0.2 rounded font-mono">ADMIN</span>
-        </div>
-        <nav class="space-y-1">
-          <a href="#" data-tab="admin-books" class="nav-item flex items-center px-3 py-2.5 rounded text-slate-200 hover:bg-slate-800 transition">
-            <i class="fa-solid fa-file-pdf w-5 text-indigo-400 mr-2"></i> Rule Books & Ingestion
-          </a>
-          <a href="#" data-tab="admin-chunking" class="nav-item flex items-center px-3 py-2.5 rounded text-slate-300 hover:bg-slate-800 transition">
-            <i class="fa-solid fa-layer-group w-5 text-teal-400 mr-2"></i> Chunking Workbench
-          </a>
-          <a href="#" data-tab="admin-catalog" class="nav-item flex items-center px-3 py-2.5 rounded text-slate-300 hover:bg-slate-800 transition">
-            <i class="fa-solid fa-list-check w-5 text-amber-400 mr-2"></i> Active Rule Catalog
-          </a>
-          <a href="#" data-tab="audit" class="nav-item flex items-center px-3 py-2.5 rounded text-slate-300 hover:bg-slate-800 transition">
-            <i class="fa-solid fa-shield-halved w-5 text-purple-400 mr-2"></i> System Audit Log
-          </a>
-        </nav>
-      </div>
-
-      <!-- Bottom Engine Status -->
-      <div class="mt-auto p-3 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
-        <span>Deterministic Rule Engine</span>
-        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1 animate-pulse"></span> Active
-        </span>
       </div>
     </aside>
 
-    <!-- MAIN WORKSPACE -->
-    <main class="flex-1 overflow-y-auto bg-slate-50 p-6" id="workspace-content">
+    <!-- ============================================================ -->
+    <!-- MAIN PAGE WRAPPER                                            -->
+    <!-- ============================================================ -->
+    <div class="page-wrapper">
 
-      <!-- ============================================================ -->
-      <!-- UNIFIED USER WORKSPACE: FDA / CDSCO VERIFICATION STUDIO       -->
-      <!-- ============================================================ -->
-      <section id="view-upload" class="tab-view active space-y-6">
-        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-          <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight flex items-center flex-wrap gap-2">
-              <span id="studio-main-title">FDA Laboratory Verification Studio</span>
-              <span id="studio-jurisdiction-badge" class="text-xs bg-emerald-100 text-emerald-800 font-mono font-semibold px-2.5 py-0.5 rounded-full border border-emerald-300 flex items-center">
-                <i class="fa-solid fa-shield-halved text-emerald-600 mr-1.5"></i> US FDA & USP Enforced
-              </span>
-            </h1>
-            <p class="text-xs text-slate-500 mt-1" id="studio-main-subtitle">Single-action verification: Upload your analytical document (CoA, HPLC, TLC). Validates formulation formulas, peak graphs, cross-document reconciliation, and statutory limits.</p>
-          </div>
-
-          <!-- JURISDICTION SWITCH BUTTONS & RE-VERIFY -->
-          <div class="flex items-center gap-3 flex-wrap">
-            <!-- FDA vs CDSCO Segmented Switcher -->
-            <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-700 shadow-sm">
-              <span class="text-[10px] text-slate-400 font-bold px-2 uppercase tracking-wider hidden sm:inline">Scope:</span>
-              <button type="button" id="btn-toggle-fda" onclick="setJurisdiction('FDA')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center bg-teal-600 text-white shadow-sm">
-                <i class="fa-solid fa-flag-usa mr-1.5 text-xs text-amber-200"></i> US FDA (21 CFR)
-              </button>
-              <button type="button" id="btn-toggle-cdsco" onclick="setJurisdiction('CDSCO')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center text-slate-400 hover:text-white">
-                <i class="fa-solid fa-flask-vial mr-1.5 text-xs text-amber-400"></i> CDSCO / IP
-              </button>
-            </div>
-
-            <button id="btn-run-consistency" class="bg-teal-700 hover:bg-teal-600 text-white text-xs px-4 py-2 rounded-xl font-bold flex items-center shadow-sm transition">
-              <i class="fa-solid fa-play mr-1.5 text-amber-300"></i> <span id="btn-reverify-text">Re-Verify FDA Rules</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 1-Click Direct Upload & Verify Box -->
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-            <span class="text-xs font-bold text-slate-800 flex items-center" id="upload-box-title">
-              <i class="fa-solid fa-cloud-arrow-up text-teal-600 mr-2"></i> Upload Document for Deterministic FDA Verification
+      <!-- TOP NAVBAR -->
+      <header class="navbar navbar-expand-md d-print-none navbar-frosted">
+        <div class="container-xl">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-indigo-lt font-digital d-none d-sm-inline-flex align-items-center gap-1">
+              <i class="ti ti-shield-lock"></i> Zero-Storage Stateless Verification
             </span>
-            <span class="text-[11px] text-slate-400 font-mono"><i class="fa-solid fa-lock text-teal-600 mr-1"></i> SHA-256 Non-Repudiation</span>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Document Category</label>
-              <select id="upload-doc-type" class="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:ring-1 focus:ring-teal-500 bg-white font-medium">
-                <option value="COA">Certificate of Analysis (CoA)</option>
-                <option value="HPLC_REPORT">HPLC Chromatographic Report</option>
-                <option value="TLC_REPORT">TLC Analytical Report</option>
-                <option value="PRODUCT_SPEC">Product Specification</option>
-                <option value="OTHER">Analytical Test Report / SOP</option>
-              </select>
-            </div>
-            <div class="md:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Select Document File (PDF, XLSX, CSV, DOCX)</label>
-              <input type="file" id="upload-file-input" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer border border-slate-300 rounded-lg p-1">
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-            <span class="text-[11px] text-slate-500">Supported: HPLC chromatograms, Certificate of Analysis, TLC densitometry scans</span>
-            <button id="btn-upload-submit" class="bg-teal-700 hover:bg-teal-600 text-white text-xs px-5 py-2.5 rounded-lg font-bold flex items-center shadow-md transition">
-              <i class="fa-solid fa-bolt mr-2 text-amber-300"></i> <span id="btn-upload-text">Upload & Run FDA Verification</span>
+          <div class="navbar-nav flex-row order-md-last align-items-center gap-2">
+            <button onclick="openModal('modal-login-role')" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1">
+              <i class="ti ti-user-shield text-indigo"></i>
+              <span id="top-role-label">Mode: User (QA Analyst)</span>
+              <i class="ti ti-chevron-down fs-5"></i>
             </button>
-          </div>
-        </div>
 
-        <!-- Consistency Summary Metric Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
-            <div class="text-[11px] font-semibold text-slate-500 uppercase">Repeated Field Traceability</div>
-            <div id="stat-kv-status" class="text-sm font-bold text-slate-800 mt-1">Pending Check</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">Product Name, Batch ID across headers & tables</div>
-          </div>
-          <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
-            <div class="text-[11px] font-semibold text-slate-500 uppercase">Chromatogram Peak Concordance</div>
-            <div id="stat-graph-status" class="text-sm font-bold text-slate-800 mt-1">Pending Check</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">Peak integration area vs worksheet calculation value</div>
-          </div>
-          <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
-            <div class="text-[11px] font-semibold text-slate-500 uppercase">Formulation Formula Recalculation</div>
-            <div id="stat-math-status" class="text-sm font-bold text-slate-800 mt-1">Pending Check</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">USP HPLC Assay % and TLC Rf verification</div>
-          </div>
-        </div>
-
-        <!-- ============================================================ -->
-        <!-- COMPILER-GRADE VERIFICATION VERDICT & DIAGNOSTICS            -->
-        <!-- ============================================================ -->
-        <div id="compilation-verdict-banner" class="hidden rounded-xl border p-4 shadow-md transition space-y-3">
-          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-700/60">
-            <div class="flex items-center space-x-3">
-              <span id="compilation-verdict-badge" class="px-3 py-1 rounded-md text-xs font-mono font-bold tracking-wider uppercase flex items-center">
-                <span class="w-2 h-2 rounded-full mr-2 animate-pulse"></span>
-                <span id="compilation-verdict-text">VERDICT: PENDING</span>
-              </span>
-              <div>
-                <h3 class="text-xs sm:text-sm font-bold text-white font-mono" id="compilation-verdict-title">Dossier Compilation Status</h3>
-                <p class="text-[11px] text-slate-400 font-mono" id="compilation-verdict-subtitle">0 errors, 0 warnings</p>
-              </div>
-            </div>
-
-            <!-- View Mode Switcher & Copy Button -->
-            <div class="flex items-center space-x-2">
-              <div class="flex rounded-md bg-slate-900 border border-slate-700 p-0.5 text-xs font-mono">
-                <button type="button" id="btn-tab-compiler-terminal" onclick="toggleCompilerView('terminal')" class="px-2.5 py-1 rounded bg-indigo-600 text-white font-semibold shadow-xs">
-                  <i class="fa-solid fa-terminal mr-1 text-[10px]"></i> Console
-                </button>
-                <button type="button" id="btn-tab-compiler-cards" onclick="toggleCompilerView('cards')" class="px-2.5 py-1 rounded text-slate-400 hover:text-white">
-                  <i class="fa-solid fa-layer-group mr-1 text-[10px]"></i> Diagnostic Cards
-                </button>
-              </div>
-              <button type="button" id="btn-copy-compiler-output" onclick="copyCompilerOutput()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-2.5 py-1.5 rounded text-xs border border-slate-700 font-mono">
-                <i class="fa-solid fa-copy mr-1"></i> Copy
+            <div id="top-action-container" class="d-none d-sm-block">
+              <button onclick="switchTab('upload')" class="user-only btn btn-indigo btn-sm">
+                <i class="ti ti-cloud-upload me-1"></i> New Verification
+              </button>
+              <button onclick="switchTab('admin-books')" class="admin-only hidden btn btn-indigo btn-sm">
+                <i class="ti ti-book-upload me-1"></i> Upload Rule Book
               </button>
             </div>
-          </div>
 
-          <!-- Error Categories Pills -->
-          <div id="compilation-categories-pills" class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono"></div>
-
-          <!-- View 1: Raw Monospace Compiler Terminal -->
-          <div id="compiler-terminal-view" class="block">
-            <div class="bg-slate-950 text-slate-100 rounded-lg p-4 font-mono text-xs overflow-x-auto border border-slate-800 leading-relaxed shadow-inner max-h-[460px] overflow-y-auto">
-              <pre id="compiler-terminal-pre" class="whitespace-pre">Awaiting dossier compilation...</pre>
-            </div>
-          </div>
-
-          <!-- View 2: Interactive Diagnostic Cards -->
-          <div id="compiler-cards-view" class="hidden space-y-3">
-            <div id="compiler-cards-container" class="space-y-3"></div>
-          </div>
-        </div>
-
-        <!-- Consistency Results Detail Container -->
-        <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-            <h3 class="font-semibold text-slate-800 text-xs">Cross-Document Findings & Reconciliations</h3>
-            <span class="text-[11px] text-slate-500 font-mono">FDA 21 CFR § 211.194 & USP Limits</span>
-          </div>
-          <div class="p-4" id="consistency-results-container">
-            <div class="text-center py-8 text-slate-400 text-xs">No documents uploaded. Upload a document above to perform consistency checks.</div>
-          </div>
-        </div>
-
-        <!-- Ingested Documents Table -->
-        <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-            <h3 class="font-semibold text-slate-800 text-xs">Ingested Laboratory Documents</h3>
-            <span class="text-[11px] text-slate-500">Live Extracted Files</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200">
-                <tr>
-                  <th class="px-4 py-2.5">File Name</th>
-                  <th class="px-4 py-2.5">Category</th>
-                  <th class="px-4 py-2.5">Format</th>
-                  <th class="px-4 py-2.5">Pages</th>
-                  <th class="px-4 py-2.5">SHA-256 Hash</th>
-                  <th class="px-4 py-2.5">Status</th>
-                  <th class="px-4 py-2.5 text-right">Inspect</th>
-                </tr>
-              </thead>
-              <tbody id="documents-tbody" class="divide-y divide-slate-100">
-                <tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">No documents uploaded yet. Upload a document above to begin verification.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Active Extracted Parameters Inspection Panel -->
-        <div id="active-doc-inspection-panel" class="hidden bg-white p-5 rounded-lg border border-slate-200 shadow-sm space-y-4">
-          <div class="flex items-center justify-between border-b pb-2">
-            <div>
-              <h3 class="font-bold text-slate-900 text-sm" id="inspect-doc-title">Document Inspection</h3>
-              <p class="text-[11px] text-slate-500">Extracted descriptions, metadata, and coordinates</p>
-            </div>
-            <button onclick="document.getElementById('active-doc-inspection-panel').classList.add('hidden')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-100 text-slate-600 uppercase border-b">
-                <tr>
-                  <th class="px-3 py-2">Canonical Field</th>
-                  <th class="px-3 py-2">Raw Text Key</th>
-                  <th class="px-3 py-2">Extracted Value</th>
-                  <th class="px-3 py-2">Normalized Number</th>
-                  <th class="px-3 py-2">Page</th>
-                  <th class="px-3 py-2">Confidence</th>
-                </tr>
-              </thead>
-              <tbody id="inspect-params-tbody" class="divide-y divide-slate-100 font-mono text-[11px]"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============================================================ -->
-      <!-- USER VIEW 2: DATA CONSISTENCY CHECKS                         -->
-      <!-- ============================================================ -->
-      <section id="view-consistency" class="tab-view hidden space-y-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Data Consistency & Verification Checks</h1>
-            <p class="text-xs text-slate-500 mt-1">Checks data consistency across descriptions, tabular columns, peak graph values, and calculations through the document.</p>
-          </div>
-          <button id="btn-run-consistency" class="bg-teal-600 hover:bg-teal-500 text-white text-xs px-3.5 py-1.5 rounded font-semibold flex items-center shadow-sm">
-            <i class="fa-solid fa-play mr-1.5"></i> Re-Run Consistency Audit
-          </button>
-        </div>
-
-        <!-- Consistency Summary Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
-            <div class="text-[11px] font-semibold text-slate-500 uppercase">Repeated Key-Value Consistency</div>
-            <div id="stat-kv-status" class="text-sm font-bold text-slate-800 mt-1">Pending Check</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">Product Name, Batch ID, and Sample ID across headers & tables</div>
-          </div>
-          <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
-            <div class="text-[11px] font-semibold text-slate-500 uppercase">Table vs. Graph Peak Concordance</div>
-            <div id="stat-graph-status" class="text-sm font-bold text-slate-800 mt-1">Pending Check</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">Peak Area in integration table vs Sample Area in calculation</div>
-          </div>
-          <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
-            <div class="text-[11px] font-semibold text-slate-500 uppercase">Deterministic Formula Validity</div>
-            <div id="stat-math-status" class="text-sm font-bold text-slate-800 mt-1">Pending Check</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">USP HPLC Assay % and TLC Rf recalculations</div>
-          </div>
-        </div>
-
-        <!-- ============================================================ -->
-        <!-- COMPILER-GRADE VERIFICATION VERDICT & DIAGNOSTICS            -->
-        <!-- ============================================================ -->
-        <div id="compilation-verdict-banner" class="hidden rounded-xl border p-4 shadow-md transition space-y-3">
-          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-700/60">
-            <div class="flex items-center space-x-3">
-              <span id="compilation-verdict-badge" class="px-3 py-1 rounded-md text-xs font-mono font-bold tracking-wider uppercase flex items-center">
-                <span class="w-2 h-2 rounded-full mr-2 animate-pulse"></span>
-                <span id="compilation-verdict-text">VERDICT: PENDING</span>
-              </span>
-              <div>
-                <h3 class="text-xs sm:text-sm font-bold text-white font-mono" id="compilation-verdict-title">Dossier Compilation Status</h3>
-                <p class="text-[11px] text-slate-400 font-mono" id="compilation-verdict-subtitle">0 errors, 0 warnings</p>
+            <div class="d-flex align-items-center gap-2 ps-3 border-start">
+              <span id="user-avatar-badge" class="avatar avatar-sm bg-indigo-lt fw-bold rounded-circle">QA</span>
+              <div class="d-none d-md-block lh-1">
+                <div id="user-display-name" class="fw-semibold fs-5 text-dark font-saas">Analytical QA Analyst</div>
+                <div id="user-display-email" class="text-muted fs-5 font-mono">qa_analyst@adversiq.local</div>
               </div>
             </div>
+          </div>
+        </div>
+      </header>
 
-            <!-- View Mode Switcher & Copy Button -->
-            <div class="flex items-center space-x-2">
-              <div class="flex rounded-md bg-slate-900 border border-slate-700 p-0.5 text-xs font-mono">
-                <button type="button" id="btn-tab-compiler-terminal" onclick="toggleCompilerView('terminal')" class="px-2.5 py-1 rounded bg-indigo-600 text-white font-semibold shadow-xs">
-                  <i class="fa-solid fa-terminal mr-1 text-[10px]"></i> Console
-                </button>
-                <button type="button" id="btn-tab-compiler-cards" onclick="toggleCompilerView('cards')" class="px-2.5 py-1 rounded text-slate-400 hover:text-white">
-                  <i class="fa-solid fa-layer-group mr-1 text-[10px]"></i> Diagnostic Cards
+      <!-- ============================================================ -->
+      <!-- VIEW 1: VERIFICATION STUDIO                                  -->
+      <!-- ============================================================ -->
+      <section id="view-upload" class="tab-view active">
+        <div class="page-header d-print-none pb-0">
+          <div class="container-xl">
+            <div class="studio-hero-banner">
+              <div class="row g-3 align-items-center">
+                <div class="col">
+                  <div class="studio-hero-pretitle mb-1">Deterministic Analytical Audit</div>
+                  <div class="d-flex align-items-center flex-wrap gap-2">
+                    <h2 class="studio-hero-title mb-0" id="studio-main-title">FDA Laboratory Verification Studio</h2>
+                    <span id="studio-jurisdiction-badge" class="badge bg-indigo text-white font-mono">
+                      <i class="ti ti-shield-check me-1"></i> US FDA &amp; USP Enforced
+                    </span>
+                  </div>
+                  <div class="studio-hero-subtitle mt-2" id="studio-main-subtitle">
+                    Upload an analytical report (CoA, HPLC, TLC) for instant compliance checks. Files are processed in memory and never saved.
+                  </div>
+                </div>
+
+                <div class="col-auto ms-auto d-print-none d-flex align-items-center gap-2 flex-wrap">
+                  <div class="studio-scope-group d-inline-flex gap-1" role="group" aria-label="Jurisdiction scope">
+                    <button type="button" id="btn-toggle-fda" onclick="setJurisdiction('FDA')" class="btn btn-light btn-sm fw-semibold text-indigo font-saas">
+                      <i class="ti ti-flag me-1"></i> US FDA (21 CFR)
+                    </button>
+                    <button type="button" id="btn-toggle-cdsco" onclick="setJurisdiction('CDSCO')" class="btn btn-ghost-light btn-sm text-white font-saas">
+                      <i class="ti ti-flask me-1"></i> CDSCO / IP
+                    </button>
+                  </div>
+
+                  <button id="btn-run-consistency" class="btn btn-outline-light btn-sm font-saas">
+                    <i class="ti ti-refresh me-1"></i>
+                    <span id="btn-reverify-text">Re-Verify FDA Rules</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page-body">
+          <div class="container-xl space-y-4">
+
+            <!-- STYLISH UPLOAD CARD -->
+            <div class="card upload-studio-card mb-4">
+              <div class="card-status-top bg-indigo"></div>
+              <div class="card-header">
+                <h3 class="card-title font-display fw-bold d-flex align-items-center gap-2 text-dark" id="upload-box-title">
+                  <i class="ti ti-cloud-upload text-indigo fs-2"></i> Upload Document for FDA Verification
+                </h3>
+                <div class="card-actions">
+                  <span class="badge bg-indigo-lt font-mono px-2.5 py-1">
+                    <i class="ti ti-lock me-1"></i> In-memory &bull; Zero storage
+                  </span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="row g-3 align-items-stretch">
+                  <div class="col-md-4">
+                    <div class="p-3 upload-category-panel h-100 d-flex flex-column justify-content-between">
+                      <div>
+                        <label class="form-label fw-semibold font-saas text-dark">Document Category</label>
+                        <select id="upload-doc-type" class="form-select font-saas fw-medium">
+                          <option value="COA">Certificate of Analysis (CoA)</option>
+                          <option value="HPLC_REPORT">HPLC Chromatographic Report</option>
+                          <option value="TLC_REPORT">TLC Analytical Report</option>
+                          <option value="PRODUCT_SPEC">Product Specification</option>
+                          <option value="OTHER">Analytical Test Report / SOP</option>
+                        </select>
+                      </div>
+                      <div class="text-secondary fs-5 mt-3 font-tech">
+                        Select the report category so the exact statutory completeness and limit rules apply.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-8">
+                    <label for="upload-file-input" id="upload-dropzone" class="upload-dropzone h-100 d-flex flex-column align-items-center justify-content-center p-4 text-center">
+                      <input type="file" id="upload-file-input" class="d-none" accept=".pdf,.xlsx,.xls,.csv,.docx">
+                      <span class="avatar avatar-md rounded-circle bg-indigo text-white shadow-sm mb-2">
+                        <i class="ti ti-file-upload fs-2"></i>
+                      </span>
+                      <div id="upload-file-name-label" class="font-display fw-bold text-dark fs-3">
+                        Click to choose a file or drag &amp; drop here
+                      </div>
+                      <div class="text-secondary fs-5 font-mono mt-1">
+                        Supports PDF, XLSX, CSV, DOCX
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <span class="text-secondary fs-5 font-tech">
+                  Validates statutory completeness, assay recalculations, TLC Rf formulas, and pharmacopeial limits.
+                </span>
+                <button id="btn-upload-submit" class="btn btn-stylish-primary px-4">
+                  <i class="ti ti-bolt me-1"></i>
+                  <span id="btn-upload-text">Upload &amp; Run FDA Verification</span>
                 </button>
               </div>
-              <button type="button" id="btn-copy-compiler-output" onclick="copyCompilerOutput()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-2.5 py-1.5 rounded text-xs border border-slate-700 font-mono">
-                <i class="fa-solid fa-copy mr-1"></i> Copy
-              </button>
             </div>
-          </div>
 
-          <!-- Error Categories Pills -->
-          <div id="compilation-categories-pills" class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono"></div>
+            <!-- FLASHY VERIFICATION VERDICT & SEPARATE ERROR CARDS -->
+            <div id="compilation-verdict-banner" class="card card-md mb-4 hidden">
+              <div id="compilation-verdict-status-bar" class="card-status-top bg-danger"></div>
+              <div class="card-body">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 mb-3 border-bottom">
+                  <div class="d-flex align-items-center gap-3">
+                    <span id="compilation-verdict-badge" class="badge badge-lg bg-red-lt font-digital fw-bold px-3 py-2 d-inline-flex align-items-center gap-2">
+                      <span class="status-dot status-dot-animated bg-red"></span>
+                      <span id="compilation-verdict-text">VERDICT: PENDING</span>
+                    </span>
+                    <div>
+                      <h3 class="mb-0 font-display fw-bold" id="compilation-verdict-title">Verification Results</h3>
+                      <div class="text-secondary font-tech fs-4" id="compilation-verdict-subtitle">0 errors, 0 warnings</div>
+                    </div>
+                  </div>
 
-          <!-- View 1: Raw Monospace Compiler Terminal -->
-          <div id="compiler-terminal-view" class="block">
-            <div class="bg-slate-950 text-slate-100 rounded-lg p-4 font-mono text-xs overflow-x-auto border border-slate-800 leading-relaxed shadow-inner max-h-[460px] overflow-y-auto">
-              <pre id="compiler-terminal-pre" class="whitespace-pre">Awaiting dossier compilation...</pre>
-            </div>
-          </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="btn-group" role="group">
+                      <button type="button" id="btn-tab-compiler-cards" onclick="toggleCompilerView('cards')" class="btn btn-dark btn-sm">
+                        <i class="ti ti-layout-grid me-1"></i> Error Cards
+                      </button>
+                      <button type="button" id="btn-tab-compiler-terminal" onclick="toggleCompilerView('terminal')" class="btn btn-outline-secondary btn-sm">
+                        <i class="ti ti-terminal-2 me-1"></i> Raw Console
+                      </button>
+                    </div>
+                    <button type="button" id="btn-copy-compiler-output" onclick="copyCompilerOutput()" class="btn btn-outline-secondary btn-sm">
+                      <i class="ti ti-copy me-1"></i> Copy Log
+                    </button>
+                  </div>
+                </div>
 
-          <!-- View 2: Interactive Diagnostic Cards -->
-          <div id="compiler-cards-view" class="hidden space-y-3">
-            <div id="compiler-cards-container" class="space-y-3"></div>
-          </div>
-        </div>
+                <!-- Category Pills -->
+                <div id="compilation-categories-pills" class="d-flex flex-wrap align-items-center gap-2 mb-4"></div>
 
-        <!-- Consistency Results Container -->
-        <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-            <h3 class="font-semibold text-slate-800 text-xs">Standard Table View</h3>
-            <span class="text-[11px] text-slate-500">Intra-Document & Cross-Document Diff</span>
-          </div>
-          <div class="p-4" id="consistency-results-container">
-            <div class="text-center py-8 text-slate-400 text-xs">No documents uploaded. Upload a document to perform consistency checks.</div>
-          </div>
-        </div>
-      </section>
+                <!-- View 1: Flashy Separate Error Cards -->
+                <div id="compiler-cards-view">
+                  <div id="compiler-cards-container" class="row row-cards"></div>
+                </div>
 
-      <!-- ============================================================ -->
-      <!-- USER VIEW 3: HPLC PEAKS & ASSAY                              -->
-      <!-- ============================================================ -->
-      <section id="view-hplc" class="tab-view hidden space-y-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">HPLC Chromatographic Peaks & Calculations</h1>
-            <p class="text-xs text-slate-500 mt-1">Peak integration table, system suitability criteria (N, T, Rs), and deterministic USP Assay % recalculation.</p>
-          </div>
-          <select id="hplc-doc-select" class="text-xs border border-slate-300 rounded px-3 py-1.5 bg-white"></select>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm space-y-4">
-            <h3 class="font-semibold text-slate-800 text-xs border-b pb-2">Calculation Inputs & Weights</h3>
-            <div id="hplc-params-container" class="space-y-1.5 text-xs text-slate-700"></div>
-
-            <div class="mt-4 p-3 bg-slate-50 border border-slate-200 rounded text-xs space-y-1.5">
-              <div class="font-semibold text-slate-700">Deterministic USP Assay Formula:</div>
-              <code class="block text-[11px] text-teal-700 bg-teal-50 p-1.5 rounded font-mono">
-                Assay % = (A_sample / A_std) * (W_std / D_std) * (D_sample / W_sample) * Purity_std
-              </code>
-              <div id="hplc-recalc-output" class="text-slate-600 text-[11px] mt-1 pt-1 border-t border-slate-200">
-                Awaiting HPLC document...
+                <!-- View 2: Raw Monospace Console -->
+                <div id="compiler-terminal-view" class="hidden terminal-window">
+                  <pre id="compiler-terminal-pre" class="p-3 mb-0 fs-5 font-mono text-white overflow-auto" style="white-space: pre-wrap;"></pre>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="lg:col-span-2 space-y-6">
-            <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-              <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-                <h3 class="font-semibold text-slate-800 text-xs">Chromatographic Peak Table</h3>
-                <span class="text-[11px] text-slate-500">System Suitability Conformance</span>
+            <!-- 3 COMPACT TABLER METRIC CARDS (NO GRAPHS) -->
+            <div class="row row-cards mb-4">
+              <div class="col-md-4">
+                <div class="card card-sm">
+                  <div class="card-body">
+                    <div class="row align-items-center">
+                      <div class="col-auto">
+                        <span class="bg-teal-lt avatar"><i class="ti ti-list-check"></i></span>
+                      </div>
+                      <div class="col">
+                        <div class="text-secondary text-uppercase fw-bold fs-5 font-saas">Field Traceability</div>
+                        <div id="stat-kv-status" class="fw-bold fs-3">Awaiting Document</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                  <thead class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200">
+              <div class="col-md-4">
+                <div class="card card-sm">
+                  <div class="card-body">
+                    <div class="row align-items-center">
+                      <div class="col-auto">
+                        <span class="bg-azure-lt avatar"><i class="ti ti-wave-sine"></i></span>
+                      </div>
+                      <div class="col">
+                        <div class="text-secondary text-uppercase fw-bold fs-5 font-saas">Peak Concordance</div>
+                        <div id="stat-graph-status" class="fw-bold fs-3">Awaiting Document</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card card-sm">
+                  <div class="card-body">
+                    <div class="row align-items-center">
+                      <div class="col-auto">
+                        <span class="bg-indigo-lt avatar"><i class="ti ti-calculator"></i></span>
+                      </div>
+                      <div class="col">
+                        <div class="text-secondary text-uppercase fw-bold fs-5 font-saas">Formula Recalculation</div>
+                        <div id="stat-math-status" class="fw-bold fs-3">Awaiting Document</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- EXTRACTED PARAMETERS INSPECTION PANEL -->
+            <div id="active-doc-inspection-panel" class="card mb-4 hidden">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title font-display" id="inspect-doc-title">Document Inspection</h3>
+                  <div class="card-subtitle">Extracted fields, normalized numbers, and confidence</div>
+                </div>
+                <div class="card-actions">
+                  <button onclick="document.getElementById('active-doc-inspection-panel').classList.add('hidden')" class="btn-close" aria-label="Close"></button>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-vcenter card-table table-hover">
+                  <thead>
                     <tr>
-                      <th class="px-3 py-2">Peak #</th>
-                      <th class="px-3 py-2">Name</th>
-                      <th class="px-3 py-2">RT (min)</th>
-                      <th class="px-3 py-2">Area (uV*s)</th>
-                      <th class="px-3 py-2">Tailing (T)</th>
-                      <th class="px-3 py-2">Plates (N)</th>
-                      <th class="px-3 py-2">Area %</th>
-                      <th class="px-3 py-2">Suitability</th>
+                      <th>Canonical Field</th>
+                      <th>Raw Key</th>
+                      <th>Extracted Value</th>
+                      <th>Numeric</th>
+                      <th>Page</th>
+                      <th>Confidence</th>
                     </tr>
                   </thead>
-                  <tbody id="hplc-peaks-tbody" class="divide-y divide-slate-100">
-                    <tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">No HPLC peaks available.</td></tr>
+                  <tbody id="inspect-params-tbody" class="font-mono fs-5"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- SESSION DOCUMENT TABLE -->
+            <div class="card mb-4">
+              <div class="card-header">
+                <h3 class="card-title font-display">Current Session Document</h3>
+                <div class="card-actions">
+                  <span class="badge bg-secondary-lt font-mono">Stateless &bull; Not saved</span>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                  <thead>
+                    <tr>
+                      <th>File Name</th>
+                      <th>Category</th>
+                      <th>Format</th>
+                      <th>Pages</th>
+                      <th>SHA-256 Hash</th>
+                      <th>Status</th>
+                      <th class="text-end">Inspect</th>
+                    </tr>
+                  </thead>
+                  <tbody id="documents-tbody">
+                    <tr><td colspan="7" class="text-center text-secondary py-4">No document processed in this session yet.</td></tr>
                   </tbody>
                 </table>
               </div>
             </div>
 
-            <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm">
-              <div class="flex items-center justify-between border-b pb-2 mb-3">
-                <h3 class="font-semibold text-slate-800 text-xs">Chromatogram Trace</h3>
-                <span class="text-[11px] text-slate-500">Scaled from actual peak retention times & areas</span>
+            <!-- VERIFICATION SUMMARY -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title font-display">Verification Summary</h3>
+                <div class="card-actions">
+                  <span class="text-secondary fs-5 font-mono">21 CFR &amp; USP / CDSCO Rules</span>
+                </div>
               </div>
-              <div id="chromatogram-svg-container" class="h-44 w-full flex items-center justify-center bg-slate-900 rounded p-2 text-white">
-                <span class="text-xs text-slate-400">No HPLC trace available.</span>
+              <div class="card-body" id="consistency-results-container">
+                <div class="text-center text-secondary py-3">Upload a document above to view compliance results.</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW 2: ALCOA+ AUDIT TRAIL                                   -->
+      <!-- ============================================================ -->
+      <section id="view-audit" class="tab-view hidden">
+        <div class="page-header d-print-none">
+          <div class="container-xl">
+            <div class="page-pretitle">Compliance Log</div>
+            <h2 class="page-title font-display">ALCOA+ Audit Trail</h2>
+          </div>
+        </div>
+        <div class="page-body">
+          <div class="container-xl">
+            <div class="card">
+              <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>User</th>
+                      <th>Action</th>
+                      <th>Entity</th>
+                      <th>Justification Reason</th>
+                    </tr>
+                  </thead>
+                  <tbody id="audit-tbody">
+                    <tr><td colspan="5" class="text-center text-secondary py-4">No audit events recorded yet.</td></tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -493,401 +474,240 @@
       </section>
 
       <!-- ============================================================ -->
-      <!-- USER VIEW 4: TLC REPORT & RF                                 -->
+      <!-- ADMIN VIEW 1: REGULATORY RULE BOOKS                          -->
       <!-- ============================================================ -->
-      <section id="view-tlc" class="tab-view hidden space-y-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">TLC Report Distance & Rf Value Calculation</h1>
-            <p class="text-xs text-slate-500 mt-1">Calculates retention factor directly from extracted distances: Rf = d_substance / d_solventfront.</p>
+      <section id="view-admin-books" class="tab-view hidden">
+        <div class="page-header d-print-none">
+          <div class="container-xl">
+            <div class="page-pretitle">Admin Workspace</div>
+            <h2 class="page-title font-display">Regulatory Knowledge Ingestion</h2>
           </div>
-          <select id="tlc-doc-select" class="text-xs border border-slate-300 rounded px-3 py-1.5 bg-white"></select>
         </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm space-y-4">
-            <h3 class="font-semibold text-slate-800 text-xs border-b pb-2">TLC Report Metrics</h3>
-            <div id="tlc-parameters-content" class="space-y-2 text-xs">
-              <div class="text-slate-400">No TLC document selected.</div>
+        <div class="page-body">
+          <div class="container-xl space-y-4">
+            <div class="card mb-4">
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label class="form-label">Regulatory Authority</label>
+                    <select id="admin-book-authority" class="form-select">
+                      <option value="US FDA">US FDA (Food &amp; Drug Administration)</option>
+                      <option value="CDSCO">CDSCO (India - Schedule M / GLP)</option>
+                      <option value="USP / Ph. Eur">USP / European Pharmacopoeia</option>
+                      <option value="In-House SOP">In-House Quality Control SOP</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Regulation Code / Ref</label>
+                    <input type="text" id="admin-book-code" placeholder="e.g. 21 CFR § 211 / USP <621>" class="form-control">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Rule Book Title</label>
+                    <input type="text" id="admin-book-title" placeholder="e.g. Laboratory Records Guideline" class="form-control">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Select Regulatory PDF Document</label>
+                    <input type="file" id="admin-book-file" accept=".pdf" class="form-control">
+                  </div>
+                </div>
+              </div>
+              <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <span class="text-secondary fs-5"><i class="ti ti-shield-lock text-indigo me-1"></i> SHA-256 verification &amp; automated rule extraction</span>
+                <div class="d-flex gap-2">
+                  <button id="btn-upload-admin-book" class="btn btn-outline-secondary btn-sm">Upload Book Only</button>
+                  <button id="btn-process-all-in-one" class="btn btn-indigo btn-sm">
+                    <i class="ti ti-bolt me-1"></i> Ingest, Chunk &amp; Activate Rules
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <div class="p-3 bg-slate-50 border border-slate-200 rounded text-xs space-y-2">
-              <div class="font-semibold text-slate-800">Deterministic Rf Formula:</div>
-              <code class="block text-teal-700 bg-teal-50 p-1.5 rounded font-mono text-[11px]">
-                Rf = Distance travelled by substance / Distance travelled by solvent front
-              </code>
-              <div id="tlc-calc-breakdown" class="text-slate-600 text-xs">Awaiting TLC document...</div>
+            <div id="all-in-one-result-card" class="card mb-4 hidden">
+              <div class="card-status-top bg-indigo"></div>
+              <div class="card-header">
+                <h3 class="card-title">Pipeline Execution Complete</h3>
+                <div class="card-actions">
+                  <button id="btn-dismiss-result-card" class="btn-close"></button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="row g-3 mb-3">
+                  <div class="col-sm-3"><div class="p-3 bg-body-tertiary rounded border"><div class="text-secondary fs-5">Pages</div><div id="res-card-pages" class="fs-2 fw-bold">0</div></div></div>
+                  <div class="col-sm-3"><div class="p-3 bg-body-tertiary rounded border"><div class="text-secondary fs-5">Clauses</div><div id="res-card-chunks" class="fs-2 fw-bold text-indigo">0</div></div></div>
+                  <div class="col-sm-3"><div class="p-3 bg-body-tertiary rounded border"><div class="text-secondary fs-5">Rules</div><div id="res-card-rules" class="fs-2 fw-bold text-green">0</div></div></div>
+                  <div class="col-sm-3"><div class="p-3 bg-body-tertiary rounded border"><div class="text-secondary fs-5">Breakdown</div><div id="res-card-breakdown" class="fs-5 fw-semibold">Completeness: 0 | Bounds: 0</div></div></div>
+                </div>
+                <div id="res-card-advisory" class="alert alert-warning hidden">Administrative / Policy Reference Document Detected.</div>
+                <div class="d-flex align-items-center justify-content-between">
+                  <span class="text-secondary fs-5 font-mono" id="res-card-sha">SHA-256: -</span>
+                  <div class="d-flex gap-2">
+                    <button onclick="switchTab('admin-chunking')" class="btn btn-outline-secondary btn-sm">View Clauses</button>
+                    <button onclick="switchTab('admin-catalog')" class="btn btn-indigo btn-sm">View Rule Catalog</button>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <!-- Virtual TLC Plate Diagram -->
-          <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm flex flex-col items-center">
-            <h3 class="font-semibold text-slate-800 text-xs border-b pb-2 w-full text-left mb-4">Virtual TLC Plate Position</h3>
-            <div id="tlc-plate-visualizer" class="w-60 h-80 bg-slate-100 border-2 border-slate-300 rounded relative shadow-inner flex items-center justify-center">
-              <span class="text-xs text-slate-400">TLC Plate Diagram</span>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Regulatory Rule Books Library</h3></div>
+              <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                  <thead>
+                    <tr>
+                      <th>Book Title / File</th>
+                      <th>Authority</th>
+                      <th>Code</th>
+                      <th>Pages</th>
+                      <th>Chunks</th>
+                      <th>Status</th>
+                      <th class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-books-tbody">
+                    <tr><td colspan="7" class="text-center text-secondary py-4">No regulatory books uploaded yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- ============================================================ -->
-      <!-- USER VIEW 5: DISCREPANCY FINDINGS & REVIEW                   -->
+      <!-- ADMIN VIEW 2: CHUNKING WORKBENCH                             -->
       <!-- ============================================================ -->
-      <section id="view-findings" class="tab-view hidden space-y-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Discrepancy Findings & Review</h1>
-            <p class="text-xs text-slate-500 mt-1">Review flagged calculation discrepancies, missing regulatory fields, and cross-reference mismatches.</p>
+      <section id="view-admin-chunking" class="tab-view hidden">
+        <div class="page-header d-print-none">
+          <div class="container-xl">
+            <div class="row g-2 align-items-center">
+              <div class="col">
+                <div class="page-pretitle">Admin Workspace</div>
+                <h2 class="page-title font-display">Rule Chunking Workbench</h2>
+              </div>
+              <div class="col-auto ms-auto d-flex gap-2">
+                <select id="chunking-book-select" class="form-select form-select-sm"></select>
+                <button id="btn-trigger-chunking" class="btn btn-indigo btn-sm">Run Chunking</button>
+              </div>
+            </div>
           </div>
-          <button id="btn-export-findings-csv" class="bg-slate-900 hover:bg-slate-800 text-white text-xs px-3.5 py-1.5 rounded font-medium flex items-center shadow-sm">
-            <i class="fa-solid fa-file-csv mr-1.5"></i> Export Findings CSV
-          </button>
         </div>
-
-        <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200">
-                <tr>
-                  <th class="px-3 py-2.5">Severity</th>
-                  <th class="px-3 py-2.5">Category</th>
-                  <th class="px-3 py-2.5">Description</th>
-                  <th class="px-3 py-2.5">Source Doc</th>
-                  <th class="px-3 py-2.5">Comparison Value</th>
-                  <th class="px-3 py-2.5">Status</th>
-                  <th class="px-3 py-2.5 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody id="findings-tbody" class="divide-y divide-slate-100">
-                <tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">No findings detected yet.</td></tr>
-              </tbody>
-            </table>
+        <div class="page-body">
+          <div class="container-xl space-y-3">
+            <div class="card mb-3">
+              <div class="card-body">
+                <div class="row g-2 align-items-center mb-2">
+                  <div class="col">
+                    <input type="text" id="chunk-search-input" placeholder="Search clauses by keyword, section, or parameter..." class="form-control">
+                  </div>
+                  <div class="col-auto d-flex gap-2">
+                    <span id="chunk-coverage-badge" class="badge bg-green-lt">Coverage: 100%</span>
+                    <span id="chunk-count-badge" class="badge bg-secondary-lt font-mono">0 chunks</span>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-between pt-2 border-top">
+                  <div class="d-flex gap-2">
+                    <button id="btn-toggle-candidates-only" class="btn btn-outline-warning btn-sm">
+                      <span id="candidates-toggle-label">Show Rule Candidates Only</span>
+                    </button>
+                    <button id="btn-show-all-chunks" class="btn btn-outline-secondary btn-sm hidden">Show All Chunks</button>
+                  </div>
+                  <button id="btn-batch-promote-rules" class="btn btn-success btn-sm">Batch Promote Detected Rules</button>
+                </div>
+              </div>
+            </div>
+            <div id="chunks-cards-container"></div>
           </div>
         </div>
       </section>
 
       <!-- ============================================================ -->
-      <!-- USER VIEW 6: ACTIVE REGULATORY RULES (EVALUATION OVERVIEW)   -->
+      <!-- ADMIN VIEW 3: ACTIVE RULE CATALOG                            -->
       <!-- ============================================================ -->
-      <section id="view-regulatory" class="tab-view hidden space-y-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Active Regulatory Rules & Specifications</h1>
-            <p class="text-xs text-slate-500 mt-1">Authoritative guidelines and drug monographs actively enforced to audit uploaded documents.</p>
-          </div>
-          <span class="text-xs font-mono bg-teal-50 text-teal-800 border border-teal-200 px-2 py-1 rounded">
-            Enforced by Regulatory Admin
-          </span>
-        </div>
-
-        <div id="regulatory-rules-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      </section>
-
-      <!-- ============================================================ -->
-      <!-- COMMON VIEW 7: ALCOA+ AUDIT TRAIL                            -->
-      <!-- ============================================================ -->
-      <section id="view-audit" class="tab-view hidden space-y-6">
-        <div>
-          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">ALCOA+ Immutable Audit Trail</h1>
-          <p class="text-xs text-slate-500 mt-1">Time-stamped audit events recording intake, extractions, rule changes, and reviewer dispositions.</p>
-        </div>
-
-        <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200">
-                <tr>
-                  <th class="px-4 py-2.5">Timestamp</th>
-                  <th class="px-4 py-2.5">User</th>
-                  <th class="px-4 py-2.5">Action</th>
-                  <th class="px-4 py-2.5">Entity</th>
-                  <th class="px-4 py-2.5">Justification Reason</th>
-                </tr>
-              </thead>
-              <tbody id="audit-tbody" class="divide-y divide-slate-100">
-                <tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">No audit events recorded yet.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============================================================ -->
-      <!-- ADMIN VIEW 1: REGULATORY RULE BOOKS & PDF UPLOAD             -->
-      <!-- ============================================================ -->
-      <section id="view-admin-books" class="tab-view hidden space-y-6">
-        <div>
-          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Regulatory Knowledge Ingestion (Admin)</h1>
-          <p class="text-xs text-slate-500 mt-1">Upload authoritative PDF rule books (FDA 21 CFR, CDSCO Schedule M/GLP, USP-NF chapters, In-House SOPs) for automated chunking and rule extraction.</p>
-        </div>
-
-        <!-- Rule Book Upload Box -->
-        <div class="bg-white p-6 rounded-lg border-2 border-dashed border-indigo-500/40 hover:border-indigo-500 transition shadow-sm space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Regulatory Authority</label>
-              <select id="admin-book-authority" class="w-full text-xs border border-slate-300 rounded p-2 bg-white">
-                <option value="US FDA">US FDA (Food & Drug Administration)</option>
-                <option value="CDSCO">CDSCO (India - Schedule M / GLP)</option>
-                <option value="USP / Ph. Eur">USP / European Pharmacopoeia</option>
-                <option value="In-House SOP">In-House Quality Control SOP</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Regulation Code / Ref</label>
-              <input type="text" id="admin-book-code" placeholder="e.g. 21 CFR § 211 / USP <621>" class="w-full text-xs border border-slate-300 rounded p-2">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Rule Book Title</label>
-              <input type="text" id="admin-book-title" placeholder="e.g. Laboratory Records Guideline" class="w-full text-xs border border-slate-300 rounded p-2">
-            </div>
-            <div class="md:col-span-3">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Select Regulatory PDF Document</label>
-              <input type="file" id="admin-book-file" accept=".pdf" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
-            <span class="text-[11px] text-slate-500"><i class="fa-solid fa-shield-halved text-indigo-600 mr-1"></i> Non-repudiation SHA-256 computation & automated candidate rule extraction</span>
-            <div class="flex items-center space-x-2.5">
-              <button id="btn-upload-admin-book" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs px-3 py-2 rounded font-medium flex items-center border border-slate-300 transition">
-                <i class="fa-solid fa-cloud-arrow-up mr-1.5 text-slate-500"></i> Upload Book Only
-              </button>
-              <button id="btn-process-all-in-one" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-4 py-2 rounded font-semibold flex items-center shadow-md transition">
-                <i class="fa-solid fa-bolt mr-2 text-amber-300"></i> Ingest, Chunk & Activate Rules (1-Click Pipeline)
-              </button>
+      <section id="view-admin-catalog" class="tab-view hidden">
+        <div class="page-header d-print-none">
+          <div class="container-xl">
+            <div class="row g-2 align-items-center">
+              <div class="col">
+                <div class="page-pretitle">Admin Workspace</div>
+                <h2 class="page-title font-display">Active Regulatory Rule Catalog</h2>
+              </div>
+              <div class="col-auto ms-auto">
+                <button onclick="openModal('modal-create-rule')" class="btn btn-teal btn-sm">
+                  <i class="ti ti-plus me-1"></i> Add Custom Rule
+                </button>
+              </div>
             </div>
           </div>
         </div>
-
-        <!-- 1-Click Pipeline Result & Structured Extraction Summary Card (Hidden by default) -->
-        <div id="all-in-one-result-card" class="hidden bg-slate-900 text-slate-100 p-5 rounded-lg border border-indigo-500/40 shadow-lg space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-            <div class="flex items-center space-x-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              <h3 class="font-bold text-sm text-white">Pipeline Execution Complete</h3>
-              <span class="text-[10px] bg-indigo-900/60 text-indigo-300 px-2 py-0.5 rounded border border-indigo-700/50 uppercase font-mono">Atomic Ingestion</span>
+        <div class="page-body">
+          <div class="container-xl">
+            <div class="card">
+              <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                  <thead>
+                    <tr>
+                      <th>Authority</th>
+                      <th>Code</th>
+                      <th>Type</th>
+                      <th>Target Doc</th>
+                      <th>Rule Summary / Condition</th>
+                      <th>Severity</th>
+                      <th>Status</th>
+                      <th class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-rules-catalog-tbody">
+                    <tr><td colspan="8" class="text-center text-secondary py-4">Loading rule catalog...</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
-            <button id="btn-dismiss-result-card" class="text-slate-400 hover:text-white text-xs">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div class="bg-slate-800/80 p-2.5 rounded border border-slate-700">
-              <div class="text-[10px] text-slate-400 uppercase font-mono">Pages Processed</div>
-              <div id="res-card-pages" class="text-lg font-bold text-white mt-0.5">0</div>
-              <div class="text-[10px] text-emerald-400 mt-0.5"><i class="fa-solid fa-check mr-1"></i>100% Page Coverage</div>
-            </div>
-            <div class="bg-slate-800/80 p-2.5 rounded border border-slate-700">
-              <div class="text-[10px] text-slate-400 uppercase font-mono">Clauses Chunked</div>
-              <div id="res-card-chunks" class="text-lg font-bold text-indigo-300 mt-0.5">0</div>
-              <div class="text-[10px] text-slate-400 mt-0.5">Stored in rule_chunks</div>
-            </div>
-            <div class="bg-slate-800/80 p-2.5 rounded border border-slate-700">
-              <div class="text-[10px] text-slate-400 uppercase font-mono">Rules Enforced</div>
-              <div id="res-card-rules" class="text-lg font-bold text-emerald-400 mt-0.5">0</div>
-              <div class="text-[10px] text-slate-400 mt-0.5">Active in regulatory_rules</div>
-            </div>
-            <div class="bg-slate-800/80 p-2.5 rounded border border-slate-700">
-              <div class="text-[10px] text-slate-400 uppercase font-mono">Rule Breakdown</div>
-              <div id="res-card-breakdown" class="text-xs font-semibold text-amber-300 mt-1">Completeness: 0 | Bounds: 0</div>
-              <div class="text-[10px] text-slate-400 mt-0.5">Audit Log Recorded</div>
-            </div>
-          </div>
-
-          <!-- Dynamic Ingestion Advisory (Shown when a book has 0 active rules) -->
-          <div id="res-card-advisory" class="hidden text-xs bg-amber-950/70 text-amber-200 border border-amber-800/60 p-3 rounded-lg flex items-start space-x-2.5">
-            <i class="fa-solid fa-circle-info mt-0.5 text-amber-400 shrink-0 text-sm"></i>
-            <div class="space-y-1">
-              <div class="font-bold text-amber-300">Administrative / Policy Reference Document Detected:</div>
-              <p class="text-[11px] leading-relaxed text-amber-100/90">
-                This PDF contains legal policies, acts, or administrative guidelines rather than quantitative laboratory specifications (such as HPLC Assay ranges, chromatographic plates, or dissolution limits). All clauses have been securely stored in <code class="font-mono bg-amber-900/60 px-1 py-0.5 rounded">rule_chunks</code> for reference search, but <strong>no automated pass/fail testing rules</strong> will be enforced against lab reports from this document. To execute automated analytical checks, ingest testing monographs or pharmacopeial chapters (e.g., USP &lt;621&gt;, Schedule M, or finished product release specifications).
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between text-xs pt-1">
-            <span class="text-[11px] text-slate-400 font-mono truncate max-w-md" id="res-card-sha">SHA-256: -</span>
-            <div class="flex space-x-2">
-              <button onclick="switchTab('admin-chunking')" class="bg-slate-800 hover:bg-slate-700 text-indigo-300 px-3 py-1 rounded text-xs border border-indigo-500/30">
-                <i class="fa-solid fa-list-check mr-1"></i> View Clauses Workbench
-              </button>
-              <button onclick="switchTab('admin-rules-catalog')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded text-xs font-semibold shadow-sm">
-                <i class="fa-solid fa-gavel mr-1"></i> View Active Rule Catalog
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Uploaded Rule Books Table -->
-        <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-            <h3 class="font-semibold text-slate-800 text-xs">Regulatory Rule Books Library</h3>
-            <span class="text-[11px] text-slate-500">Ingested Statutory Guidelines</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200">
-                <tr>
-                  <th class="px-4 py-2.5">Book Title / File</th>
-                  <th class="px-4 py-2.5">Authority</th>
-                  <th class="px-4 py-2.5">Code</th>
-                  <th class="px-4 py-2.5">Pages</th>
-                  <th class="px-4 py-2.5">Chunks</th>
-                  <th class="px-4 py-2.5">Status</th>
-                  <th class="px-4 py-2.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="admin-books-tbody" class="divide-y divide-slate-100">
-                <tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">No regulatory books uploaded yet.</td></tr>
-              </tbody>
-            </table>
           </div>
         </div>
       </section>
 
-      <!-- ============================================================ -->
-      <!-- ADMIN VIEW 2: CHUNKING & EXTRACTION WORKBENCH                -->
-      <!-- ============================================================ -->
-      <section id="view-admin-chunking" class="tab-view hidden space-y-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Rule Chunking & Extraction Workbench (Admin)</h1>
-            <p class="text-xs text-slate-500 mt-1">Execute layout-aware section chunking on uploaded books, review detected statutory clauses, and promote chunks to active rules.</p>
-          </div>
-          <div class="flex items-center space-x-2">
-            <select id="chunking-book-select" class="text-xs border border-slate-300 rounded px-3 py-1.5 bg-white"></select>
-            <button id="btn-trigger-chunking" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3.5 py-1.5 rounded font-semibold flex items-center shadow-sm">
-              <i class="fa-solid fa-gears mr-1.5"></i> Run Chunking
-            </button>
-          </div>
-        </div>
-
-        <!-- Search, Filter & Coverage Controls in Chunks -->
-        <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm space-y-3">
-          <div class="flex items-center justify-between space-x-3">
-            <div class="flex-1 relative">
-              <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-              <input type="text" id="chunk-search-input" placeholder="Search chunk clauses by keyword, section, or parameter (e.g. 'tailing', 'plates', 'assay', 'batch', 'schedule')..." class="w-full text-xs pl-8 pr-3 py-1.5 border border-slate-300 rounded">
-            </div>
-            <div class="flex items-center space-x-2">
-              <span id="chunk-coverage-badge" class="text-[11px] font-semibold px-2 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-300 whitespace-nowrap">
-                <i class="fa-solid fa-check-double mr-1"></i> Coverage: 100% (Pages 1 to 963)
-              </span>
-              <span id="chunk-count-badge" class="text-xs font-mono text-slate-600 bg-slate-100 px-2 py-1 rounded border whitespace-nowrap">1752 chunks</span>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-            <div class="flex items-center space-x-2">
-              <button id="btn-toggle-candidates-only" class="px-3 py-1 rounded font-medium border bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100 transition flex items-center">
-                <i class="fa-solid fa-filter mr-1.5 text-amber-600"></i>
-                <span id="candidates-toggle-label">Show Rule Candidates Only (59)</span>
-              </button>
-              <button id="btn-show-all-chunks" class="px-3 py-1 rounded font-medium border bg-slate-100 text-slate-700 hover:bg-slate-200 transition hidden">
-                Show All Chunks (1,752)
-              </button>
-            </div>
-
-            <button id="btn-batch-promote-rules" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1 rounded font-semibold transition flex items-center shadow-xs">
-              <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Batch Promote Detected Rules
-            </button>
-          </div>
-        </div>
-
-        <!-- Chunks Grid / List -->
-        <div id="chunks-cards-container" class="space-y-3">
-          <div class="text-center py-12 text-slate-400 text-xs bg-white rounded-lg border">
-            Select a regulatory rule book above and click "Run Chunking" to inspect structured clauses.
-          </div>
-        </div>
-      </section>
-
-      <!-- ============================================================ -->
-      <!-- ADMIN VIEW 3: ACTIVE RULE CATALOG MANAGER                    -->
-      <!-- ============================================================ -->
-      <section id="view-admin-catalog" class="tab-view hidden space-y-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Active Regulatory Rule Catalog (Admin)</h1>
-            <p class="text-xs text-slate-500 mt-1">Configure and manage authoritative rules enforced during document consistency checks.</p>
-          </div>
-          <button onclick="openModal('modal-create-rule')" class="bg-teal-600 hover:bg-teal-500 text-white text-xs px-3.5 py-1.5 rounded font-semibold flex items-center shadow-sm">
-            <i class="fa-solid fa-plus mr-1.5"></i> Add Custom Rule
-          </button>
-        </div>
-
-        <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200">
-                <tr>
-                  <th class="px-3 py-2.5">Authority</th>
-                  <th class="px-3 py-2.5">Code</th>
-                  <th class="px-3 py-2.5">Type</th>
-                  <th class="px-3 py-2.5">Target Doc</th>
-                  <th class="px-3 py-2.5">Rule Summary / Condition</th>
-                  <th class="px-3 py-2.5">Severity</th>
-                  <th class="px-3 py-2.5">Status</th>
-                  <th class="px-3 py-2.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="admin-rules-catalog-tbody" class="divide-y divide-slate-100">
-                <tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">Loading rule catalog...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-    </main>
+    </div>
   </div>
 
   <!-- ============================================================ -->
-  <!-- MODAL: ROLE SWITCHER / SIMPLE LOGIN                          -->
+  <!-- MODAL: ROLE SWITCHER                                         -->
   <!-- ============================================================ -->
-  <div id="modal-login-role" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-lg shadow-2xl max-w-md w-full p-6 space-y-5">
-      <div class="flex items-center justify-between border-b pb-3">
-        <div class="flex items-center space-x-2">
-          <div class="w-7 h-7 rounded bg-teal-600 text-white flex items-center justify-center text-sm font-bold">
-            <i class="fa-solid fa-id-badge"></i>
-          </div>
-          <h3 class="font-bold text-slate-900 text-base">Select User Role & Environment</h3>
+  <div id="modal-login-role" class="modal-backdrop-custom hidden">
+    <div class="card shadow-lg" style="max-width: 460px; width: 100%;">
+      <div class="card-header">
+        <h3 class="card-title font-display">Select Workspace Role</h3>
+        <div class="card-actions">
+          <button onclick="closeModal('modal-login-role')" class="btn-close"></button>
         </div>
-        <button onclick="closeModal('modal-login-role')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
       </div>
-
-      <p class="text-xs text-slate-500">Switch between the analytical user interface and the regulatory administration management suite.</p>
-
-      <div class="space-y-3">
-        <!-- Option 1: User / Analyst -->
-        <label class="block p-3.5 border rounded-lg cursor-pointer hover:border-teal-500 hover:bg-teal-50/30 transition border-teal-500 bg-teal-50/20" id="role-option-user">
-          <div class="flex items-start">
-            <input type="radio" name="login_role_choice" value="user" checked class="mt-0.5 text-teal-600 focus:ring-teal-500">
-            <div class="ml-3">
-              <span class="block text-xs font-bold text-slate-900">Analytical QA Analyst (User)</span>
-              <span class="block text-[11px] text-slate-500 mt-0.5">Upload and verify laboratory documents (CoA, HPLC, TLC), execute calculations, and review discrepancy findings.</span>
+      <div class="card-body space-y-3">
+        <p class="text-secondary fs-4">Switch between the QA Analyst verification studio and Regulatory Administration.</p>
+        <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column gap-2">
+          <label class="form-selectgroup-item flex-fill" id="role-option-user">
+            <input type="radio" name="login_role_choice" value="user" checked class="form-selectgroup-input">
+            <div class="form-selectgroup-label d-flex align-items-center p-3">
+              <div class="me-3"><span class="form-selectgroup-check"></span></div>
+              <div>
+                <div class="fw-bold">Analytical QA Analyst (User)</div>
+                <div class="text-secondary fs-5">Upload and verify CoA, HPLC, and TLC reports instantly.</div>
+              </div>
             </div>
-          </div>
-        </label>
-
-        <!-- Option 2: Admin / Regulatory Lead -->
-        <label class="block p-3.5 border rounded-lg cursor-pointer hover:border-indigo-500 hover:bg-indigo-50/30 transition border-slate-200" id="role-option-admin">
-          <div class="flex items-start">
-            <input type="radio" name="login_role_choice" value="admin" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
-            <div class="ml-3">
-              <span class="block text-xs font-bold text-slate-900">Regulatory QA Administrator (Admin)</span>
-              <span class="block text-[11px] text-slate-500 mt-0.5">Upload regulatory rule books (PDF), execute layout chunking, extract statutory clauses, and manage the active rule catalog.</span>
+          </label>
+          <label class="form-selectgroup-item flex-fill" id="role-option-admin">
+            <input type="radio" name="login_role_choice" value="admin" class="form-selectgroup-input">
+            <div class="form-selectgroup-label d-flex align-items-center p-3">
+              <div class="me-3"><span class="form-selectgroup-check"></span></div>
+              <div>
+                <div class="fw-bold">Regulatory QA Administrator (Admin)</div>
+                <div class="text-secondary fs-5">Manage regulatory rule books, clause extraction, and active rules.</div>
+              </div>
             </div>
-          </div>
-        </label>
+          </label>
+        </div>
       </div>
-
-      <div class="flex justify-end space-x-2 pt-3 border-t">
-        <button onclick="closeModal('modal-login-role')" class="px-3.5 py-1.5 rounded border text-slate-600 text-xs">Cancel</button>
-        <button id="btn-confirm-role-switch" class="bg-slate-900 hover:bg-slate-800 text-white text-xs px-4 py-1.5 rounded font-semibold transition">
-          Switch to Selected Role
-        </button>
+      <div class="card-footer d-flex justify-content-end gap-2">
+        <button onclick="closeModal('modal-login-role')" class="btn btn-outline-secondary btn-sm">Cancel</button>
+        <button id="btn-confirm-role-switch" class="btn btn-dark btn-sm">Switch Role</button>
       </div>
     </div>
   </div>
@@ -895,37 +715,33 @@
   <!-- ============================================================ -->
   <!-- MODAL: CREATE / PROMOTE REGULATORY RULE                      -->
   <!-- ============================================================ -->
-  <div id="modal-create-rule" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-lg shadow-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="font-bold text-slate-900 text-sm" id="modal-rule-title">Configure Regulatory Rule</h3>
-        <button onclick="closeModal('modal-create-rule')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+  <div id="modal-create-rule" class="modal-backdrop-custom hidden">
+    <div class="card shadow-lg" style="max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto;">
+      <div class="card-header">
+        <h3 class="card-title font-display" id="modal-rule-title">Configure Regulatory Rule</h3>
+        <div class="card-actions">
+          <button onclick="closeModal('modal-create-rule')" class="btn-close"></button>
+        </div>
       </div>
-
-      <input type="hidden" id="form-rule-book-id">
-      <input type="hidden" id="form-rule-chunk-id">
-
-      <div class="space-y-3 text-xs">
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Authority</label>
-            <input type="text" id="form-rule-authority" value="US FDA" class="w-full border rounded p-2">
+      <div class="card-body">
+        <input type="hidden" id="form-rule-book-id">
+        <input type="hidden" id="form-rule-chunk-id">
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label">Authority</label>
+            <input type="text" id="form-rule-authority" value="US FDA" class="form-control">
           </div>
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Regulation Code</label>
-            <input type="text" id="form-rule-code" placeholder="e.g. 21 CFR § 211.194" class="w-full border rounded p-2">
+          <div class="col-6">
+            <label class="form-label">Regulation Code</label>
+            <input type="text" id="form-rule-code" placeholder="e.g. 21 CFR § 211.194" class="form-control">
           </div>
-        </div>
-
-        <div>
-          <label class="block font-medium text-slate-700 mb-1">Rule Title</label>
-          <input type="text" id="form-rule-name" placeholder="e.g. Complete Laboratory Records Requirement" class="w-full border rounded p-2">
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Target Document</label>
-            <select id="form-rule-doc-type" class="w-full border rounded p-2 bg-white">
+          <div class="col-12">
+            <label class="form-label">Rule Title</label>
+            <input type="text" id="form-rule-name" class="form-control">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Target Document</label>
+            <select id="form-rule-doc-type" class="form-select">
               <option value="ALL">All Documents</option>
               <option value="COA">Certificate of Analysis (CoA)</option>
               <option value="HPLC_REPORT">HPLC Report</option>
@@ -933,79 +749,47 @@
               <option value="PRODUCT_SPEC">Product Specification</option>
             </select>
           </div>
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Rule Type</label>
-            <select id="form-rule-type" class="w-full border rounded p-2 bg-white" onchange="toggleRuleTypeInputs(this.value)">
-              <option value="COMPLETENESS">Completeness (Mandatory Keys)</option>
-              <option value="BOUNDARY">Boundary / Numerical Threshold</option>
+          <div class="col-6">
+            <label class="form-label">Rule Type</label>
+            <select id="form-rule-type" class="form-select" onchange="toggleRuleTypeInputs(this.value)">
+              <option value="COMPLETENESS">Completeness</option>
+              <option value="BOUNDARY">Boundary</option>
             </select>
           </div>
-        </div>
-
-        <!-- Container for Completeness -->
-        <div id="rule-type-completeness-container">
-          <label class="block font-medium text-slate-700 mb-1">Mandatory Canonical Fields (comma separated)</label>
-          <input type="text" id="form-rule-mandatory-fields" placeholder="e.g. batch_number, sample_weight, standard_weight, analyst_name" class="w-full border rounded p-2 font-mono">
-        </div>
-
-        <!-- Container for Boundary -->
-        <div id="rule-type-boundary-container" class="hidden space-y-2 p-3 bg-slate-50 border rounded">
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Target Parameter</label>
-              <input type="text" id="form-rule-param" placeholder="e.g. tailing_factor" class="w-full border rounded p-1.5 font-mono">
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Operator</label>
-              <select id="form-rule-op" class="w-full border rounded p-1.5 bg-white">
-                <option value="<=">&lt;= (Less than or equal)</option>
-                <option value=">=">&gt;= (Greater than or equal)</option>
-                <option value="RANGE">RANGE [Min - Max]</option>
-              </select>
+          <div class="col-12" id="rule-type-completeness-container">
+            <label class="form-label">Mandatory Canonical Fields</label>
+            <input type="text" id="form-rule-mandatory-fields" class="form-control font-mono">
+          </div>
+          <div class="col-12 hidden" id="rule-type-boundary-container">
+            <div class="row g-2 p-2 bg-body-tertiary rounded border">
+              <div class="col-6"><label class="form-label">Parameter</label><input type="text" id="form-rule-param" class="form-control font-mono"></div>
+              <div class="col-6"><label class="form-label">Operator</label><select id="form-rule-op" class="form-select"><option value="<=">&lt;=</option><option value=">=">&gt;=</option><option value="RANGE">RANGE</option></select></div>
+              <div class="col-4"><label class="form-label">Threshold</label><input type="number" step="any" id="form-rule-thresh" class="form-control font-mono"></div>
+              <div class="col-4"><label class="form-label">Min</label><input type="number" step="any" id="form-rule-min" class="form-control font-mono"></div>
+              <div class="col-4"><label class="form-label">Max</label><input type="number" step="any" id="form-rule-max" class="form-control font-mono"></div>
             </div>
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Threshold</label>
-              <input type="number" step="any" id="form-rule-thresh" placeholder="2.0" class="w-full border rounded p-1.5 font-mono">
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Min (for Range)</label>
-              <input type="number" step="any" id="form-rule-min" placeholder="98.0" class="w-full border rounded p-1.5 font-mono">
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Max (for Range)</label>
-              <input type="number" step="any" id="form-rule-max" placeholder="102.0" class="w-full border rounded p-1.5 font-mono">
-            </div>
+          <div class="col-12">
+            <label class="form-label">Requirement Clause Text</label>
+            <textarea id="form-rule-text" rows="3" class="form-control"></textarea>
           </div>
-        </div>
-
-        <div>
-          <label class="block font-medium text-slate-700 mb-1">Requirement Clause Text</label>
-          <textarea id="form-rule-text" rows="3" placeholder="Full statutory clause text..." class="w-full border rounded p-2 text-slate-700"></textarea>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Violation Severity</label>
-            <select id="form-rule-severity" class="w-full border rounded p-2 bg-white">
+          <div class="col-6">
+            <label class="form-label">Severity</label>
+            <select id="form-rule-severity" class="form-select">
               <option value="CRITICAL">CRITICAL</option>
               <option value="MAJOR" selected>MAJOR</option>
               <option value="MINOR">MINOR</option>
             </select>
           </div>
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Source Page #</label>
-            <input type="number" id="form-rule-page" value="1" class="w-full border rounded p-2">
+          <div class="col-6">
+            <label class="form-label">Source Page #</label>
+            <input type="number" id="form-rule-page" value="1" class="form-control">
           </div>
         </div>
       </div>
-
-      <div class="flex justify-end space-x-2 pt-2 border-t">
-        <button onclick="closeModal('modal-create-rule')" class="px-3.5 py-1.5 rounded border text-slate-600 text-xs">Cancel</button>
-        <button id="btn-save-rule-catalog" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-4 py-1.5 rounded font-semibold transition">
-          Save into Active Catalog
-        </button>
+      <div class="card-footer d-flex justify-content-end gap-2">
+        <button onclick="closeModal('modal-create-rule')" class="btn btn-outline-secondary btn-sm">Cancel</button>
+        <button id="btn-save-rule-catalog" class="btn btn-indigo btn-sm">Save into Active Catalog</button>
       </div>
     </div>
   </div>
@@ -1013,36 +797,39 @@
   <!-- ============================================================ -->
   <!-- MODAL: REVIEW FINDING DISPOSITION                            -->
   <!-- ============================================================ -->
-  <div id="modal-review-finding" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-lg shadow-xl max-w-lg w-full p-6 space-y-4">
-      <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="font-bold text-slate-900 text-base">Review Discrepancy Finding</h3>
-        <button onclick="closeModal('modal-review-finding')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+  <div id="modal-review-finding" class="modal-backdrop-custom hidden">
+    <div class="card shadow-lg" style="max-width: 500px; width: 100%;">
+      <div class="card-header">
+        <h3 class="card-title font-display">Review Discrepancy Finding</h3>
+        <div class="card-actions">
+          <button onclick="closeModal('modal-review-finding')" class="btn-close"></button>
+        </div>
       </div>
-      <div class="space-y-3 text-xs">
-        <div id="modal-finding-details" class="p-3 bg-slate-50 border rounded text-slate-700"></div>
-        <div>
-          <label class="block font-medium text-slate-700 mb-1">Review Disposition</label>
-          <select id="review-disposition-status" class="w-full border rounded p-2 bg-white">
+      <div class="card-body space-y-3">
+        <div id="modal-finding-details" class="p-3 bg-body-tertiary border rounded"></div>
+        <div class="mt-3">
+          <label class="form-label">Review Disposition</label>
+          <select id="review-disposition-status" class="form-select">
             <option value="ACCEPTED">Accept Discrepancy (Confirmed Issue)</option>
-            <option value="REJECTED">Reject Finding (False Alarm / Not An Issue)</option>
+            <option value="REJECTED">Reject Finding (False Alarm)</option>
             <option value="RESOLVED">Mark as Resolved</option>
             <option value="FALSE_POSITIVE">Flag as False Positive</option>
           </select>
         </div>
-        <div>
-          <label class="block font-medium text-slate-700 mb-1">Mandatory Justification Reason (ALCOA+ Traceability)</label>
-          <textarea id="review-justification" rows="2" placeholder="State reason for disposition decision..." class="w-full border rounded p-2"></textarea>
+        <div class="mt-3">
+          <label class="form-label">Mandatory Justification Reason (ALCOA+)</label>
+          <textarea id="review-justification" rows="2" class="form-control"></textarea>
         </div>
       </div>
-      <div class="flex justify-end space-x-2 pt-2 border-t">
-        <button onclick="closeModal('modal-review-finding')" class="px-3 py-1.5 rounded border text-slate-600 text-xs">Cancel</button>
-        <button id="btn-save-finding-review" class="bg-teal-600 hover:bg-teal-500 text-white text-xs px-3.5 py-1.5 rounded font-medium">Submit Disposition</button>
+      <div class="card-footer d-flex justify-content-end gap-2">
+        <button onclick="closeModal('modal-review-finding')" class="btn btn-outline-secondary btn-sm">Cancel</button>
+        <button id="btn-save-finding-review" class="btn btn-teal btn-sm">Submit Disposition</button>
       </div>
     </div>
   </div>
 
-  <!-- SCRIPTS -->
-  <script src="/static/app.js?v=3.0"></script>
+  <!-- Tabler Core JS & App JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.5/dist/js/tabler.min.js"></script>
+  <script src="/static/app.js?v=5.0"></script>
 </body>
 </html>

@@ -17,6 +17,10 @@ def compare_case_documents(
     if not case_documents:
         return findings
 
+    # Global deduplication set — prevents identical regulatory findings from
+    # appearing repeatedly when multiple documents share the same missing fields.
+    _seen_reg_findings: set = set()
+
     spec_min = specifications.get("assay_min", 98.0) if specifications else 98.0
     spec_max = specifications.get("assay_max", 102.0) if specifications else 102.0
 
@@ -53,20 +57,40 @@ def compare_case_documents(
             jurisdiction=jurisdiction
         )
         for rf in reg_findings:
+            # Global deduplication key: same rule + same missing fields = same finding
+            # Prevents the same regulatory gap from appearing once per document
+            missing_fields = tuple(sorted(rf.get("missing_fields", [])))
+            dedup_key = (rf["rule_id"], missing_fields)
+            if dedup_key in _seen_reg_findings:
+                continue
+            _seen_reg_findings.add(dedup_key)
+
+            missing_list = rf.get("missing_fields", [])
+            reason_text = (
+                f"Fields [{', '.join(missing_list)}] were NOT detected in the uploaded document. "
+                f"These are mandatory under {rf['authority']} {rf['regulation_code']}."
+            ) if missing_list else rf.get("description", "")
+
             findings.append({
                 "rule_id": rf["rule_id"],
                 "category": rf.get("category", "REGULATORY_COMPLIANCE"),
                 "severity": rf["severity"],
                 "description": rf["description"],
-                "decision_impact": f"Non-conformance to {rf['authority']} regulatory guideline ({rf['regulation_code']}). Audit observation risk.",
+                "reason": reason_text,
+                "decision_impact": (
+                    f"⚠ NON-CONFORMANCE: {rf['authority']} {rf['regulation_code']} — "
+                    f"document cannot be legally released or accepted without these fields. "
+                    f"Audit observation risk."
+                ),
                 "doc_a_id": doc_id,
                 "doc_a_name": doc_name,
                 "doc_a_page": 1,
-                "value_a": "Discrepancy / Missing Requirement",
+                "value_a": f"Missing: {', '.join(missing_list)}" if missing_list else "Requirement Not Met",
+                "value_b": f"Required by: {rf['authority']} {rf['regulation_code']}",
                 "doc_b_id": None,
                 "doc_b_name": None,
                 "doc_b_page": None,
-                "value_b": None
+                "sub_index": rf.get("sub_index", "Mandatory Records Section"),
             })
 
         for p in doc.get("parameters", []):

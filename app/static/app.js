@@ -5,11 +5,392 @@ let currentRole = localStorage.getItem("adversiq_role") || "user"; // "user" or 
 let currentJurisdiction = localStorage.getItem("adversiq_jurisdiction") || "FDA"; // "FDA" or "CDSCO"
 let activeDocumentId = null;
 let activeCaseId = null;
+let lastUploadedFile = null;
+let lastUploadedDocType = "COA";
 let currentFindingForReview = null;
 let cachedDocuments = [];
 let cachedAdminBooks = [];
 let activeAdminBookId = null;
 let activeBookChunks = [];
+
+// -------------------------------------------------------------
+// PIXEL CARD ENGINE (Pure Vanilla JS port of React Bits PixelCard)
+// -------------------------------------------------------------
+const PIXEL_SHAPES = { square: 0, circle: 1, diamond: 2 };
+const PIXEL_APPEAR = 0.26;
+const PIXEL_EXIT = 0.22;
+
+function clampVal(v, min, max) {
+  return Math.min(Math.max(v, min), max);
+}
+
+function smoothstepVal(edge0, edge1, value) {
+  const t = clampVal((value - edge0) / (edge1 - edge0), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+function easeOutBackVal(t) {
+  const c = 1.9;
+  const u = t - 1;
+  return 1 + (c + 1) * u * u * u + c * u * u;
+}
+
+function hexToRgbArr(hex) {
+  let c = hex.replace('#', '');
+  if (c.length === 3) c = c.split('').map(x => x + x).join('');
+  const num = parseInt(c, 16);
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+
+function attachPixelCard(container, options = {}) {
+  const canvas = container.querySelector('.pixel-card-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const colors = options.colors || ['#f43f5e', '#fb7185', '#fda4af'];
+  const glowColorHex = options.glowColor || colors[0];
+  const glowColorRgb = hexToRgbArr(glowColorHex);
+  const gap = Math.max(3, options.gap || 7);
+  const speed = clampVal(options.speed ?? 40, 0, 100);
+  const pixelSize = Math.max(1, options.pixelSize || 2.4);
+  const shape = PIXEL_SHAPES[options.shape || 'square'] ?? 0;
+  const revealDuration = Math.max(50, options.revealDuration || 600);
+  const spotlight = clampVal(options.spotlight ?? 0.6, 0, 1);
+  const glow = clampVal(options.glow ?? 0.5, 0, 1);
+  const opacity = clampVal(options.opacity ?? 0.45, 0, 1);
+  const fade = clampVal(options.fade ?? 0.2, 0, 1);
+  const clickPulse = options.clickPulse ?? true;
+
+  const state = {
+    alive: true,
+    raf: 0,
+    last: 0,
+    time: 0,
+    visible: true,
+    width: 0,
+    height: 0,
+    ratio: 1,
+    key: '',
+    count: 0,
+    x: new Float32Array(0),
+    y: new Float32Array(0),
+    tint: new Uint8Array(0),
+    size: new Float32Array(0),
+    phase: new Float32Array(0),
+    rate: new Float32Array(0),
+    jitter: new Float32Array(0),
+    presence: new Float32Array(0),
+    delay: new Float32Array(0),
+    mask: new Float32Array(0),
+    maskKey: '',
+    active: false,
+    changedAt: 0,
+    originX: 0,
+    originY: 0,
+    maxDistance: 1,
+    pointerX: 0,
+    pointerY: 0,
+    spotX: 0,
+    spotY: 0,
+    spotVX: 0,
+    spotVY: 0,
+    spotPower: 0,
+    hovering: false,
+    pulses: [],
+    dt: 1 / 60
+  };
+
+  const schedule = () => {
+    const span = revealDuration / 1000;
+    let far = 1;
+    for (let i = 0; i < state.count; i++) {
+      far = Math.max(far, Math.hypot(state.x[i] - state.originX, state.y[i] - state.originY));
+    }
+    state.maxDistance = far;
+    for (let i = 0; i < state.count; i++) {
+      const distance = Math.hypot(state.x[i] - state.originX, state.y[i] - state.originY) / far;
+      state.delay[i] = state.active
+        ? distance * span * 0.82 + state.jitter[i] * span * 0.18
+        : (1 - distance) * span * 0.45 + state.jitter[i] * span * 0.1;
+    }
+  };
+
+  const build = () => {
+    const rect = container.getBoundingClientRect();
+    const width = Math.max(1, Math.round(rect.width));
+    const height = Math.max(1, Math.round(rect.height));
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const key = [width, height, ratio, gap, pixelSize].join('|');
+    if (key === state.key) return;
+    state.key = key;
+    state.width = width;
+    state.height = height;
+    state.ratio = ratio;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+
+    const columns = Math.floor((width - 1) / gap) + 1;
+    const rows = Math.floor((height - 1) / gap) + 1;
+    const offsetX = (width - (columns - 1) * gap) / 2;
+    const offsetY = (height - (rows - 1) * gap) / 2;
+    const count = columns * rows;
+    const previous = state.presence;
+    state.count = count;
+    state.x = new Float32Array(count);
+    state.y = new Float32Array(count);
+    state.tint = new Uint8Array(count);
+    state.size = new Float32Array(count);
+    state.phase = new Float32Array(count);
+    state.rate = new Float32Array(count);
+    state.jitter = new Float32Array(count);
+    state.presence = new Float32Array(count);
+    state.delay = new Float32Array(count);
+    let i = 0;
+    for (let column = 0; column < columns; column++) {
+      for (let row = 0; row < rows; row++) {
+        state.x[i] = offsetX + column * gap;
+        state.y[i] = offsetY + row * gap;
+        state.tint[i] = Math.floor(Math.random() * colors.length);
+        state.size[i] = pixelSize * (0.25 + Math.random() * 0.75);
+        state.phase[i] = Math.random() * Math.PI * 2;
+        state.rate[i] = 0.55 + Math.random() * 0.9;
+        state.jitter[i] = Math.random();
+        if (previous.length) state.presence[i] = previous[Math.min(i, previous.length - 1)];
+        i++;
+      }
+    }
+    state.maxDistance = Math.hypot(width, height);
+    schedule();
+  };
+
+  const setActiveState = (value, x, y) => {
+    if (state.active === value) return;
+    state.active = value;
+    state.changedAt = state.time;
+    if (value) {
+      state.originX = x !== undefined ? x : state.width / 2;
+      state.originY = y !== undefined ? y : state.height / 2;
+    }
+    schedule();
+    container.setAttribute('data-active', value ? 'true' : '');
+    wake();
+  };
+
+  const draw = () => {
+    const { width, height, ratio } = state;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    const maskKey = `${state.count}|${width}|${height}|${fade}`;
+    if (state.maskKey !== maskKey) {
+      state.maskKey = maskKey;
+      state.mask = new Float32Array(state.count);
+      const near = Math.min(width, height) * 0.05;
+      const far = Math.min(width, height) * 0.42;
+      for (let i = 0; i < state.count; i++) {
+        const edge = Math.min(state.x[i], width - state.x[i], state.y[i], height - state.y[i]);
+        const t = clampVal((edge - near) / (far - near), 0, 1);
+        state.mask[i] = 1 - fade * t * t * t * (t * (t * 6 - 15) + 10);
+      }
+    }
+
+    let presenceSum = 0;
+    const elapsed = state.time - state.changedAt;
+    const appearStep = state.dt / PIXEL_APPEAR;
+    const exitStep = state.dt / PIXEL_EXIT;
+    for (let i = 0; i < state.count; i++) {
+      const current = state.presence[i];
+      const ready = elapsed >= state.delay[i];
+      const target = state.active ? (ready ? 1 : 0) : ready ? 0 : current;
+      if (target > current) state.presence[i] = Math.min(1, current + appearStep);
+      else if (target < current) state.presence[i] = Math.max(0, current - exitStep);
+      presenceSum += state.presence[i];
+    }
+    const presenceAvg = state.count ? presenceSum / state.count : 0;
+
+    if (glow > 0 && presenceAvg > 0.001) {
+      const [r, g, b] = glowColorRgb;
+      const cx = state.spotPower > 0.01 ? state.spotX : state.originX;
+      const cy = state.spotPower > 0.01 ? state.spotY : state.originY;
+      const reach = Math.max(width, height) * 0.85;
+      const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, reach);
+      const strength = glow * opacity * 0.45 * Math.min(1, presenceAvg * 1.5);
+      gradient.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${strength})`);
+      gradient.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, ${strength * 0.35})`);
+      gradient.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    const spotRadius = Math.min(width, height) * 0.38 + 30;
+    const spotStrength = spotlight * state.spotPower;
+    const pulses = state.pulses;
+    const twinkle = smoothstepVal(0, 100, speed) > 0 ? 1 : 0;
+    const frequency = (speed / 35) * 1.35;
+
+    for (let colIdx = 0; colIdx < colors.length; colIdx++) {
+      ctx.fillStyle = colors[colIdx];
+      for (let i = 0; i < state.count; i++) {
+        if (state.tint[i] !== colIdx) continue;
+        const presence = state.presence[i];
+        if (presence <= 0.002) continue;
+        const x = state.x[i];
+        const y = state.y[i];
+        let size = state.size[i];
+        let alpha = 0.5 + presence * 0.38;
+        if (twinkle) {
+          const wave = Math.sin(state.phase[i] + state.time * frequency * state.rate[i]);
+          size *= 0.62 + 0.38 * wave;
+          alpha += 0.12 * wave + (state.jitter[i] > 0.92 ? 0.35 * Math.max(0, wave) : 0);
+        }
+        size *= easeOutBackVal(presence);
+        const flash = presence < 1 && state.active ? Math.sin(presence * Math.PI) : 0;
+        size *= 1 + flash * 0.9;
+        alpha += flash * 0.6;
+        if (spotStrength > 0.001) {
+          const near = smoothstepVal(spotRadius, 0, Math.hypot(x - state.spotX, y - state.spotY));
+          size *= 1 + spotStrength * near * near * 2.4;
+          alpha += spotStrength * near * 0.45;
+        }
+        alpha = Math.min(1, alpha) * state.mask[i] * opacity;
+        if (alpha <= 0.004) continue;
+        for (let p = 0; p < pulses.length; p++) {
+          const pulse = pulses[p];
+          const band = (Math.hypot(x - pulse.x, y - pulse.y) - pulse.radius) / 26;
+          const wave = Math.exp(-band * band) * pulse.power;
+          size *= 1 + wave * 1.4;
+          alpha = Math.min(1, alpha + wave * 0.5);
+        }
+        if (size <= 0.05) continue;
+        ctx.globalAlpha = alpha;
+        if (shape === 1) {
+          ctx.beginPath();
+          ctx.arc(x, y, size * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (shape === 2) {
+          const half = size * 0.62;
+          ctx.beginPath();
+          ctx.moveTo(x, y - half);
+          ctx.lineTo(x + half, y);
+          ctx.lineTo(x, y + half);
+          ctx.lineTo(x - half, y);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.fillRect(x - size * 0.5, y - size * 0.5, size, size);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    return presenceSum;
+  };
+
+  const frame = now => {
+    state.raf = 0;
+    if (!state.alive) return;
+    const dt = state.last ? Math.min(0.05, (now - state.last) / 1000) : 1 / 60;
+    state.last = now;
+    state.dt = dt;
+    state.time += dt;
+    build();
+
+    const want = state.hovering ? 1 : 0;
+    state.spotPower += (want - state.spotPower) * (1 - Math.exp(-(want ? 6 : 3) * dt));
+    const stiffness = 120;
+    const damping = 2 * Math.sqrt(stiffness) * 0.9;
+    state.spotVX += (stiffness * (state.pointerX - state.spotX) - damping * state.spotVX) * dt;
+    state.spotVY += (stiffness * (state.pointerY - state.spotY) - damping * state.spotVY) * dt;
+    state.spotX += state.spotVX * dt;
+    state.spotY += state.spotVY * dt;
+
+    const pulseSpeed = state.maxDistance / Math.max(0.35, (revealDuration / 1000) * 0.9);
+    state.pulses = state.pulses.filter(pulse => {
+      pulse.radius += pulseSpeed * dt;
+      pulse.power = Math.max(0, 1 - pulse.radius / (state.maxDistance + 40));
+      return pulse.power > 0;
+    });
+
+    const presence = draw();
+    const settling =
+      state.active ||
+      presence > 0 ||
+      state.pulses.length > 0 ||
+      state.spotPower > 0.002 ||
+      Math.abs(state.spotVX) + Math.abs(state.spotVY) > 0.5;
+    if (settling && state.visible) state.raf = requestAnimationFrame(frame);
+    else state.last = 0;
+  };
+
+  const wake = () => {
+    if (!state.raf && state.alive && state.visible) state.raf = requestAnimationFrame(frame);
+  };
+
+  const local = event => {
+    const rect = container.getBoundingClientRect();
+    return [event.clientX - rect.left, event.clientY - rect.top];
+  };
+
+  container.addEventListener('pointerenter', e => {
+    const [x, y] = local(e);
+    state.hovering = true;
+    state.pointerX = x;
+    state.pointerY = y;
+    if (state.spotPower < 0.01) {
+      state.spotX = x;
+      state.spotY = y;
+      state.spotVX = 0;
+      state.spotVY = 0;
+    }
+    setActiveState(true, x, y);
+    wake();
+  });
+
+  container.addEventListener('pointermove', e => {
+    const [x, y] = local(e);
+    state.pointerX = x;
+    state.pointerY = y;
+    wake();
+  });
+
+  container.addEventListener('pointerleave', () => {
+    state.hovering = false;
+    setActiveState(false);
+    wake();
+  });
+
+  container.addEventListener('pointerdown', e => {
+    const [x, y] = local(e);
+    if (clickPulse) {
+      state.pulses.push({ x, y, radius: 0, power: 1 });
+    }
+    wake();
+  });
+
+  const resizeObserver = new ResizeObserver(() => {
+    build();
+    wake();
+  });
+  resizeObserver.observe(container);
+
+  build();
+  state.pointerX = state.width / 2;
+  state.pointerY = state.height / 2;
+  state.spotX = state.pointerX;
+  state.spotY = state.pointerY;
+  state.originX = state.width / 2;
+  state.originY = state.height / 2;
+
+  // Initial intro reveal
+  setTimeout(() => {
+    if (state.alive) {
+      setActiveState(true);
+      setTimeout(() => {
+        if (state.alive && !state.hovering) setActiveState(false);
+      }, revealDuration + 500);
+    }
+  }, 100);
+}
 
 // Initialize on page load
 document.addEventListener("DOMContentLoaded", () => {
@@ -45,11 +426,11 @@ function setJurisdiction(jur, triggerReAudit = true) {
 
   if (btnFda && btnCdsco) {
     if (isFda) {
-      btnFda.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center bg-teal-600 text-white shadow-sm";
-      btnCdsco.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center text-slate-400 hover:text-white";
+      btnFda.className = "btn btn-light btn-sm fw-semibold text-indigo font-saas";
+      btnCdsco.className = "btn btn-ghost-light btn-sm text-white font-saas";
     } else {
-      btnCdsco.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center bg-amber-600 text-white shadow-sm";
-      btnFda.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center text-slate-400 hover:text-white";
+      btnCdsco.className = "btn btn-warning btn-sm fw-semibold text-dark font-saas";
+      btnFda.className = "btn btn-ghost-light btn-sm text-white font-saas";
     }
   }
 
@@ -63,22 +444,22 @@ function setJurisdiction(jur, triggerReAudit = true) {
 
   if (title) title.textContent = isFda ? "FDA Laboratory Verification Studio" : "CDSCO Laboratory Verification Studio";
   if (badge) {
-    badge.className = isFda 
-      ? "text-xs bg-emerald-100 text-emerald-800 font-mono font-semibold px-2.5 py-0.5 rounded-full border border-emerald-300 flex items-center"
-      : "text-xs bg-amber-100 text-amber-900 font-mono font-semibold px-2.5 py-0.5 rounded-full border border-amber-300 flex items-center";
+    badge.className = isFda
+      ? "badge bg-indigo text-white font-mono"
+      : "badge bg-amber text-dark font-mono";
     badge.innerHTML = isFda
-      ? '<i class="fa-solid fa-shield-halved text-emerald-600 mr-1.5"></i> US FDA & USP Enforced'
-      : '<i class="fa-solid fa-shield-halved text-amber-600 mr-1.5"></i> CDSCO & IP Enforced';
+      ? '<i class="ti ti-shield-check me-1"></i> US FDA &amp; USP Enforced'
+      : '<i class="ti ti-shield-check me-1"></i> CDSCO &amp; IP Enforced';
   }
   if (subtitle) {
     subtitle.textContent = isFda
-      ? "Single-action verification: Upload your analytical document (CoA, HPLC, TLC). Validates formulation formulas, peak graphs, cross-document reconciliation, and US FDA 21 CFR § 211 / USP <621> limits."
-      : "Single-action verification: Upload your analytical document (CoA, HPLC, TLC). Validates formulation formulas, peak graphs, cross-document reconciliation, and CDSCO Schedule M / Indian Pharmacopoeia limits.";
+      ? "Upload an analytical report (CoA, HPLC, TLC) for instant compliance checks against US FDA 21 CFR § 211 / USP <621>. Files are processed in memory and never saved."
+      : "Upload an analytical report (CoA, HPLC, TLC) for instant compliance checks against CDSCO Schedule M / IP limits. Files are processed in memory and never saved.";
   }
   if (uploadTitle) {
     uploadTitle.innerHTML = isFda
-      ? '<i class="fa-solid fa-cloud-arrow-up text-teal-600 mr-2"></i> Upload Document for Deterministic FDA Verification'
-      : '<i class="fa-solid fa-cloud-arrow-up text-amber-600 mr-2"></i> Upload Document for Deterministic CDSCO Verification';
+      ? '<i class="ti ti-cloud-upload text-indigo"></i> Upload Document for FDA Verification'
+      : '<i class="ti ti-cloud-upload text-amber"></i> Upload Document for CDSCO Verification';
   }
   if (uploadBtnText) uploadBtnText.textContent = isFda ? "Upload & Run FDA Verification" : "Upload & Run CDSCO Verification";
   if (reverifyBtnText) reverifyBtnText.textContent = isFda ? "Re-Verify FDA Rules" : "Re-Verify CDSCO Rules";
@@ -90,16 +471,16 @@ function setJurisdiction(jur, triggerReAudit = true) {
   const sidebarSub = document.getElementById("sidebar-scope-subtext");
 
   if (sidebarBadge) {
-    sidebarBadge.textContent = isFda ? "FDA MODE" : "CDSCO MODE";
+    sidebarBadge.textContent = isFda ? "FDA" : "CDSCO";
     sidebarBadge.className = isFda
-      ? "text-[10px] bg-teal-900/60 text-teal-300 px-1.5 py-0.2 rounded font-mono font-bold"
-      : "text-[10px] bg-amber-900/60 text-amber-300 px-1.5 py-0.2 rounded font-mono font-bold";
+      ? "badge bg-indigo-lt font-mono"
+      : "badge bg-amber-lt font-mono";
   }
   if (sidebarNav) sidebarNav.textContent = isFda ? "FDA Verification Studio" : "CDSCO Verification Studio";
   if (sidebarScope) {
     sidebarScope.innerHTML = isFda
-      ? 'Strictly enforcing <strong class="text-teal-300">US FDA 21 CFR</strong> (Part 11, § 211.165, § 211.194) and <strong class="text-teal-300">USP &lt;621&gt;</strong>.'
-      : 'Strictly enforcing <strong class="text-amber-300">CDSCO Schedule M</strong> (Part I, Item 17), GLP, and <strong class="text-amber-300">Indian Pharmacopoeia (IP)</strong>.';
+      ? 'Enforcing <strong class="text-white">US FDA 21 CFR</strong> (Part 11, § 211.165, § 211.194) and <strong class="text-white">USP &lt;621&gt;</strong>.'
+      : 'Enforcing <strong class="text-white">CDSCO Schedule M</strong> (Part I, Item 17), GLP, and <strong class="text-white">Indian Pharmacopoeia (IP)</strong>.';
   }
   if (sidebarSub) {
     sidebarSub.innerHTML = isFda ? "&bull; CDSCO / IP rules filtered out" : "&bull; US FDA / 21 CFR rules filtered out";
@@ -115,25 +496,25 @@ async function triggerJurisdictionReAudit() {
   const reverifyBtn = document.getElementById("btn-run-consistency");
   if (reverifyBtn) {
     reverifyBtn.disabled = true;
-    reverifyBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Re-Verifying under ${currentJurisdiction}...`;
+    reverifyBtn.innerHTML = `<i class="ti ti-loader me-1"></i> Re-Verifying under ${currentJurisdiction}...`;
   }
 
   try {
-    // 1. Ensure activeCaseId is determined from cachedDocuments or latest documents
-    if (!activeCaseId) {
-      const docsRes = await fetch(`${API_BASE}/documents`);
-      const docs = await docsRes.json();
-      if (docs && docs.length > 0) {
-        activeDocumentId = docs[0].id;
-        activeCaseId = docs[0].case_id;
-      }
-    }
+    // If a file was uploaded in this session, re-verify it statelessly under the new jurisdiction
+    if (lastUploadedFile) {
+      const formData = new FormData();
+      formData.append("file", lastUploadedFile);
+      formData.append("document_type", lastUploadedDocType || "COA");
+      formData.append("jurisdiction", currentJurisdiction);
 
-    if (!activeCaseId) {
-      const casesRes = await fetch(`${API_BASE}/cases`);
-      const cases = await casesRes.json();
-      if (cases && cases.length > 0) {
-        activeCaseId = cases[0].id;
+      const res = await fetch(`${API_BASE}/documents/upload`, {
+        method: "POST",
+        body: formData
+      });
+      if (res.ok) {
+        const data = await res.json();
+        renderStatelessUploadResult(data);
+        return;
       }
     }
 
@@ -141,21 +522,19 @@ async function triggerJurisdictionReAudit() {
       const verifyRes = await fetch(`${API_BASE}/cases/${activeCaseId}/verify?jurisdiction=${currentJurisdiction}`, { method: "POST" });
       if (verifyRes.ok) {
         const verifyData = await verifyRes.json();
-        // DIRECTLY render the compiler diagnostic output returned by verify
         renderCompilerDiagnostics(verifyData);
       }
+      await loadConsistencyView();
+      loadFindings();
+      loadAuditTrail();
     }
-
-    await loadConsistencyView();
-    loadFindings();
-    loadAuditTrail();
   } catch (err) {
     console.error("Jurisdiction switch audit error:", err);
   } finally {
     if (reverifyBtn) {
       reverifyBtn.disabled = false;
       const isFda = currentJurisdiction === "FDA";
-      reverifyBtn.innerHTML = `<i class="fa-solid fa-play mr-1.5 text-amber-300"></i> <span id="btn-reverify-text">${isFda ? "Re-Verify FDA Rules" : "Re-Verify CDSCO Rules"}</span>`;
+      reverifyBtn.innerHTML = `<i class="ti ti-refresh me-1"></i> <span id="btn-reverify-text">${isFda ? "Re-Verify FDA Rules" : "Re-Verify CDSCO Rules"}</span>`;
     }
   }
 }
@@ -176,61 +555,271 @@ function renderCompilerDiagnostics(diagData) {
     cachedCompilerRawOutput = diagData.raw_compiler_output || "";
 
     const isFail = diagData.verdict === "FAIL";
-    verdictBanner.className = isFail
-      ? "rounded-xl border border-rose-500/40 bg-slate-900 p-4 shadow-lg transition space-y-3"
-      : "rounded-xl border border-emerald-500/40 bg-slate-900 p-4 shadow-lg transition space-y-3";
+    const statusBar = document.getElementById("compilation-verdict-status-bar");
+    if (statusBar) {
+      statusBar.className = isFail ? "card-status-top bg-danger" : "card-status-top bg-success";
+    }
+
+    if (isFail) {
+      verdictBanner.className = "card card-md mb-4 compilation-banner-fail";
+    } else {
+      verdictBanner.className = "card card-md mb-4 compilation-banner-pass";
+    }
 
     if (verdictBadge) {
       verdictBadge.className = isFail
-        ? "px-3 py-1 rounded-md text-xs font-mono font-bold tracking-wider uppercase flex items-center bg-rose-950 text-rose-300 border border-rose-700/60"
-        : "px-3 py-1 rounded-md text-xs font-mono font-bold tracking-wider uppercase flex items-center bg-emerald-950 text-emerald-300 border border-emerald-700/60";
-    }
-
-    if (verdictText) {
-      verdictText.textContent = `VERDICT: ${diagData.verdict}`;
+        ? "badge badge-lg bg-red-lt font-digital fw-bold px-3 py-2 d-inline-flex align-items-center gap-2"
+        : "badge badge-lg bg-green-lt font-digital fw-bold px-3 py-2 d-inline-flex align-items-center gap-2";
+      verdictBadge.innerHTML = isFail
+        ? `<span class="status-dot status-dot-animated bg-red"></span><span id="compilation-verdict-text">VERDICT: ${diagData.verdict}</span>`
+        : `<span class="status-dot status-dot-animated bg-green"></span><span id="compilation-verdict-text">VERDICT: ${diagData.verdict}</span>`;
     }
 
     if (verdictSub) {
-      verdictSub.textContent = `${diagData.error_count} Errors, ${diagData.warning_count} Warnings under ${currentJurisdiction}`;
+      const errCount = diagData.error_count || 0;
+      const warnCount = diagData.warning_count || 0;
+      verdictSub.innerHTML = `<span class="text-danger fw-bold">${errCount} Errors</span>, <span class="text-warning fw-semibold">${warnCount} Warnings</span> under <span class="badge bg-teal-lt font-mono ms-1">${currentJurisdiction}</span>`;
     }
 
-    // Render Category Pills
+    // Render Tabler Category Pills
     if (catPills && diagData.category_counts) {
       catPills.innerHTML = Object.entries(diagData.category_counts).map(([cat, count]) => {
-        let color = "bg-rose-950/60 text-rose-300 border-rose-800/60";
-        if (cat === "QUANTITATIVE_LIMIT") color = "bg-amber-950/60 text-amber-300 border-amber-800/60";
-        if (cat === "STATUTORY_COMPLETENESS") color = "bg-indigo-950/60 text-indigo-300 border-indigo-800/60";
-        return `<span class="px-2 py-0.5 rounded border text-[10px] font-mono ${color}">${cat.replace(/_/g, ' ')}: ${count}</span>`;
+        let color = "bg-red-lt";
+        if (cat === "QUANTITATIVE_LIMIT") color = "bg-yellow-lt";
+        if (cat === "STATUTORY_COMPLETENESS") color = "bg-indigo-lt";
+        if (cat === "FORMULATION_CALCULATION") color = "bg-orange-lt";
+        return `<span class="badge ${color} font-mono py-1 px-2 d-inline-flex align-items-center gap-1"><i class="ti ti-tag"></i> ${cat.replace(/_/g, ' ')}: ${count}</span>`;
       }).join(" ");
     }
 
-    // Render Raw Monospace Pre with Syntax Highlighting
+    // Render Raw Monospace Pre with Syntax Highlighting & animated cursor
     if (terminalPre) {
-      terminalPre.innerHTML = syntaxHighlightCompilerOutput(diagData.raw_compiler_output);
+      const highlighted = syntaxHighlightCompilerOutput(diagData.raw_compiler_output);
+      terminalPre.innerHTML = highlighted + '<span class="cli-cursor"></span>';
     }
 
-    // Render Diagnostic Cards View
+    // Render Flashy Tabler Separate Error Cards
     if (cardsContainer && diagData.diagnostics) {
-      cardsContainer.innerHTML = diagData.diagnostics.map(d => {
+      cardsContainer.innerHTML = diagData.diagnostics.map((d, index) => {
         const isErr = d.level === "error";
-        const borderCol = isErr ? "border-rose-500/30 bg-slate-900/90" : "border-amber-500/30 bg-slate-900/90";
-        const tagCol = isErr ? "bg-rose-950 text-rose-300 border-rose-700" : "bg-amber-950 text-amber-300 border-amber-700";
+
+        let statusBarColor = "bg-danger";
+        let ribbonColor = "bg-red";
+        let badgeColor = "bg-red-lt";
+        let categoryIcon = "ti-alert-circle";
+
+        if (d.category === "STATUTORY_COMPLETENESS") {
+          statusBarColor = "bg-danger";
+          ribbonColor = "bg-red";
+          badgeColor = "bg-red-lt";
+          categoryIcon = "ti-file-alert";
+        } else if (d.category === "FORMULATION_CALCULATION") {
+          statusBarColor = "bg-orange";
+          ribbonColor = "bg-orange";
+          badgeColor = "bg-orange-lt";
+          categoryIcon = "ti-calculator";
+        } else if (d.category === "CROSS_DOCUMENTATION" || d.category === "CROSS_DOC_MISMATCH") {
+          statusBarColor = "bg-azure";
+          ribbonColor = "bg-azure";
+          badgeColor = "bg-azure-lt";
+          categoryIcon = "ti-arrows-diff";
+        } else if (d.category === "QUANTITATIVE_LIMIT") {
+          statusBarColor = "bg-yellow";
+          ribbonColor = "bg-yellow";
+          badgeColor = "bg-yellow-lt";
+          categoryIcon = "ti-chart-line";
+        }
 
         return `
-          <div class="p-3.5 rounded-lg border ${borderCol} font-mono text-xs space-y-2">
-            <div class="flex items-start justify-between">
-              <div class="flex items-center space-x-2">
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${tagCol}">${d.code}</span>
-                <span class="font-bold text-slate-100">${escapeHtml(d.title)}</span>
+          <div class="col-md-6">
+            <div class="card flash-error-card h-100 ${isErr ? '' : 'flash-warn'}" style="animation: flashSlideIn 0.38s var(--apple-ease) ${index * 0.06}s both;">
+              <div class="card-status-top ${statusBarColor}"></div>
+              <div class="ribbon ribbon-top ${ribbonColor}" title="${escapeHtml(d.code)}">
+                <i class="ti ${categoryIcon} fs-2"></i>
               </div>
-              <span class="text-[10px] text-cyan-300 font-mono">${escapeHtml(d.location)}</span>
+
+              <div class="card-body d-flex flex-column justify-content-between gap-3">
+                <div>
+                  <!-- Top Row: Code, Category & Location -->
+                  <div class="d-flex align-items-center flex-wrap gap-2 mb-2 pe-5">
+                    <span class="badge ${badgeColor} font-mono fw-bold">${escapeHtml(d.code)}</span>
+                    <span class="text-secondary fw-semibold fs-5 font-saas">${(d.category || 'COMPLIANCE').replace(/_/g, ' ')}</span>
+                  </div>
+
+                  <div class="mb-3">
+                    <span class="badge bg-secondary-lt font-mono fs-5">
+                      <i class="ti ti-file-text me-1"></i>${escapeHtml(d.location)}
+                    </span>
+                  </div>
+
+                  <!-- Bold Error Title -->
+                  <h4 class="card-title font-display fw-bold text-dark mb-3">${escapeHtml(d.title)}</h4>
+
+                  <!-- Flashy Root Cause / Finding Callout -->
+                  ${d.reason ? `
+                    <div class="${isErr ? 'flash-error-callout' : 'flash-warn-callout'} mb-3">
+                      <div class="text-uppercase fw-bold fs-5 mb-1 font-saas ${isErr ? 'text-danger' : 'text-warning'} d-flex align-items-center gap-1">
+                        <i class="ti ti-alert-triangle"></i> Observation &amp; Root Cause
+                      </div>
+                      <div class="text-dark fw-medium fs-4 font-tech lh-base">${escapeHtml(d.reason)}</div>
+                    </div>
+                  ` : `
+                    <div class="${isErr ? 'flash-error-callout' : 'flash-warn-callout'} mb-3">
+                      <div class="text-uppercase fw-bold fs-5 mb-1 font-saas ${isErr ? 'text-danger' : 'text-warning'} d-flex align-items-center gap-1">
+                        <i class="ti ti-exclamation-circle"></i> Finding Detail
+                      </div>
+                      <div class="text-dark fw-medium fs-4 font-tech lh-base">${escapeHtml(d.description)}</div>
+                    </div>
+                  `}
+
+                  <!-- Standard / Impact -->
+                  ${d.impact ? `
+                    <div class="p-2 px-3 rounded-2 bg-body-tertiary border fs-5 text-secondary d-flex align-items-start gap-2">
+                      <i class="ti ti-shield-exclamation text-danger mt-1"></i>
+                      <span>${escapeHtml(d.impact)}</span>
+                    </div>
+                  ` : (d.clause ? `
+                    <div class="p-2 px-3 rounded-2 bg-body-tertiary border fs-5 text-secondary">
+                      <strong class="font-mono text-dark me-1">STANDARD:</strong> ${escapeHtml(d.clause)}
+                    </div>
+                  ` : '')}
+
+                  ${d.formula ? `
+                    <div class="mt-2 p-2 px-3 rounded-2 bg-green-lt border font-mono fs-5">
+                      <strong>FORMULA:</strong> ${escapeHtml(d.formula)}
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+
+              <div class="card-footer d-flex align-items-center justify-content-between fs-5">
+                <span class="d-inline-flex align-items-center gap-2">
+                  <span class="status-dot status-dot-animated ${isErr ? 'bg-red' : 'bg-yellow'}"></span>
+                  <span class="text-secondary">Severity: <strong class="${isErr ? 'text-danger' : 'text-warning'} font-digital">${d.level.toUpperCase()}</strong></span>
+                </span>
+                <span class="text-muted font-mono">AdversIQ Audit</span>
+              </div>
             </div>
-            <p class="text-slate-300 text-[11px] leading-relaxed">${escapeHtml(d.description)}</p>
-            ${d.formula ? `<div class="bg-slate-950 p-2 rounded border border-slate-800 text-[10px] text-emerald-300"><strong>Formula:</strong> ${escapeHtml(d.formula)}</div>` : ''}
-            ${d.clause ? `<div class="text-[10px] text-indigo-300"><strong>Clause:</strong> ${escapeHtml(d.clause)}</div>` : ''}
           </div>
         `;
       }).join("");
+    }
+  }
+}
+
+function renderStatelessUploadResult(data) {
+  if (!data) return;
+
+  // 1. Render Compiler Diagnostic Cards & Banner
+  renderCompilerDiagnostics(data.compiler_diagnostics || data);
+
+  // 2. Render In-Memory Session Document Row (Not saved to disk or DB)
+  const tbody = document.getElementById("documents-tbody");
+  if (tbody) {
+    const typeBadge = getTypeBadge(data.document_type || "COA");
+    const shortHash = data.sha256 ? `${data.sha256.substring(0, 10)}...` : "N/A";
+    tbody.innerHTML = `
+      <tr>
+        <td class="fw-semibold text-dark">
+          <i class="ti ti-file-text text-teal me-1"></i>
+          <span>${escapeHtml(data.file_name || "Uploaded Document")}</span>
+        </td>
+        <td>${typeBadge}</td>
+        <td class="font-mono text-secondary fs-5">${escapeHtml((data.file_name || "PDF").split(".").pop().toUpperCase())}</td>
+        <td class="text-secondary">${data.page_count || 1}</td>
+        <td class="font-mono text-secondary fs-5" title="${escapeHtml(data.sha256 || "")}">${shortHash}</td>
+        <td>
+          <span class="badge bg-green-lt">Processed (Stateless)</span>
+        </td>
+        <td class="text-end">
+          <button onclick="document.getElementById('active-doc-inspection-panel')?.classList.remove('hidden')" class="btn btn-outline-secondary btn-sm">
+            <i class="ti ti-search me-1"></i> Inspect
+          </button>
+        </td>
+      </tr>
+    `;
+  }
+
+  // 3. Populate Extracted Parameters Inspection Panel directly from response
+  const panel = document.getElementById("active-doc-inspection-panel");
+  const title = document.getElementById("inspect-doc-title");
+  const paramsTbody = document.getElementById("inspect-params-tbody");
+  if (panel && title && paramsTbody) {
+    const shortSha = data.sha256 ? `${data.sha256.substring(0, 12)}...` : "N/A";
+    title.innerHTML = `${escapeHtml(data.file_name || "Document")} <span class="text-xs font-normal text-slate-500 ml-2">(${escapeHtml(data.document_type || "COA")} - SHA-256: ${shortSha})</span>`;
+    panel.classList.remove("hidden");
+
+    const params = data.parameters || [];
+    if (params.length === 0) {
+      paramsTbody.innerHTML = `<tr><td colspan="6" class="px-3 py-4 text-center text-slate-400">No key-value parameters detected in this document.</td></tr>`;
+    } else {
+      paramsTbody.innerHTML = params.map(p => {
+        const confPct = Math.round((p.confidence || 0.95) * 100);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold text-teal-800">${escapeHtml(p.canonical_key)}</td>
+            <td class="px-3 py-2 text-slate-600">${escapeHtml(p.raw_key)}</td>
+            <td class="px-3 py-2 text-slate-900 font-semibold">${escapeHtml(p.raw_value)}</td>
+            <td class="px-3 py-2 text-indigo-700 font-medium">${p.normalized_numeric_value !== null && p.normalized_numeric_value !== undefined ? p.normalized_numeric_value : "-"}</td>
+            <td class="px-3 py-2 text-slate-500">P.${p.page_number || 1}</td>
+            <td class="px-3 py-2">
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] bg-slate-100 text-slate-700">
+                ${confPct}%
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+  }
+
+  // 4. Update Consistency Stat Cards & Cross-Doc Findings directly from diagnostics
+  const diagnostics = (data.compiler_diagnostics && data.compiler_diagnostics.diagnostics) || data.diagnostics || [];
+  const statKv = document.getElementById("stat-kv-status");
+  const statGraph = document.getElementById("stat-graph-status");
+  const statMath = document.getElementById("stat-math-status");
+  const container = document.getElementById("consistency-results-container");
+
+  const kvMismatches = diagnostics.filter(d => d.category === "CROSS_DOCUMENTATION" || d.category === "CROSS_DOC_MISMATCH");
+  const graphMismatches = diagnostics.filter(d => d.category === "GRAPH_VS_TABLE" || d.category === "CHROMATOGRAM_GRAPH_VERIFICATION");
+  const mathErrors = diagnostics.filter(d => d.category === "FORMULATION_CALCULATION" || d.category === "CALCULATION_ERROR");
+
+  if (statKv) {
+    statKv.innerHTML = kvMismatches.length > 0
+      ? `<span class="text-danger"><i class="ti ti-alert-triangle me-1"></i> ${kvMismatches.length} Mismatches</span>`
+      : `<span class="text-success"><i class="ti ti-circle-check me-1"></i> Consistent (100%)</span>`;
+  }
+  if (statGraph) {
+    statGraph.innerHTML = graphMismatches.length > 0
+      ? `<span class="text-danger"><i class="ti ti-alert-triangle me-1"></i> Area Mismatch</span>`
+      : `<span class="text-success"><i class="ti ti-circle-check me-1"></i> Peak Areas Match</span>`;
+  }
+  if (statMath) {
+    statMath.innerHTML = mathErrors.length > 0
+      ? `<span class="text-danger"><i class="ti ti-calculator me-1"></i> ${mathErrors.length} Calculation Delta</span>`
+      : `<span class="text-success"><i class="ti ti-circle-check me-1"></i> Formulas Verified</span>`;
+  }
+
+  if (container) {
+    if (diagnostics.length === 0) {
+      container.innerHTML = `
+        <div class="alert alert-success mb-0">
+          <div class="d-flex align-items-center gap-2">
+            <i class="ti ti-circle-check fs-2"></i>
+            <div>
+              <h4 class="alert-title">Full Compliance Confirmed</h4>
+              <div class="text-secondary">No regulatory errors or analytical discrepancies detected in ${escapeHtml(data.file_name || "this document")}.</div>
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      container.innerHTML = `
+        <div class="alert alert-danger mb-0 d-flex align-items-center justify-content-between">
+          <span><strong>${diagnostics.length}</strong> unique issue(s) detected in <strong>${escapeHtml(data.file_name || "document")}</strong> — displayed in the error cards above.</span>
+          <span class="badge bg-secondary-lt font-mono">Zero disk storage &bull; Zero duplication</span>
+        </div>
+      `;
     }
   }
 }
@@ -261,12 +850,12 @@ function setRoleUI(role) {
     if (topLabel) topLabel.textContent = "Mode: Admin (Regulatory Lead)";
     if (avatarBadge) {
       avatarBadge.textContent = "ADM";
-      avatarBadge.className = "w-7 h-7 rounded-full bg-indigo-950 text-indigo-300 flex items-center justify-center font-semibold text-xs border border-indigo-500/40";
+      avatarBadge.className = "avatar avatar-sm bg-indigo-lt fw-bold";
     }
     if (nameLabel) nameLabel.textContent = "Regulatory QA Administrator";
     if (emailLabel) {
       emailLabel.textContent = "admin_regulatory_lead@adversiq.local";
-      emailLabel.className = "text-[10px] text-indigo-400 font-mono";
+      emailLabel.className = "text-indigo fs-5 font-mono";
     }
 
     if (sidebarUser) sidebarUser.classList.add("hidden");
@@ -284,12 +873,12 @@ function setRoleUI(role) {
     if (topLabel) topLabel.textContent = "Mode: User (QA Analyst)";
     if (avatarBadge) {
       avatarBadge.textContent = "QA";
-      avatarBadge.className = "w-7 h-7 rounded-full bg-slate-800 text-teal-300 flex items-center justify-center font-semibold text-xs border border-teal-500/30";
+      avatarBadge.className = "avatar avatar-sm bg-teal-lt fw-bold";
     }
     if (nameLabel) nameLabel.textContent = "Analytical QA Analyst";
     if (emailLabel) {
       emailLabel.textContent = "qa_analyst@adversiq.local";
-      emailLabel.className = "text-[10px] text-teal-400 font-mono";
+      emailLabel.className = "text-muted fs-5 font-mono";
     }
 
     if (sidebarAdmin) sidebarAdmin.classList.add("hidden");
@@ -320,7 +909,7 @@ function switchRole(newRole) {
 // NAVIGATION HANDLING
 // -------------------------------------------------------------
 function initNavigation() {
-  document.querySelectorAll(".nav-item").forEach(item => {
+  document.querySelectorAll(".nav-link[data-tab]").forEach(item => {
     item.addEventListener("click", (e) => {
       e.preventDefault();
       const tabName = item.getAttribute("data-tab");
@@ -330,13 +919,13 @@ function initNavigation() {
 }
 
 function switchTab(tabName) {
-  document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
+  document.querySelectorAll(".nav-link[data-tab]").forEach(i => i.classList.remove("active"));
   document.querySelectorAll(".tab-view").forEach(v => {
     v.classList.remove("active");
     v.classList.add("hidden");
   });
 
-  const targetNav = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+  const targetNav = document.querySelector(`.nav-link[data-tab="${tabName}"]`);
   const targetView = document.getElementById(`view-${tabName}`);
 
   if (targetNav) targetNav.classList.add("active");
@@ -375,6 +964,49 @@ function initEventListeners() {
     });
   }
 
+  // Drag & Drop + File Label Preview for Upload Dropzone
+  const uploadInput = document.getElementById("upload-file-input");
+  const uploadDropzone = document.getElementById("upload-dropzone");
+  const uploadFileLabel = document.getElementById("upload-file-name-label");
+
+  const updateDropzoneLabel = (file) => {
+    if (!uploadFileLabel) return;
+    if (file) {
+      const sizeKb = Math.max(1, Math.round(file.size / 1024));
+      uploadFileLabel.innerHTML = `<span class="text-indigo"><i class="ti ti-file-check me-1"></i>${escapeHtml(file.name)}</span> <span class="text-secondary font-mono fs-5 ms-1">(${sizeKb} KB)</span>`;
+    } else {
+      uploadFileLabel.textContent = "Click to choose a file or drag & drop here";
+    }
+  };
+
+  if (uploadInput) {
+    uploadInput.addEventListener("change", () => {
+      updateDropzoneLabel(uploadInput.files?.[0] || null);
+    });
+  }
+
+  if (uploadDropzone && uploadInput) {
+    ["dragenter", "dragover"].forEach(evt => {
+      uploadDropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        uploadDropzone.classList.add("drag-over");
+      });
+    });
+    ["dragleave", "drop"].forEach(evt => {
+      uploadDropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        uploadDropzone.classList.remove("drag-over");
+      });
+    });
+    uploadDropzone.addEventListener("drop", (e) => {
+      const files = e.dataTransfer?.files;
+      if (files && files.length > 0) {
+        uploadInput.files = files;
+        updateDropzoneLabel(files[0]);
+      }
+    });
+  }
+
   // User: Document Upload Submit
   const btnUpload = document.getElementById("btn-upload-submit");
   if (btnUpload) {
@@ -408,13 +1040,13 @@ function initEventListeners() {
         }
 
         const data = await res.json();
-        activeDocumentId = data.document_id;
-        activeCaseId = data.case_id;
+        activeDocumentId = null;
+        activeCaseId = null;
+        lastUploadedFile = file;
+        lastUploadedDocType = docTypeSelect.value;
 
         fileInput.value = "";
-        await loadDocuments();
-        inspectDocument(activeDocumentId);
-        await triggerJurisdictionReAudit();
+        renderStatelessUploadResult(data);
 
         // Smooth scroll to compilation verdict banner
         const banner = document.getElementById("compilation-verdict-banner");
@@ -427,7 +1059,7 @@ function initEventListeners() {
       } finally {
         btnUpload.disabled = false;
         const isFda = currentJurisdiction === "FDA";
-        btnUpload.innerHTML = `<i class="fa-solid fa-bolt mr-2 text-amber-300"></i> <span id="btn-upload-text">${isFda ? "Upload & Run FDA Verification" : "Upload & Run CDSCO Verification"}</span>`;
+        btnUpload.innerHTML = `<i class="ti ti-bolt me-1"></i> <span id="btn-upload-text">${isFda ? "Upload & Run FDA Verification" : "Upload & Run CDSCO Verification"}</span>`;
       }
     });
   }
@@ -1279,10 +1911,10 @@ function toggleCompilerView(mode) {
     cardsView.classList.remove("block");
 
     if (btnTerminal) {
-      btnTerminal.className = "px-2.5 py-1 rounded bg-indigo-600 text-white font-semibold shadow-xs";
+      btnTerminal.className = "btn btn-dark btn-sm";
     }
     if (btnCards) {
-      btnCards.className = "px-2.5 py-1 rounded text-slate-400 hover:text-white";
+      btnCards.className = "btn btn-outline-secondary btn-sm";
     }
   } else {
     cardsView.classList.remove("hidden");
@@ -1291,10 +1923,10 @@ function toggleCompilerView(mode) {
     terminalView.classList.remove("block");
 
     if (btnCards) {
-      btnCards.className = "px-2.5 py-1 rounded bg-indigo-600 text-white font-semibold shadow-xs";
+      btnCards.className = "btn btn-dark btn-sm";
     }
     if (btnTerminal) {
-      btnTerminal.className = "px-2.5 py-1 rounded text-slate-400 hover:text-white";
+      btnTerminal.className = "btn btn-outline-secondary btn-sm";
     }
   }
 }
@@ -1329,12 +1961,18 @@ function syntaxHighlightCompilerOutput(rawText) {
   // Highlight ASCII Pointer Carets
   escaped = escaped.replace(/(\^[\^]+[^\n]*)/g, '<span class="text-rose-400 font-bold font-mono">$1</span>');
 
-  // Highlight Meta Lines
+  // Highlight Meta Lines (= prefix)
   escaped = escaped.replace(/(= formula:[^\n]+)/g, '<span class="text-emerald-300 font-semibold">$1</span>');
   escaped = escaped.replace(/(= inputs:[^\n]+)/g, '<span class="text-teal-300 font-semibold">$1</span>');
   escaped = escaped.replace(/(= clause:[^\n]+)/g, '<span class="text-indigo-300 font-semibold">$1</span>');
   escaped = escaped.replace(/(= citation:[^\n]+)/g, '<span class="text-indigo-300 font-semibold">$1</span>');
   escaped = escaped.replace(/(= impact:[^\n]+)/g, '<span class="text-amber-300 font-semibold">$1</span>');
+
+  // Highlight REASON and IMPACT lines (! prefix) — most important, most eye-catching
+  escaped = escaped.replace(/(! reason:\s+)([^\n]+)/g,
+    '<span class="text-orange-300 font-bold">$1</span><span class="text-orange-200 font-bold bg-orange-950/50 px-1 rounded">$2</span>');
+  escaped = escaped.replace(/(! impact:\s+)([^\n]+)/g,
+    '<span class="text-rose-300 font-bold">$1</span><span class="text-rose-200 font-bold bg-rose-950/60 px-1 rounded">$2</span>');
 
   // Highlight Verdicts
   escaped = escaped.replace(/(\[FAIL\])/g, '<span class="text-rose-400 font-bold bg-rose-950/80 px-1 rounded border border-rose-700/60">$1</span>');

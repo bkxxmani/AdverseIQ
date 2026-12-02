@@ -1,5 +1,7 @@
 import os
+import re
 import shutil
+import tempfile
 import hashlib
 import email
 import base64
@@ -8,11 +10,13 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from app.config import UPLOAD_DIR
 from app.database import get_db
-from app.models import Document, ExtractedParameter, ChromatogramPeak, TLCRecord, AuditLog, VerificationCase
+from app.models import Document, ExtractedParameter, ChromatogramPeak, TLCRecord, AuditLog, VerificationCase, RegulatoryRule
 from app.extractors.pdf_extractor import extract_pdf_data
 from app.extractors.excel_csv_extractor import extract_excel_data, extract_csv_data
 from app.extractors.docx_extractor import extract_docx_data
 from app.engines.normalizer import normalize_field
+from app.engines.regulatory_engine import verify_document_against_regulatory_rules
+from app.engines.compiler_diagnostics import format_compiler_diagnostics
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -24,167 +28,209 @@ def ingest_file_bytes(
     db: Session = None,
     jurisdiction: str = "FDA"
 ) -> dict:
-    """Core file ingestion, SHA-256 integrity hashing, extraction, and verification triggering."""
+    """
+    Stateless in-memory extraction & direct verification.
+    Does NOT store the file permanently on disk.
+    Does NOT accumulate duplicate document/finding records in database.
+    Directly extracts, runs verification rules, and returns exact non-duplicated errors.
+    """
     if not contents:
         raise HTTPException(status_code=400, detail="No file content provided.")
 
     file_hash = hashlib.sha256(contents).hexdigest()
     file_ext = filename.split(".")[-1].upper() if "." in filename else "PDF"
 
-    # Save to uploads directory
-    saved_filename = f"{file_hash[:12]}_{filename}"
-    saved_path = UPLOAD_DIR / saved_filename
-    with open(saved_path, "wb") as f:
-        f.write(contents)
+    # Temporary file processing: extracted in-memory / temporary file, then immediately removed
+    suffix = f".{file_ext.lower()}"
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp_file:
+        tmp_file.write(contents)
+        temp_path = tmp_file.name
 
-    doc = Document(
-        case_id=case_id,
-        file_name=filename,
-        file_path=str(saved_path),
-        file_hash_sha256=file_hash,
-        file_format=file_ext,
-        document_type=document_type,
-        processing_status="EXTRACTING"
-    )
-    db.add(doc)
-    db.commit()
-    db.refresh(doc)
-
-    # Execute Extractor based on file format
     try:
-        extracted = {}
         if file_ext == "PDF":
-            extracted = extract_pdf_data(str(saved_path))
+            extracted = extract_pdf_data(temp_path)
         elif file_ext in ["XLSX", "XLS"]:
-            extracted = extract_excel_data(str(saved_path))
+            extracted = extract_excel_data(temp_path)
         elif file_ext == "CSV":
-            extracted = extract_csv_data(str(saved_path))
+            extracted = extract_csv_data(temp_path)
         elif file_ext == "DOCX":
-            extracted = extract_docx_data(str(saved_path))
+            extracted = extract_docx_data(temp_path)
         else:
             extracted = {"page_count": 1, "parameters": [], "peaks": [], "tlc_records": []}
-
-        doc.page_count = extracted.get("page_count", 1)
-
-        # Store Extracted Parameters
-        for p in extracted.get("parameters", []):
-            norm = normalize_field(p["raw_key"], p["raw_value"])
-            bbox = p.get("bbox", (0.05, 0.1, 0.95, 0.15))
-            db.add(ExtractedParameter(
-                document_id=doc.id,
-                canonical_key=norm["canonical_key"],
-                raw_key=p["raw_key"],
-                raw_value=p["raw_value"],
-                normalized_numeric_value=norm["normalized_numeric_value"],
-                unit=norm["unit"],
-                page_number=p.get("page_number", 1),
-                bbox_x1=bbox[0],
-                bbox_y1=bbox[1],
-                bbox_x2=bbox[2],
-                bbox_y2=bbox[3],
-                confidence=p.get("confidence", 0.95)
-            ))
-
-        # Store Chromatogram Peaks
-        for pk in extracted.get("peaks", []):
-            db.add(ChromatogramPeak(
-                document_id=doc.id,
-                peak_number=pk["peak_number"],
-                peak_name=pk.get("peak_name", f"Peak {pk['peak_number']}"),
-                retention_time=pk["retention_time"],
-                peak_area=pk["peak_area"],
-                peak_height=pk.get("peak_height", 0.0),
-                tailing_factor=pk.get("tailing_factor", 1.0),
-                theoretical_plates=pk.get("theoretical_plates", 2500.0),
-                resolution=pk.get("resolution", 0.0),
-                area_percent=pk.get("area_percent", 100.0),
-                page_number=pk.get("page_number", 1)
-            ))
-
-        # Store TLC Records
-        for tlc in extracted.get("tlc_records", []):
-            db.add(TLCRecord(
-                document_id=doc.id,
-                sample_id=tlc.get("sample_id"),
-                solvent_system=tlc.get("solvent_system"),
-                stationary_phase=tlc.get("stationary_phase"),
-                substance_distance_mm=tlc["substance_distance_mm"],
-                solvent_front_distance_mm=tlc["solvent_front_distance_mm"],
-                calculated_rf=tlc["calculated_rf"],
-                reported_rf=tlc.get("reported_rf"),
-                delta_rf=tlc.get("delta_rf"),
-                spot_count=tlc.get("spot_count", 1),
-                page_number=tlc.get("page_number", 1)
-            ))
-
-        doc.processing_status = "EXTRACTED"
-
-        # Auto-link or create Verification Case if case_id was not explicitly specified
-        if not doc.case_id:
-            batch_param = next((p for p in extracted.get("parameters", []) if normalize_field(p["raw_key"], p["raw_value"])["canonical_key"] == "batch_number"), None)
-            prod_param = next((p for p in extracted.get("parameters", []) if normalize_field(p["raw_key"], p["raw_value"])["canonical_key"] == "product_name"), None)
-            
-            import re
-            clean_name = re.sub(r'[^A-Za-z0-9]', '_', filename.split('.')[0]).strip('_').upper()
-            batch_val = batch_param["raw_value"].strip() if batch_param else f"BATCH-{clean_name}"
-            prod_val = prod_param["raw_value"].strip() if prod_param else filename.split(".")[0]
-
-            existing_case = db.query(VerificationCase).filter(VerificationCase.batch_number == batch_val).first()
-            if existing_case:
-                doc.case_id = existing_case.id
-            else:
-                new_case = VerificationCase(
-                    case_number=f"CASE-{batch_val}",
-                    product_name=prod_val,
-                    batch_number=batch_val,
-                    description=f"Auto-generated case for batch {batch_val} from uploaded {filename}"
-                )
-                db.add(new_case)
-                db.commit()
-                db.refresh(new_case)
-                doc.case_id = new_case.id
-
-        db.commit()
-
-        # Trigger Cross-Document and Regulatory Verification for the Case
-        if doc.case_id:
-            from app.api.cases import run_case_verification
+    finally:
+        # Guarantee no file is kept on disk
+        if os.path.exists(temp_path):
             try:
-                run_case_verification(doc.case_id, db, jurisdiction=jurisdiction)
+                os.remove(temp_path)
             except Exception:
                 pass
 
-        # Log Audit Trail
-        db.add(AuditLog(
-            action="DOCUMENT_UPLOAD_AND_EXTRACTION",
-            entity_name="Document",
-            entity_id=doc.id,
-            new_value={
-                "file_name": doc.file_name,
-                "file_hash_sha256": file_hash,
-                "document_type": document_type,
-                "parameters_count": len(extracted.get("parameters", [])),
-                "peaks_count": len(extracted.get("peaks", [])),
-                "tlc_count": len(extracted.get("tlc_records", []))
-            },
-            justification_reason="Automated intake and deterministic parameter extraction"
-        ))
-        db.commit()
+    # Extract keys and normalized parameters
+    extracted_keys = []
+    normalized_params_list = []
+    extracted_numeric = {}
 
-    except Exception as e:
-        doc.processing_status = "FAILED"
-        doc.error_message = str(e)
-        db.commit()
-        raise HTTPException(status_code=500, detail=f"Extraction failed: {str(e)}")
+    for p in extracted.get("parameters", []):
+        norm = normalize_field(p["raw_key"], p["raw_value"])
+        extracted_keys.append(norm["canonical_key"])
+        if norm.get("normalized_numeric_value") is not None:
+            extracted_numeric[norm["canonical_key"]] = norm["normalized_numeric_value"]
+        normalized_params_list.append({
+            "canonical_key": norm["canonical_key"],
+            "raw_key": p["raw_key"],
+            "raw_value": p["raw_value"],
+            "normalized_numeric_value": norm["normalized_numeric_value"],
+            "unit": norm["unit"],
+            "page_number": p.get("page_number", 1),
+            "bbox": p.get("bbox", (0.05, 0.1, 0.95, 0.15)),
+            "confidence": p.get("confidence", 0.95)
+        })
+
+    # Chromatogram Peaks
+    peaks_list = extracted.get("peaks", [])
+    if peaks_list:
+        primary_pk = max(peaks_list, key=lambda pk: pk.get("peak_area", 0))
+        if primary_pk.get("tailing_factor"):
+            extracted_numeric["tailing_factor"] = primary_pk["tailing_factor"]
+        if primary_pk.get("theoretical_plates"):
+            extracted_numeric["theoretical_plates"] = primary_pk["theoretical_plates"]
+        if primary_pk.get("resolution"):
+            extracted_numeric["resolution"] = primary_pk["resolution"]
+
+    # TLC records
+    tlc_list = extracted.get("tlc_records", [])
+    if tlc_list:
+        extracted_numeric["calculated_rf"] = tlc_list[0].get("calculated_rf")
+
+    # Load active regulatory rules for the selected jurisdiction
+    active_rules = db.query(RegulatoryRule).filter(RegulatoryRule.is_active == True).all()
+    jur_upper = jurisdiction.upper()
+    if jur_upper == "CDSCO":
+        scoped_rules = [
+            r for r in active_rules 
+            if any(k in ((r.authority or "") + " " + (r.regulation_code or "")).upper() for k in ["CDSCO", "SCHEDULE M", "INDIAN PHARMACOPOEIA", " IP "])
+        ]
+    else:
+        scoped_rules = [
+            r for r in active_rules 
+            if not any(k in ((r.authority or "") + " " + (r.regulation_code or "")).upper() for k in ["CDSCO", "SCHEDULE M", "INDIAN PHARMACOPOEIA", " IP "])
+        ]
+
+    # Verify directly against rules (1 single pass, zero duplicates)
+    raw_findings = verify_document_against_regulatory_rules(
+        document_type=document_type,
+        extracted_canonical_keys=extracted_keys,
+        extracted_numeric_params=extracted_numeric,
+        rules_catalog=scoped_rules,
+        jurisdiction=jur_upper
+    )
+
+    findings = []
+    seen_keys = set()
+    for rf in raw_findings:
+        dedup_sig = (rf["rule_id"], tuple(sorted(rf.get("missing_fields", []))))
+        if dedup_sig in seen_keys:
+            continue
+        seen_keys.add(dedup_sig)
+
+        missing_list = rf.get("missing_fields", [])
+        reason_text = (
+            f"Fields [{', '.join(missing_list)}] were NOT detected in {filename}. "
+            f"These are mandatory under {rf['authority']} {rf['regulation_code']}."
+        ) if missing_list else rf.get("description", "")
+
+        findings.append({
+            "rule_id": rf["rule_id"],
+            "category": rf.get("category", "REGULATORY_COMPLIANCE"),
+            "severity": rf["severity"],
+            "description": rf["description"],
+            "reason": reason_text,
+            "decision_impact": f"Non-conformance to {rf['authority']} regulatory guideline ({rf['regulation_code']}). Audit observation risk.",
+            "doc_a_name": filename,
+            "doc_a_page": 1,
+            "sub_index": rf.get("sub_index", "Mandatory Records Section"),
+            "value_a": f"Missing: {', '.join(missing_list)}" if missing_list else "Requirement Not Met",
+            "value_b": f"Required by: {rf['authority']} {rf['regulation_code']}"
+        })
+
+    # Deterministic HPLC assay verification if applicable
+    if document_type == "HPLC_REPORT":
+        s_area = extracted_numeric.get("sample_area")
+        std_area = extracted_numeric.get("standard_area")
+        s_weight = extracted_numeric.get("sample_weight")
+        std_weight = extracted_numeric.get("standard_weight")
+        rep_assay = extracted_numeric.get("assay_percentage")
+        if not s_area and peaks_list:
+            s_area = max(peaks_list, key=lambda p: p.get("peak_area", 0)).get("peak_area")
+        if s_area and std_area and s_weight and std_weight and rep_assay:
+            from app.engines.hplc_calculator import calculate_hplc_assay
+            calc = calculate_hplc_assay(
+                sample_area=s_area,
+                std_area=std_area,
+                std_weight=std_weight,
+                std_dilution=100.0,
+                sample_weight=s_weight,
+                sample_dilution=100.0,
+                std_purity=99.8
+            )
+            if calc.get("success"):
+                calc_val = calc["calculated_assay"]
+                delta = abs(calc_val - rep_assay)
+                if delta > 0.1:
+                    findings.append({
+                        "rule_id": "RULE_HPLC_ASSAY_CALCULATION_DISCREPANCY",
+                        "category": "CALCULATION_ERROR",
+                        "severity": "CRITICAL" if delta > 1.0 else "MAJOR",
+                        "description": f"HPLC Assay Mismatch: Calculated {calc_val}% vs Reported {rep_assay}%",
+                        "reason": f"Recalculated assay ({calc_val}%) differs from reported ({rep_assay}%) by {delta:.2f}%.",
+                        "doc_a_name": filename,
+                        "doc_a_page": 1,
+                        "recalculated_formula": "(Sample_Area / Std_Area) * (Std_Weight / Sample_Weight) * Purity * 100",
+                        "value_a": f"Recalculated: {calc_val}%",
+                        "value_b": f"Reported: {rep_assay}%"
+                    })
+
+    # Deterministic TLC Rf verification if applicable
+    for tlc in tlc_list:
+        if tlc.get("reported_rf") is not None:
+            calc_rf = tlc.get("calculated_rf")
+            rep_rf = tlc.get("reported_rf")
+            delta = abs(calc_rf - rep_rf)
+            if delta > 0.01:
+                findings.append({
+                    "rule_id": "RULE_TLC_RF_CALCULATION_ERROR",
+                    "category": "CALCULATION_ERROR",
+                    "severity": "CRITICAL" if delta > 0.05 else "MAJOR",
+                    "description": f"TLC Rf Calculation Error: Distance travelled ({tlc['substance_distance_mm']} mm) / Solvent front ({tlc['solvent_front_distance_mm']} mm) = {calc_rf:.4f}, but reported Rf is {rep_rf:.4f}.",
+                    "reason": f"Calculated Rf {calc_rf:.4f} != Reported Rf {rep_rf:.4f} (Delta: {delta:.4f})",
+                    "doc_a_name": filename,
+                    "doc_a_page": tlc.get("page_number", 1),
+                    "recalculated_formula": "Rf = Distance_Substance / Distance_Solvent_Front",
+                    "value_a": f"Recalculated: {calc_rf:.4f}",
+                    "value_b": f"Reported: {rep_rf:.4f}"
+                })
+
+    # Format into Apple-grade diagnostics
+    batch_title = filename.split(".")[0].upper()
+    diag_report = format_compiler_diagnostics(findings, batch_id=batch_title)
 
     return {
-        "document_id": doc.id,
-        "case_id": doc.case_id,
-        "file_name": doc.file_name,
-        "document_type": doc.document_type,
+        "file_name": filename,
+        "document_type": document_type,
         "sha256": file_hash,
-        "status": doc.processing_status,
-        "page_count": doc.page_count
+        "page_count": extracted.get("page_count", 1),
+        "parameters": normalized_params_list,
+        "peaks": peaks_list,
+        "tlc_records": tlc_list,
+        "compiler_diagnostics": diag_report,
+        # Direct pass of diagnostic report fields
+        "verdict": diag_report["verdict"],
+        "error_count": diag_report["error_count"],
+        "warning_count": diag_report["warning_count"],
+        "category_counts": diag_report["category_counts"],
+        "raw_compiler_output": diag_report["raw_compiler_output"],
+        "diagnostics": diag_report["diagnostics"],
+        "total_findings": len(findings)
     }
 
 @router.post("/upload")
