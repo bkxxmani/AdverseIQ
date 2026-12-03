@@ -202,6 +202,14 @@
                     <i class="ti ti-refresh me-1"></i>
                     <span id="btn-reverify-text">Re-Verify FDA Rules</span>
                   </button>
+
+                  <span id="ai-health-pill" class="badge bg-dark-lt text-white font-mono px-2 py-1">
+                    <i class="ti ti-cpu me-1"></i> Checking AI...
+                  </span>
+
+                  <button type="button" id="auth-status-btn" onclick="openAuthModal()" class="btn btn-light btn-sm font-saas">
+                    <i class="ti ti-lock me-1"></i> <span id="auth-btn-label">Sign In</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -364,6 +372,24 @@
                   </div>
                 </div>
               </div>
+            </div>
+
+            <!-- LIVE HPLC / TLC CALCULATION & CHROMATOGRAM BREAKDOWN PANEL -->
+            <div id="calculation-breakdown-panel" class="card mb-4 hidden">
+              <div class="card-status-top bg-azure"></div>
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title font-display d-flex align-items-center gap-2">
+                    <i class="ti ti-calculator text-azure fs-2"></i>
+                    <span id="calc-panel-title">Analytical Calculation &amp; Chromatogram Breakdown</span>
+                  </h3>
+                  <div class="card-subtitle">Step-by-step deterministic formula recalculation &amp; peak graph integration for the active file</div>
+                </div>
+                <div class="card-actions">
+                  <span id="calc-panel-badge" class="badge bg-azure-lt font-mono">Verified</span>
+                </div>
+              </div>
+              <div class="card-body" id="calculation-breakdown-body"></div>
             </div>
 
             <!-- EXTRACTED PARAMETERS INSPECTION PANEL -->
@@ -828,8 +854,41 @@
     </div>
   </div>
 
+  <!-- Remote AI Sign-In Modal -->
+  <div id="modal-auth-login" class="modal-overlay hidden">
+    <div class="card shadow-lg" style="width: 100%; max-width: 420px; margin: auto;">
+      <div class="card-status-top bg-indigo"></div>
+      <div class="card-header">
+        <h3 class="card-title font-display"><i class="ti ti-shield-lock text-indigo me-2"></i>Authorized AI Access</h3>
+        <button onclick="closeModal('modal-auth-login')" class="btn-close" aria-label="Close"></button>
+      </div>
+      <div class="card-body">
+        <div id="auth-error-alert" class="alert alert-danger hidden mb-3"></div>
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <input id="auth-username" type="text" class="form-control" placeholder="analyst or admin" value="analyst">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <input id="auth-password" type="password" class="form-control" placeholder="Enter password">
+        </div>
+        <div class="text-secondary fs-5">
+          Sign in to invoke the local 3B LLM engine securely over HTTPS.
+        </div>
+      </div>
+      <div class="card-footer d-flex justify-content-between align-items-center">
+        <button id="btn-auth-logout" onclick="logoutAuth()" class="btn btn-outline-danger btn-sm hidden">Sign Out</button>
+        <div class="ms-auto d-flex gap-2">
+          <button onclick="closeModal('modal-auth-login')" class="btn btn-outline-secondary btn-sm">Cancel</button>
+          <button id="btn-auth-submit" onclick="submitAuthLogin()" class="btn btn-indigo btn-sm">Sign In</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Tabler Core JS & App JS -->
   <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.5/dist/js/tabler.min.js"></script>
-  <script src="/static/app.js?v=5.0"></script>
+  <script src="/config.js"></script>
+  <script src="/static/app.js?v=8.0"></script>
 </body>
 </html>

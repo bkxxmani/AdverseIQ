@@ -1,5 +1,144 @@
 // AdversIQ Pro - Dual Role (User / Admin) Pharmaceutical Verification Engine
-const API_BASE = "/api/v1";
+const API_HOST = (window.__ADVERSEIQ_CONFIG__ && window.__ADVERSEIQ_CONFIG__.API_URL)
+  ? window.__ADVERSEIQ_CONFIG__.API_URL.replace(/\/+$/, "")
+  : "";
+const API_BASE = `${API_HOST}/api/v1`;
+
+function getAuthToken() {
+  return sessionStorage.getItem("adversiq_jwt") || "";
+}
+
+function updateAuthUI() {
+  const token = getAuthToken();
+  const user = sessionStorage.getItem("adversiq_user") || "";
+  const label = document.getElementById("auth-btn-label");
+  const logoutBtn = document.getElementById("btn-auth-logout");
+  if (label) label.textContent = token && user ? `${user}` : "Sign In";
+  if (logoutBtn) logoutBtn.classList.toggle("hidden", !token);
+}
+
+function openAuthModal(errMsg = "") {
+  const modal = document.getElementById("modal-auth-login");
+  const errBox = document.getElementById("auth-error-alert");
+  if (errBox) {
+    if (errMsg) {
+      errBox.textContent = errMsg;
+      errBox.classList.remove("hidden");
+    } else {
+      errBox.classList.add("hidden");
+    }
+  }
+  if (modal) modal.classList.remove("hidden");
+}
+
+function logoutAuth() {
+  sessionStorage.removeItem("adversiq_jwt");
+  sessionStorage.removeItem("adversiq_user");
+  updateAuthUI();
+  closeModal("modal-auth-login");
+}
+
+async function submitAuthLogin() {
+  const u = (document.getElementById("auth-username")?.value || "").trim();
+  const p = document.getElementById("auth-password")?.value || "";
+  const errBox = document.getElementById("auth-error-alert");
+  const btn = document.getElementById("btn-auth-submit");
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch(`${API_BASE}/admin/rules/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: u, password: p, role: u === "admin" ? "admin" : "user" })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.access_token) {
+      throw new Error(data.detail || "Authentication failed.");
+    }
+    sessionStorage.setItem("adversiq_jwt", data.access_token);
+    sessionStorage.setItem("adversiq_user", data.username || u);
+    setRoleUI(data.role || "user");
+    updateAuthUI();
+    closeModal("modal-auth-login");
+  } catch (e) {
+    if (errBox) {
+      errBox.textContent = e.message;
+      errBox.classList.remove("hidden");
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function apiFetch(url, options = {}, timeoutMs = 45000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const headers = new Headers(options.headers || {});
+  const token = getAuthToken();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+
+  try {
+    const res = await fetch(url, { ...options, headers, signal: controller.signal });
+    if (res.status === 401) {
+      openAuthModal("Please sign in to access the local AI verification engine.");
+    }
+    return res;
+  } catch (err) {
+    if (err.name === "AbortError") {
+      throw new Error("Request timed out while waiting for local AI server.");
+    }
+    throw new Error("Local AI server unreachable. Ensure laptop, Ollama, and Cloudflare Tunnel are online.");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function checkBackendHealth() {
+  const pill = document.getElementById("ai-health-pill");
+  if (!pill) return;
+  try {
+    const res = await apiFetch(`${API_HOST}/health`, {}, 8000);
+    if (!res.ok) throw new Error("Offline");
+    const h = await res.json();
+    const llmOk = h.llm_service_status === "online";
+    pill.className = llmOk ? "badge bg-green-lt text-dark font-mono px-2 py-1" : "badge bg-yellow-lt text-dark font-mono px-2 py-1";
+    pill.innerHTML = llmOk
+      ? `<i class="ti ti-cpu me-1"></i> Local AI: ${escapeHtml(h.model || "3B")} Online`
+      : `<i class="ti ti-alert-triangle me-1"></i> Backend Up • LLM Offline`;
+  } catch {
+    pill.className = "badge bg-red-lt text-dark font-mono px-2 py-1";
+    pill.innerHTML = `<i class="ti ti-plug-off me-1"></i> Local AI Offline`;
+  }
+}
+
+async function executeVerificationOperation(formData) {
+  formData.set("async_mode", "true");
+  const res = await apiFetch(`${API_HOST}/operations`, { method: "POST", body: formData }, 30000);
+  if (!res.ok) {
+    const errData = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
+    throw new Error(errData.detail || "Verification request failed.");
+  }
+  const jobMeta = await res.json();
+  if (!jobMeta.job_id) return jobMeta;
+
+  const box = document.getElementById("consistency-results-container");
+  for (let i = 0; i < 120; i++) {
+    await new Promise(r => setTimeout(r, 2000));
+    const pollRes = await apiFetch(`${API_HOST}/jobs/${jobMeta.job_id}`, {}, 15000);
+    if (!pollRes.ok) {
+      const errData = await pollRes.json().catch(() => ({}));
+      throw new Error(errData.detail || "Failed polling AI job status.");
+    }
+    const job = await pollRes.json();
+    if (box && job.status === "QUEUED") {
+      box.innerHTML = `<div class="alert alert-info mb-0"><span class="spinner-border spinner-border-sm me-2"></span>Queued for local 3B GPU (position ${job.position})...</div>`;
+    } else if (box && job.status === "PROCESSING") {
+      box.innerHTML = `<div class="alert alert-info mb-0"><span class="spinner-border spinner-border-sm me-2"></span>Local 3B LLM &amp; RAG analyzing document...</div>`;
+    }
+    if (job.status === "COMPLETED") return job.result;
+    if (job.status === "FAILED") throw new Error(job.error || "AI processing failed.");
+  }
+  throw new Error("Verification job timed out.");
+}
 
 let currentRole = localStorage.getItem("adversiq_role") || "user"; // "user" or "admin"
 let currentJurisdiction = localStorage.getItem("adversiq_jurisdiction") || "FDA"; // "FDA" or "CDSCO"
@@ -396,11 +535,16 @@ function attachPixelCard(container, options = {}) {
 document.addEventListener("DOMContentLoaded", () => {
   initRoleState();
   initJurisdictionState();
+  updateAuthUI();
+  checkBackendHealth();
   initNavigation();
   initEventListeners();
 
-  // Load baseline data
-  loadDocuments();
+  // Keep workspace clean — only show data for the currently analyzed file
+  const docsTbody = document.getElementById("documents-tbody");
+  if (docsTbody) {
+    docsTbody.innerHTML = `<tr><td colspan="7" class="text-center text-secondary py-3">No active file analyzed yet. Upload a document above to begin.</td></tr>`;
+  }
   loadRegulatoryRules();
   loadAuditTrail();
   loadAdminBooks();
@@ -502,20 +646,15 @@ async function triggerJurisdictionReAudit() {
   try {
     // If a file was uploaded in this session, re-verify it statelessly under the new jurisdiction
     if (lastUploadedFile) {
+      setProcessingUIState(lastUploadedFile.name);
       const formData = new FormData();
       formData.append("file", lastUploadedFile);
       formData.append("document_type", lastUploadedDocType || "COA");
       formData.append("jurisdiction", currentJurisdiction);
 
-      const res = await fetch(`${API_BASE}/documents/upload`, {
-        method: "POST",
-        body: formData
-      });
-      if (res.ok) {
-        const data = await res.json();
-        renderStatelessUploadResult(data);
-        return;
-      }
+      const data = await executeVerificationOperation(formData);
+      renderStatelessUploadResult(data);
+      return;
     }
 
     if (activeCaseId) {
@@ -707,11 +846,178 @@ function renderCompilerDiagnostics(diagData) {
   }
 }
 
+function setProcessingUIState(filename) {
+  const processingBadge = `<span class="text-indigo d-inline-flex align-items-center gap-2"><span class="spinner-border spinner-border-sm"></span> Processing...</span>`;
+  const statKv = document.getElementById("stat-kv-status");
+  const statGraph = document.getElementById("stat-graph-status");
+  const statMath = document.getElementById("stat-math-status");
+  if (statKv) statKv.innerHTML = processingBadge;
+  if (statGraph) statGraph.innerHTML = processingBadge;
+  if (statMath) statMath.innerHTML = processingBadge;
+
+  const banner = document.getElementById("compilation-verdict-banner");
+  if (banner) banner.classList.add("hidden");
+
+  const inspectPanel = document.getElementById("active-doc-inspection-panel");
+  if (inspectPanel) inspectPanel.classList.add("hidden");
+
+  const calcPanel = document.getElementById("calculation-breakdown-panel");
+  if (calcPanel) calcPanel.classList.add("hidden");
+
+  const cardsContainer = document.getElementById("compiler-cards-container");
+  if (cardsContainer) cardsContainer.innerHTML = "";
+
+  const terminalPre = document.getElementById("compiler-terminal-pre");
+  if (terminalPre) terminalPre.textContent = "Processing...";
+
+  const consistencyBox = document.getElementById("consistency-results-container");
+  if (consistencyBox) {
+    consistencyBox.innerHTML = `
+      <div class="alert alert-info mb-0 d-flex align-items-center gap-2">
+        <span class="spinner-border spinner-border-sm text-indigo"></span>
+        <span>Analyzing <strong>${escapeHtml(filename || "document")}</strong> with AI &amp; RAG knowledge base...</span>
+      </div>
+    `;
+  }
+
+  const tbody = document.getElementById("documents-tbody");
+  if (tbody) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" class="text-center text-indigo py-3">
+          <span class="spinner-border spinner-border-sm me-2"></span>
+          Processing <strong>${escapeHtml(filename || "document")}</strong>...
+        </td>
+      </tr>
+    `;
+  }
+}
+
+function renderCalculationBreakdown(data) {
+  const panel = document.getElementById("calculation-breakdown-panel");
+  const body = document.getElementById("calculation-breakdown-body");
+  const badge = document.getElementById("calc-panel-badge");
+  if (!panel || !body) return;
+
+  const cb = data.calculation_breakdown || {};
+  if (!cb.has_hplc && !cb.has_tlc) {
+    panel.classList.add("hidden");
+    return;
+  }
+
+  let html = "";
+
+  if (cb.has_hplc && cb.hplc) {
+    const h = cb.hplc;
+    const isMatch = h.delta === null || h.delta <= 0.1;
+    if (badge) {
+      badge.className = isMatch ? "badge bg-green-lt font-mono" : "badge bg-red-lt font-mono";
+      badge.textContent = h.calculated_assay !== null ? `Assay: ${h.calculated_assay}%` : "Peaks Extracted";
+    }
+
+    const stepsHtml = (h.steps || []).map((s, i) => `
+      <div class="d-flex align-items-start gap-2 mb-2">
+        <span class="badge bg-indigo-lt font-mono">${i + 1}</span>
+        <code class="text-dark fs-4">${escapeHtml(s)}</code>
+      </div>
+    `).join("");
+
+    // Interactive SVG Chromatogram Bar/Peak Visualization
+    let svgHtml = "";
+    const peaks = h.peaks || [];
+    if (peaks.length > 0) {
+      const maxArea = Math.max(...peaks.map(p => p.peak_area || 0), 1);
+      const width = 560;
+      const height = 160;
+      const padX = 40;
+      const plotW = width - padX * 2;
+      const stepW = plotW / peaks.length;
+
+      const bars = peaks.map((p, idx) => {
+        const area = p.peak_area || 0;
+        const barH = Math.max(12, Math.round((area / maxArea) * 100));
+        const x = Math.round(padX + idx * stepW + stepW * 0.25);
+        const barW = Math.max(22, Math.round(stepW * 0.5));
+        const y = 125 - barH;
+        const isStd = String(p.peak_name || "").toLowerCase().includes("std");
+        const color = isStd ? "#4f46e5" : "#0ca678";
+        return `
+          <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="4" fill="${color}" opacity="0.88" />
+          <text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" font-size="10" fill="#1e293b" font-family="monospace">${area.toLocaleString()}</text>
+          <text x="${x + barW / 2}" y="142" text-anchor="middle" font-size="10" fill="#475569" font-family="sans-serif">${escapeHtml(String(p.peak_name || "Peak").split(" ")[0])}</text>
+          <text x="${x + barW / 2}" y="154" text-anchor="middle" font-size="9" fill="#64748b" font-family="monospace">${p.retention_time || 0}m</text>
+        `;
+      }).join("");
+
+      svgHtml = `
+        <div class="border rounded p-3 bg-light mt-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-bold text-uppercase fs-5 text-secondary">Chromatogram Peak Integration Graph</span>
+            <span class="fs-5 text-secondary"><span class="badge bg-indigo-lt me-1">Standard</span><span class="badge bg-teal-lt">Sample</span></span>
+          </div>
+          <svg viewBox="0 0 ${width} ${height}" class="w-100" style="max-height:180px;">
+            <line x1="${padX}" y1="125" x2="${width - padX}" y2="125" stroke="#cbd5e1" stroke-width="1.5" />
+            ${bars}
+          </svg>
+        </div>
+      `;
+    }
+
+    const compareHtml = h.calculated_assay !== null ? `
+      <div class="row g-2 mt-2">
+        <div class="col-md-4"><div class="p-2 border rounded bg-white"><div class="text-secondary fs-5">Recalculated Assay</div><div class="fw-bold fs-3 text-indigo">${h.calculated_assay}%</div></div></div>
+        <div class="col-md-4"><div class="p-2 border rounded bg-white"><div class="text-secondary fs-5">Reported Assay</div><div class="fw-bold fs-3">${h.reported_assay !== null ? h.reported_assay + "%" : "N/A"}</div></div></div>
+        <div class="col-md-4"><div class="p-2 border rounded bg-white"><div class="text-secondary fs-5">Calculation Delta</div><div class="fw-bold fs-3 ${isMatch ? 'text-success' : 'text-danger'}">${h.delta !== null ? h.delta + "%" : "0.00%"}</div></div></div>
+      </div>
+    ` : "";
+
+    const inferenceHtml = h.inference ? `
+      <div class="mt-3 p-3 rounded border-start border-4 ${h.calculated_assay !== null && isMatch ? 'border-success bg-green-lt' : 'border-azure bg-azure-lt'}">
+        <div class="fw-bold text-uppercase fs-5 mb-1 d-flex align-items-center gap-1">
+          <i class="ti ti-bulb"></i> What Is Inferred &amp; How It Is Verified
+        </div>
+        <p class="mb-0 text-dark fs-4" style="line-height: 1.55;">${escapeHtml(h.inference)}</p>
+      </div>
+    ` : "";
+
+    html += `
+      <div class="mb-3">
+        <div class="fw-bold text-uppercase fs-5 text-secondary mb-2">HPLC Potency Step-by-Step Calculation</div>
+        <div class="p-3 border rounded bg-white">${stepsHtml || '<span class="text-secondary">Peak integration rows extracted.</span>'}</div>
+        ${compareHtml}
+        ${svgHtml}
+        ${inferenceHtml}
+      </div>
+    `;
+  }
+
+  if (cb.has_tlc && Array.isArray(cb.tlc)) {
+    const tlcHtml = cb.tlc.map(t => `
+      <div class="p-2 border rounded bg-white mb-2">
+        <strong>${escapeHtml(t.sample_id)}</strong>: <code>${escapeHtml(t.formula)}</code>
+        ${t.reported_rf !== null ? `<span class="ms-2 badge ${t.delta > 0.01 ? 'bg-red-lt' : 'bg-green-lt'}">Reported Rf: ${t.reported_rf} (Delta: ${t.delta})</span>` : ""}
+      </div>
+    `).join("");
+    html += `
+      <div class="mt-3">
+        <div class="fw-bold text-uppercase fs-5 text-secondary mb-2">TLC Retardation Factor (Rf) Calculation</div>
+        ${tlcHtml}
+      </div>
+    `;
+  }
+
+  body.innerHTML = html;
+  panel.classList.remove("hidden");
+}
+
 function renderStatelessUploadResult(data) {
   if (!data) return;
 
   // 1. Render Compiler Diagnostic Cards & Banner
   renderCompilerDiagnostics(data.compiler_diagnostics || data);
+
+  // 1b. Render Live HPLC / TLC Calculation & Graph Breakdown
+  renderCalculationBreakdown(data);
 
   // 2. Render In-Memory Session Document Row (Not saved to disk or DB)
   const tbody = document.getElementById("documents-tbody");
@@ -1020,6 +1326,7 @@ function initEventListeners() {
       }
 
       const file = fileInput.files[0];
+      setProcessingUIState(file.name);
       const formData = new FormData();
       formData.append("file", file);
       formData.append("document_type", docTypeSelect.value);
@@ -1029,17 +1336,7 @@ function initEventListeners() {
       btnUpload.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Running ${currentJurisdiction} Analysis & Compiling...`;
 
       try {
-        const res = await fetch(`${API_BASE}/documents/upload`, {
-          method: "POST",
-          body: formData
-        });
-
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({ detail: "Upload failed." }));
-          throw new Error(errData.detail || "Server error during document extraction.");
-        }
-
-        const data = await res.json();
+        const data = await executeVerificationOperation(formData);
         activeDocumentId = null;
         activeCaseId = null;
         lastUploadedFile = file;
@@ -1055,6 +1352,10 @@ function initEventListeners() {
         }
 
       } catch (err) {
+        const box = document.getElementById("consistency-results-container");
+        if (box) {
+          box.innerHTML = `<div class="alert alert-danger mb-0"><i class="ti ti-alert-triangle me-2"></i><strong>Error:</strong> ${escapeHtml(err.message)}</div>`;
+        }
         alert(`Ingestion Error: ${err.message}`);
       } finally {
         btnUpload.disabled = false;

@@ -673,26 +673,37 @@ def delete_regulatory_book(book_id: str, db: Session = Depends(get_db)):
 # 9. SIMPLE LOGIN / ROLE SWITCHER
 # -------------------------------------------------------------
 @router.post("/auth/login")
-def login_or_switch_role(req: LoginRequest):
-    role = req.role.lower()
-    if role not in ["admin", "user"]:
-        role = "user"
+def login_or_switch_role(req: LoginRequest, request: Request):
+    from app.security import authenticate_user, check_rate_limit, create_access_token
+    from app.config import JWT_EXPIRE_MINUTES
 
-    user_info = {
+    check_rate_limit(request, limit_rpm=15)
+    username = (req.username or req.role or "").strip()
+    password = req.password or ""
+
+    user_info = authenticate_user(username, password)
+    if not user_info:
+        raise HTTPException(status_code=401, detail="Invalid username or password.")
+
+    token = create_access_token(user_info)
+    role = user_info["role"]
+    return {
         "status": "success",
+        "access_token": token,
+        "token_type": "bearer",
+        "expires_in": JWT_EXPIRE_MINUTES * 60,
         "role": role,
-        "username": req.username or ("Regulatory QA Administrator" if role == "admin" else "Analytical QA Analyst"),
-        "user_email": "admin_regulatory_lead@adversiq.local" if role == "admin" else "qa_analyst@adversiq.local",
+        "username": user_info["username"],
+        "user_email": user_info["email"],
         "permissions": {
             "can_upload_rule_books": role == "admin",
             "can_chunk_rules": role == "admin",
             "can_modify_rules": role == "admin",
             "can_upload_reports": True,
             "can_run_checks": True,
-            "can_review_findings": True
-        }
+            "can_review_findings": True,
+        },
     }
-    return user_info
 
 
 # -------------------------------------------------------------
@@ -704,3 +715,10 @@ def reindex_regulatory_knowledge(db: Session = Depends(get_db)):
     from app.engines.knowledge_base import build_knowledge_index
     result = build_knowledge_index(db, include_source_rules_dir=True)
     return {"status": "success", **result}
+
+
+@router.post("/learn-from-pdfs")
+def learn_rules_endpoint():
+    """Distills concrete verifiable rules from Rules/ PDFs into learned_rules.json using AI."""
+    from app.engines.rule_learner import learn_rules_from_pdfs
+    return learn_rules_from_pdfs(max_chunks_per_small_pdf=6)

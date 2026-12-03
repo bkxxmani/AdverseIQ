@@ -1,0 +1,3653 @@
+[
+  {
+    "title": "Minimum Sample Size for Batch Analysis",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Quantitative Limit",
+    "clause_citation": "Not explicitly stated in the provided excerpt, but implied in the regulatory scope",
+    "requirement": "N >= 2000",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Percentage of Relative Standard Deviation (RSD) for HPLC Analysis",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Quantitative Limit",
+    "clause_citation": "Not explicitly stated in the provided excerpt, but implied in the regulatory scope",
+    "requirement": "%RSD <= 2.0%",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Acceptance Value (AV) for Batch Analysis",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Quantitative Limit",
+    "clause_citation": "Not explicitly stated in the provided excerpt, but implied in the regulatory scope",
+    "requirement": "AV <= 15.0",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Retention Factor (Rf) for TLC Analysis",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Quantitative Limit",
+    "clause_citation": "Not explicitly stated in the provided excerpt, but implied in the regulatory scope",
+    "requirement": "Rf = Ds/Df",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Temperature and Humidity Conditions for Stability Testing",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "Revised Schedule M",
+    "requirement": "T <= 2.0 and T >= 30\u00b0C, RH <= 75% and RH >= 70% RH",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Testing and Record Maintenance",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA"
+    ],
+    "check_category": "Compliance",
+    "clause_citation": "CRITICAL Drugs Rules Rule 74(c) & Rule 78(c)",
+    "requirement": "Licensee must either maintain own testing unit or use approved lab to test each batch of raw material and finished formulation, and maintain complete records of test and analysis for 5 years (or 1 year post-expiry).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Compendial Standards",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA"
+    ],
+    "check_category": "Compliance",
+    "clause_citation": "CDSCO / IP ClauseExact Statutory / Compendial Requirement Target Modules Violation Severity Drugs Rules Rule 124",
+    "requirement": "Standards for substances included in the Indian Pharmacopoeia shall be those specified in the current edition of IP; for drugs not in IP, standards of BP/USP/Ph. Eur. apply.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Batch Release Certification",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA"
+    ],
+    "check_category": "Compliance",
+    "clause_citation": "Revised Schedule M Part I, Sec. 1.2 & 1.3",
+    "requirement": "QA certification for batch release",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Clear and Legible Records",
+    "authority": "CDSCO",
+    "document_types": [
+      "SOP",
+      "Spec",
+      "ATR",
+      "CoA"
+    ],
+    "check_category": "Compliance",
+    "clause_citation": "Revised Schedule M Part I, Sec. 14.1\u201314.10",
+    "requirement": "Records must be clear, legible, indelible, contemporaneously completed, free from unauthorized alterations",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Retention Samples",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Quality Control",
+    "clause_citation": "Revised Schedule M Part I, Sec. 16.1\u201316.25",
+    "requirement": "Retention samples must be retained for at least the duration specified in the stability testing (Zone IVb).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "HPLC Validation",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Quality Control",
+    "clause_citation": "Revised Schedule M Part I, Sec. 16.1\u201316.25",
+    "requirement": "HPLC must be validated and maintained.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Calibrated Equipment",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Quality Control",
+    "clause_citation": "Revised Schedule M Part I, Sec. 16.1\u201316.25",
+    "requirement": "Calibrated equipment must be used.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Reference Standards Traceability",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Quality Control",
+    "clause_citation": "Revised Schedule M Part I, Sec. 16.1\u201316.25",
+    "requirement": "Reference standards must be traceable.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "OOS Investigation",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Quality Control",
+    "clause_citation": "Revised Schedule M Part I, Sec. 16.1\u201316.25",
+    "requirement": "OOS (Out of Specification) investigations must be conducted.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "CoA Release",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Quality Control",
+    "clause_citation": "Revised Schedule M Part I, Sec. 16.1\u201316.25",
+    "requirement": "Formal CoA release must be performed.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "ICH Q6A / Q3A / Q3B / Q1A Compliance",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Compliance",
+    "clause_citation": "ICH Q6A / Q3A / Q3B / Q1A",
+    "requirement": "Every Product Specification must be verified against its specific compendial monograph (IP, USP, BP, Ph. Eur.), approved regulatory dossier (NDA/ANDA/CDSCO Form 46/CT-21), or scientifically justified in-house specification (ICH Q6A / Q6B). Where no compendial or dossier reference is supplied, unverified limits are explicitly marked UNVERIFIED.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "US FDA 21 CFR \u00a7 211.160(b) & \u00a7 314.50(d)(1) Compliance",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Compliance",
+    "clause_citation": "US FDA 21 CFR \u00a7 211.160(b) & \u00a7 314.50(d)(1)",
+    "requirement": "Lab Controls & NDA CMC",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Sampling Plans and Test Procedures",
+    "authority": "GENERAL",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "Sampling and Testing",
+    "clause_citation": "Product Specifications \u2013 Regulatory Compliance Rules.pdf, Page 1, Section: test procedures designed to assure drug",
+    "requirement": "Specifications must include sampling plans and test procedures designed to assure drug products conform to appropriate standards of identity, strength, quality, and purity.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "USP/NF Compendial Standards and RLD Impurity/Dissolution Profiles",
+    "authority": "GENERAL",
+    "document_types": [
+      "CTD Dossier"
+    ],
+    "check_category": "Specifications Alignment",
+    "clause_citation": "Product Specifications \u2013 Regulatory Compliance Rules.pdf, Page 1, Section: Guidance",
+    "requirement": "Generic product specifications must align with USP/NF compendial standards and Reference Listed Drug (RLD) impurity/dissolution profiles.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Appearance",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Qualitative Physical Criteria",
+    "clause_citation": "ICH Q6A \u00a7 3.1(a)",
+    "requirement": "Verify color, shape, size, embossment/score line, clarity/color of solution for parenterals. Any shift in color/clarity indicates stability failure.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Identification",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Identification",
+    "clause_citation": "ICH Q6A \u00a7 3.1(b); 21 CFR \u00a7 211.165(a)",
+    "requirement": "Verify specific discriminatory tests such as IR absorption, HPLC RT + UV/PDA spectrum, or dual orthogonal tests if non-specific.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Assay Limits (Release vs. Shelf-Life)",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Assay Limits",
+    "clause_citation": "ICH Q6A \u00a7 3.1(c)",
+    "requirement": "Verify assay limits align with compendial monograph (typically 90.0%\u2013110.0% for finished dosage forms; 98.0%\u2013102.0% for APIs). Verify tighter release limits if shelf-life degradation occurs.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Units Verify Content Uniformity",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Units",
+    "clause_citation": "ICH Q6A \u00a7 3.3.1(b); IP 2.5.4",
+    "requirement": "Verify Content Uniformity if API < 25 mg or < 25% of unit weight",
+    "target_parameters": [
+      "Weight/Mass Variation",
+      "Acceptance Value L1 \u2264 15.0"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "SPEC-07 Related Substances (Impurities)",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Impurities",
+    "clause_citation": "ICH Q3A/Q3B; ICH Q6A \u00a7 3.2",
+    "requirement": "Verify individual specified impurities, unspecified impurities (NMT Identification Threshold per ICH Q3B), and Total Impurities limits",
+    "target_parameters": [
+      "Individual specified impurities",
+      "Unspecified impurities (NMT Identification Threshold per ICH Q3B)",
+      "Total Impurities limits"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Water Content / Loss on Drying",
+    "authority": "GENERAL",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "MAJOR",
+    "clause_citation": "ICH Q6A \u00a7 3.3.1(c); IP 2.3.43",
+    "requirement": "Water Content / Loss on Drying (LOD) is required for hygroscopic, hydrolytically labile, or a stoichiometric hydrate products, such as Amoxicillin Trihydrate (11.5%\u201314.5% water per IP/USP).",
+    "target_parameters": [
+      "Water Content",
+      "Loss on Drying"
+    ],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Microbial Limits / Sterility / Endotoxins",
+    "authority": "GENERAL",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "MAJOR",
+    "clause_citation": "ICH Q6A \u00a7 3.3.2; 21 CFR \u00a7 211.165(b)",
+    "requirement": "For non-sterile oral/topical products: Total Aerobic Microbial Count (TAMC), Total Yeast and Mould Count (TYMC), and absence of specified organisms (USP <61>/<62>, <1111>). For sterile parenterals/ophthalmics: Sterility (USP <71>/IP 2.2.11) & Bacterial Endotoxins (USP <85>/IP 2.2.3).",
+    "target_parameters": [
+      "Total Aerobic Microbial Count",
+      "Total Yeast and Mould Count",
+      "Sterility",
+      "Bacterial Endotoxins"
+    ],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Batch Analysis Report",
+    "authority": "FDA",
+    "document_types": [
+      "Batch Analysis"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "21 CFR Part 210, 211, 11, 314",
+    "requirement": "Batch Analysis Report must include the following information: Batch Number, Product Name, Expiration Date, Batch Size, and Test Results (e.g., %RSD <= 2.0%, AV <= 15.0, Rf = Ds/Df).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "HPLC Report",
+    "authority": "FDA",
+    "document_types": [
+      "HPLC"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "21 CFR Part 210, 211, 11, 314",
+    "requirement": "HPLC Report must include the following information: Sample Name, Method Used, Calibration Curve Data, and Test Results (e.g., %RSD <= 2.0%, AV <= 15.0, Rf = Ds/Df).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Stability Report",
+    "authority": "FDA",
+    "document_types": [
+      "Stability"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "21 CFR Part 210, 211, 11, 314",
+    "requirement": "Stability Report must include the following information: Batch Number, Product Name, Stability Test Conditions (e.g., temperature, humidity), and Test Results (e.g., %RSD <= 2.0%, AV <= 15.0, Rf = Ds/Df).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Minimum Sample Size for Analysis",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "21 CFR 210.65",
+    "requirement": "N >= 2000",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Percentage of Recovery in Analysis",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "21 CFR 210.65",
+    "requirement": "%RSD <= 2.0%",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Limit of Detection in Analysis",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "21 CFR 210.65",
+    "requirement": "AV <= 15.0",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Retention Factor Calculation",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "21 CFR 210.65",
+    "requirement": "Rf = Ds/Df",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Batch Analysis",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Finished drug products",
+    "clause_citation": "21 CFR Part 211",
+    "requirement": "Each batch of a finished pharmaceutical product shall be analyzed to determine the identity, strength, quality, and purity of the product as specified in the current master batch record.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Stability Testing",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Finished drug products",
+    "clause_citation": "21 CFR Part 211",
+    "requirement": "Stability testing shall be performed to demonstrate that the finished pharmaceutical product is stable under the conditions of storage specified in the current master batch record.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Labeling and Packaging",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Finished drug products",
+    "clause_citation": "21 CFR Part 211",
+    "requirement": "Each finished pharmaceutical product shall be labeled and packaged in accordance with the current master batch record.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Record Keeping",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Finished drug products",
+    "clause_citation": "21 CFR Part 211",
+    "requirement": "Each finished pharmaceutical product shall be accompanied by a master batch record that includes the identity, strength, quality, and purity of the product, as well as the conditions under which the product was manufactured, processed, packed, and held.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Electronic Records and Signatures",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "laboratory systems",
+    "clause_citation": "21 CFR Part 11",
+    "requirement": "All computerized laboratory systems (HPLC/GC CDS, LIMS, balances), electronic CoAs, audit trails, user access controls, and electronic signatures must be implemented.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Stability Testing",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "stability",
+    "clause_citation": "21 CFR Part 11",
+    "requirement": "Stability testing must be conducted and documented in accordance with the requirements of 21 CFR Part 11.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Batch Release",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "batch release",
+    "clause_citation": "21 CFR Part 11",
+    "requirement": "Batch release must be conducted in accordance with the requirements of 21 CFR Part 11.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Electronic CoA",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "CoA",
+    "clause_citation": "21 CFR Part 11",
+    "requirement": "Electronic CoAs must be generated and maintained in accordance with the requirements of 21 CFR Part 11.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Audit Trails",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "audit trails",
+    "clause_citation": "21 CFR Part 11",
+    "requirement": "Audit trails must be maintained for all electronic records and signatures in accordance with the requirements of 21 CFR Part 11.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "User Access Controls",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "user access controls",
+    "clause_citation": "21 CFR Part 11",
+    "requirement": "User access controls must be implemented to ensure the integrity and security of electronic records and signatures in accordance with the requirements of 21 CFR Part 11.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Batch Analysis Report Requirement",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Mandatory Field",
+    "clause_citation": "21 CFR 211.22, 211.100",
+    "requirement": "A batch analysis report must be generated for each batch of a drug product.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Stability Testing Requirement",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Mandatory Field",
+    "clause_citation": "21 CFR 211.22, 211.100",
+    "requirement": "Stability testing must be conducted for all drug products and a stability report must be generated.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Data Integrity Requirement",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Numerical Limit",
+    "clause_citation": "21 CFR 211.160(a), 211.180",
+    "requirement": "The number of data points collected during a batch analysis must be at least 2000 (N >= 2000).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Percentage of Recovery (Rf) Requirement",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Numerical Limit",
+    "clause_citation": "ICH Q10",
+    "requirement": "The percentage of recovery (Rf) must be less than or equal to 15.0% (AV <= 15.0).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Tolerance Requirement",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Numerical Limit",
+    "clause_citation": "ICH Q10",
+    "requirement": "The percentage of recovery (Rf) must be less than or equal to 2.0% (AV <= 2.0).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Percentage of Reproducibility (T) Requirement",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Numerical Limit",
+    "clause_citation": "ICH Q10",
+    "requirement": "The percentage of reproducibility (T) must be less than or equal to 2.0% (T <= 2.0).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Percentage of Random Error (AV) Requirement",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Numerical Limit",
+    "clause_citation": "ICH Q10",
+    "requirement": "The percentage of random error (AV) must be less than or equal to 2.0% (AV <= 2.0).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Audit Trail Review for Computerized Instruments",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Computerized Instruments",
+    "clause_citation": "US FDA 21 CFR Part 11 (\u00a7 11.10(e))",
+    "requirement": "Mandatory SOPs must mandate audit trail review, unique user logins (no shared passwords), and prohibition of unauthorized file deletion.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Drafting, Reviewing, and Approving Written Procedures",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Written Procedures",
+    "clause_citation": "US FDA 21 CFR Part 11 (\u00a7 11.10(e)) & FDA Data Integrity Guidance (2018)",
+    "requirement": "Written procedures must be drafted, reviewed, and approved by appropriate organizational units and Quality Control/Assurance; followed strictly; and any deviation recorded and justified.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "SOP-01",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "SOP Title & Unique",
+    "clause_citation": "https://www.who.int/publications/m/item/trs1044- annex2 2. SOP Structural & Regulatory Compliance Rules (SOP-01 to SOP-15)",
+    "requirement": "Documentation International Standard SOPs must be written in imperative, unambiguous language, free of conflicts with other SOPs, and available at point of use.",
+    "target_parameters": [],
+    "severity": "N/A"
+  },
+  {
+    "title": "SOP-03",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Effective Date & Review Cycle",
+    "clause_citation": "21 CFR \u00a7 211.100(a); Sch. M \u00a7 14.6",
+    "requirement": "Verify Effective Date (must be \u2265 Final Approval Date to allow pre-effective training) and Next Review Date (typically 2\u20133 years).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "QA Final Quality Disposition/Approval",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "QA Final Quality Disposition/Approval",
+    "clause_citation": "21 CFR \u00a7 211.22(a)",
+    "requirement": "QA must approve final quality disposition.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Calibration Tolerance for HPLC",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Verification",
+    "clause_citation": "21 CFR \u00a7 211.160(b)",
+    "requirement": "Verify calibration tolerances are explicitly stated and quantified",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Batch Analysis Quantitative Limit",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Verification",
+    "clause_citation": "21 CFR \u00a7 211.160(b)",
+    "requirement": "Verify explicit quantitative pass/fail limits for batch analysis are stated",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Stability Test Quantitative Limit",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Verification",
+    "clause_citation": "21 CFR \u00a7 211.160(b)",
+    "requirement": "Verify explicit quantitative pass/fail limits for stability tests are stated",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "TLC Quantitative Limit",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Verification",
+    "clause_citation": "21 CFR \u00a7 211.160(b)",
+    "requirement": "Verify explicit quantitative pass/fail limits for TLC are stated",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "AV (Acceptable Value) Quantitative Limit",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Verification",
+    "clause_citation": "21 CFR \u00a7 211.160(b)",
+    "requirement": "Verify explicit quantitative pass/fail limits for AV are stated",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Rf (Retention Factor) Calculation",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Calculation Verification",
+    "clause_citation": "21 CFR \u00a7 211.160(b)",
+    "requirement": "Verify Rf calculation is correct and follows the formula Rf = Ds/Df",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Stability Testing",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Stability Testing",
+    "clause_citation": "ICH Q1A(R2) Stability Testing of New Drug Substances and",
+    "requirement": "Stability testing should be conducted to ensure the stability of the API under specified conditions. The stability data should be used to establish retest dates and to support the stability claim in the dossier.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "CoA (Certificate of Analysis)",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "CoA",
+    "clause_citation": "ICH Q1A(R2) Stability Testing of New Drug Substances and",
+    "requirement": "Certificates of analysis (CoAs) should be provided for all API batches. The CoAs should include information such as test results, batch numbers, and dates.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Validation",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Validation",
+    "clause_citation": "ICH Q8(R2) ICH Harmonized Guideline",
+    "requirement": "Validation should be conducted for all critical processes and analytical methods. Validation documentation should be included in the dossier.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Minimum Sample Size for Stability Testing",
+    "authority": "GENERAL",
+    "document_types": [
+      "Stability"
+    ],
+    "check_category": "Stability",
+    "clause_citation": "ICH Q14",
+    "requirement": "N >= 2000",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Maximum Tolerance for %RSD in Batch Analysis",
+    "authority": "GENERAL",
+    "document_types": [
+      "Batch Analysis"
+    ],
+    "check_category": "Batch Analysis",
+    "clause_citation": "ICH Q14",
+    "requirement": "%RSD <= 2.0%",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Maximum Acceptable Value (AV) for Batch Analysis",
+    "authority": "GENERAL",
+    "document_types": [
+      "Batch Analysis"
+    ],
+    "check_category": "Batch Analysis",
+    "clause_citation": "ICH Q14",
+    "requirement": "AV <= 15.0",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Rf Value for TLC Analysis",
+    "authority": "GENERAL",
+    "document_types": [
+      "TLC"
+    ],
+    "check_category": "TLC",
+    "clause_citation": "ICH Q14",
+    "requirement": "Rf = Ds/Df",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "ICH Q1A(R2) \u00a7 2.1.7 & \u00a7 2.2.7 Long-term stability testing",
+    "authority": "GENERAL",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "Batch Analysis",
+      "Stability"
+    ],
+    "check_category": "MAJOR",
+    "clause_citation": "ICH Q1A(R2) \u00a7 2.1.7 & \u00a7 2.2.7",
+    "requirement": "Long-term stability testing must cover minimum 12 months on 3 primary batches (25\u00b0C/60% RH or 30\u00b0C/ 65% RH; Zone IVb 30\u00b0C/75% RH) per WHO/CDSCO; accelerated testing for 6 months (40\u00b0C/75% RH).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "ICH Q2(R2) \u00a7 3 & \u00a7 4 Analytical validation",
+    "authority": "GENERAL",
+    "document_types": [
+      "HPLC",
+      "SOP"
+    ],
+    "check_category": "MAJOR",
+    "clause_citation": "ICH Q2(R2) \u00a7 3 & \u00a7 4",
+    "requirement": "Analytical validation must demonstrate Specificity, Range (linearity/response), Accuracy, Precision (repeatability & intermediate precision), DL/QL, and System Suitability criteria.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "ICH Q3A(R2) / Q3B(R2) \u00a7 3 & Att. 1 Impurities reporting",
+    "authority": "GENERAL",
+    "document_types": [
+      "CoA",
+      "HPLC"
+    ],
+    "check_category": "CRITICAL",
+    "clause_citation": "ICH Q3A(R2) / Q3B(R2) \u00a7 3 & Att. 1",
+    "requirement": "Any impurity observed above the Reporting Threshold must be reported; any impurity exceeding the Identification Threshold must be identified; any exceeding Qualification Threshold requires toxicological/clinical qualification.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "ICH Q6A \u00a7 3.1\u2013 3.3 Specifications",
+    "authority": "GENERAL",
+    "document_types": [
+      "Spec",
+      "CoA"
+    ],
+    "check_category": "CRITICAL",
+    "clause_citation": "ICH Q6A \u00a7 3.1\u2013 3.3",
+    "requirement": "Specifications must include universal tests (Description, ID, Assay, Impurities) and dosage-form-specific tests (Dissolution/Disintegration, Uniformity, Water, Microbial) with justified acceptance limits.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "ICH Q10 \u00a7 3.2.2 & \u00a7 3.2.3 CAPA system",
+    "authority": "GENERAL",
+    "document_types": [
+      "SOP",
+      "ATR",
+      "XDOC"
+    ],
+    "check_category": "MAJOR",
+    "clause_citation": "ICH Q10 \u00a7 3.2.2 & \u00a7 3.2.3",
+    "requirement": "CAPA system must investigate root causes of deviations/OOS; Change Management system must evaluate impact on regulatory filings and validated state prior to implementation.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "ICH Q14 \u00a7 3 & \u00a7 6 Analytical procedures",
+    "authority": "GENERAL",
+    "document_types": [
+      "HPLC",
+      "SOP"
+    ],
+    "check_category": "MAJOR",
+    "clause_citation": "ICH Q14 \u00a7 3 & \u00a7 6",
+    "requirement": "Analytical procedures must define an Analytical Target Profile (ATP), systematic risk assessment, robustness/MODR parameters, and lifecycle change reporting categories.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "QC Verification of Starting Materials and Finished Products",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "General",
+    "clause_citation": "PAGE: 4 | SECTION: Severity",
+    "requirement": "Documents must be approved, signed, dated, free of unapproved alterations; QC must verify starting materials, finished products, stability, and retain samples prior to batch release.",
+    "target_parameters": [
+      "Approved, signed, and dated documents",
+      "QC verification of starting materials and finished products",
+      "Retention of samples prior to batch release"
+    ],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Unknown Impurity Peak Reporting",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "General",
+    "clause_citation": "PAGE: 4 | SECTION: report detects an unknown impurity peak",
+    "requirement": "A report of an unknown impurity peak must include structure identification or qualification and must not exceed a specified limit.",
+    "target_parameters": [
+      "Structure identification or qualification of the unknown impurity",
+      "Limit of NMT 0.50%",
+      "Reporting of unknown impurity peak at 0.34%"
+    ],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "ICH Q7 \u00a7 11.4 API CoA",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "CoA",
+    "clause_citation": "ICH Q7 \u00a7 11.4",
+    "requirement": "Includes all numerical results, valid limits, retest date, and authorized QA signature",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "ICH Q7 \u00a7 11.43 Manufacturing Site Address",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "CoA",
+    "clause_citation": "ICH Q7 \u00a7 11.43",
+    "requirement": "Manufacturing site address is required for full supply-chain traceability",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "System Suitability Resolution",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Chromatographic Verification",
+    "clause_citation": "USP <621> / <203>",
+    "requirement": "T <= 2.0",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Stationary Phase Coating",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Chromatographic Verification",
+    "clause_citation": "IP 2022 Section 2.4.17",
+    "requirement": "Stationary phase coating specifications",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Development Distance",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Chromatographic Verification",
+    "clause_citation": "IP 2022 Section 2.4.17",
+    "requirement": "Development distance specifications",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Chamber Saturation",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Chromatographic Verification",
+    "clause_citation": "USP <621> / <203>",
+    "requirement": "Chamber saturation specifications",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "HPTLC Plate Specifications",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Compliance",
+    "clause_citation": "US FDA 21 CFR \u00a7 211.194(a)",
+    "requirement": "Chromatography plates must have a particle size of 5\u20137 \u03bcm, automated band application, controlled relative humidity, and image documentation.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Objective Permanent Records",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Compliance",
+    "clause_citation": "FDA Data Integrity Guidance (2018) & CDSCO / Ayush Revised Schedule M (2023) & API (Ayurvedic Pharmacopoeia of India)",
+    "requirement": "Objective permanent records must include calibrated digital plate photographs/densitograms with audit trails, and must not be unverified handwritten sketches.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "TLC-03 Sample & Standard Preparation",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Preparation",
+    "clause_citation": "21 CFR \u00a7 211.194(a)",
+    "requirement": "Verify identical diluent/extraction solvent, matching nominal concentrations for ID tests, and documented reference standard lot/ potency.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "TLC-04 Co-Chromatography (Same-Plate Rule)",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Comparing sample Rf against historical",
+    "clause_citation": "IP 2.4.17; ICH Q6A \u00a7 3.1(b)",
+    "requirement": "Confirm Reference Standard and Sample were applied and developed on the same plate simultaneously. Comparing sample Rf against historical literature Rf without a co-spotted standard is invalid.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Retardation Factor (Rf) Match",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Chromatographic Verification Rules",
+    "clause_citation": "IP 2.4.17; USP <621>",
+    "requirement": "Verify |Rf, sample - Rf, standard| \u2264 0.02 (or \u2264 0.03 for conventional TLC).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Spot Appearance, Color & Secondary Spots",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Chromatographic Verification Rules",
+    "clause_citation": "IP 2.4.17; ICH Q6A",
+    "requirement": "Verify principal spot color/fluorescence matches reference standard. For limit/ purity tests, any secondary spot in sample exceeding the intensity/size of the diluted reference spot fails.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "TLC-10 Densitometric Evaluation (HPTLC)",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Chromatographic Verification Rules",
+    "clause_citation": "USP <203>; ICH Q2(R2)",
+    "requirement": "verify scanning wavelength, slit dimensions, baseline-to-baseline peak integration, and SST %RSD (\u2264 2.0%\u20133.0% per method)",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Mathematical Verification & Decision Rules - Retardation Factor (Rf)",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Chromatographic Verification Rules",
+    "clause_citation": "FDA Data Integrity Guidance (2018)",
+    "requirement": "Rf = dspot / dfront (Valid range: 0.00 < Rf < 1.00; optimal chromatographic zone: 0.20 \u2264 Rf \u2264 0.80)",
+    "target_parameters": [],
+    "severity": "CRITICAL"
+  },
+  {
+    "title": "Mathematical Verification & Decision Rules - Relative Retention (Rst)",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Chromatographic Verification Rules",
+    "clause_citation": "FDA Data Integrity Guidance (2018)",
+    "requirement": "Rst = dspot, analyte / dspot, reference (Acceptance: 0.95 \u2264 Rst \u2264 1.05)",
+    "target_parameters": [],
+    "severity": "CRITICAL"
+  },
+  {
+    "title": "CoA \u2194 HPLC / TLC / ATR Batch/Lot Number Match",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Mandatory Evidence Linking",
+    "clause_citation": "21 CFR \u00a7 211.188; \u00a7 211.194(a)(1)",
+    "requirement": "Exact string match of Batch/Lot No. across CoA, ATR, HPLC sequence header, and TLC plate log.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "CRITICAL XDOC-02 CoA \u2194 HPLC / ATR Assay Numerical Equivalence",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "CoA \u2194 HPLC",
+    "clause_citation": "21 CFR \u00a7 211.165(a)",
+    "requirement": "Final Assay (%) on CoA must match recalculated/reported Assay (%) on ATR within \u00b10.1% rounding tolerance",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "CRITICAL XDOC-03 CoA \u2194 Product Spec Acceptance Criteria Alignment",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "CoA \u2194 Product Spec",
+    "clause_citation": "21 CFR \u00a7 211.160(b)",
+    "requirement": "Every parameter limit on the CoA (Assay, Impurities, Dissolution, Water, Microbial) must strictly match the effective Product Specification",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "CoA/ATR/HPLC report must match effective SOP/STP version",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "procedure number and revision",
+    "clause_citation": "21 CFR \u00a7 211.194(a)(2); Sch. M \u00a7 14.5",
+    "requirement": "CoA/ATR/HPLC report must match the effective SOP/STP version",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "CoA \u2194 Product Spec: Label strength, salt/hydrate basis, and dosage form match",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Product Name, Salt Form & Strength",
+    "clause_citation": "21 CFR \u00a7 211.165(a); IP",
+    "requirement": "Label strength, salt/hydrate basis, and dosage form on CoA must match Product Specification",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Mfg. Date and Expiry/Retest Date Match",
+    "authority": "GENERAL",
+    "document_types": [
+      "CoA"
+    ],
+    "check_category": "Record",
+    "clause_citation": "XDOC-06",
+    "requirement": "Exact calendar match of Mfg. Date and Expiry/Retest Date",
+    "target_parameters": [
+      "Mfg.",
+      "Expiry/Retest Date"
+    ],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Date and Expiry Date across all batch documents",
+    "authority": "GENERAL",
+    "document_types": [
+      "Batch Record",
+      "CoA"
+    ],
+    "check_category": "Record",
+    "clause_citation": "21 CFR \u00a7 211.137, ICH Q1A(R2)",
+    "requirement": "Match approved shelf life in Product Spec.",
+    "target_parameters": [
+      "Mfg.",
+      "Expiry/Retest Date"
+    ],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "CRITICAL XDOC-07 ATR \u2194 HPLC / TLC Report Reference Standard Traceability",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Reference/Working Standard lot number, assigned potency (%), and expiry date",
+    "clause_citation": "21 CFR \u00a7 211.194(a)(3)",
+    "requirement": "Reference/Working Standard lot number, assigned potency (%), and expiry date recorded in ATR must match the HPLC/ TLC calculation sheet.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "CRITICAL XDOC-08 HPLC / TLC \u2194 CoA / ATR Raw Calculation vs. Reported Result",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Independent recalculation from raw peak areas/weights in HPLC/ATR",
+    "clause_citation": "21 CFR \u00a7 211.194(a)(5)",
+    "requirement": "Independent recalculation from raw peak areas/weights in HPLC/ATR must equal the final value printed on the CoA.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Complete Sample Description",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Mandatory Fields",
+    "clause_citation": "21 CFR \u00a7 211.160(b)(4)",
+    "requirement": "Requires complete description of sample received, including location/quantity, date received/tested, method used, sample weights/measures, raw data graphs/charts/spectra, all calculations, results vs. standards, tester initials/date, and second-person review signature/date.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Laboratory Data Verification",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Numerical Limits",
+    "clause_citation": "21 CFR \u00a7 211.194(a)(1)\u2013(8)",
+    "requirement": "Laboratory data must be verified and documented, including calculations, results vs. standards, and signatures.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Stability Sample Analysis",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Numerical Limits",
+    "clause_citation": "CDSCO Revised Schedule M",
+    "requirement": "Stability samples must be analyzed according to the specified method and results must be within the specified limits (e.g., N >= 2000, T <= 2.0, %RSD <= 2.0%, AV <= 15.0, Rf = Ds/Df).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Calibration of Instruments Mandatory",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Production",
+    "clause_citation": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-C/part-211/subpart-I/section-211.160",
+    "requirement": "Calibration of Instruments must be performed at suitable intervals in accordance with established written programs.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "CDSCO (India) Revised Schedule M (G.S.R. 922(E), 2023) \u2014 Core ATR Requirement & Official Source",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Production",
+    "clause_citation": "CDSCO (India) Revised Schedule M (G.S.R. 922(E), 2023)",
+    "requirement": "Compliance with the CDSCO (India) Revised Schedule M (G.S.R. 922(E), 2023) is required.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Sample & Batch",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Compliance",
+    "clause_citation": "2. Analytical Test Report Verification Rules (ATR-01 to ATR-12)",
+    "requirement": "Verify Sample ID / AR (Analytical Reference) Number, Material/Product Name, Batch/Lot Number, and Manufacturer/Supplier Name.",
+    "target_parameters": [],
+    "severity": "High"
+  },
+  {
+    "title": "Sampling Details & Chain of Custody",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "CRITICAL",
+    "clause_citation": "21 CFR \u00a7 211.160(b)(3)",
+    "requirement": "Verify sampling date, sampled quantity, number of containers sampled (e.g., \u221aN + 1 rule), and sample receipt date in QC laboratory.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Test Method & Specification ID",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "MAJOR",
+    "clause_citation": "21 CFR \u00a7 211.194(a)(2)",
+    "requirement": "Verify exact STP / pharmacopoeial monograph reference and version used for testing.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "ATR-04 Equipment ID & Calibration Validity",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Calibration Validity",
+    "clause_citation": "21 CFR \u00a7 211.160(b)(4)",
+    "requirement": "Instrument Calibration Due Date \u2265 Testing Date",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "ATR-05 Reference Standards Validity",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Validity",
+    "clause_citation": "21 CFR \u00a7 211.194(a)(3)",
+    "requirement": "Validity / Retest Date \u2265 Testing Date",
+    "target_parameters": [],
+    "severity": "CRITICAL"
+  },
+  {
+    "title": "System Suitability Pass",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Core Verification Principle & Regulatory Authority",
+    "clause_citation": "21 CFR \u00a7 211.160(b)",
+    "requirement": "System Suitability must be passed (e.g., %T%RSD <= 2.0%, AV <= 15.0, Rf = Ds/Df)",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Method Validation",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Core Verification Principle & Regulatory Authority",
+    "clause_citation": "21 CFR \u00a7 211.194(a)",
+    "requirement": "Method parameters must be validated (e.g., %T%RSD <= 2.0%, AV <= 15.0, Rf = Ds/Df)",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Peak Integration Accuracy",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Core Verification Principle & Regulatory Authority",
+    "clause_citation": "21 CFR \u00a7 211.194(a)",
+    "requirement": "Peak integration must be accurate (e.g., %T%RSD <= 2.0%, AV <= 15.0, Rf = Ds/Df)",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Audit Trail Completeness",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Core Verification Principle & Regulatory Authority",
+    "clause_citation": "21 CFR \u00a7 211.194(a)",
+    "requirement": "Audit trail must be complete (e.g., %T%RSD <= 2.0%, AV <= 15.0, Rf = Ds/Df)",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Raw Chromatographic Records Retention",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Mandatory",
+    "clause_citation": "HPLC \u2013 Analytical Method & Report Verification Rules.pdf, Page 1, Section: Establishment of scientifically sound",
+    "requirement": "Complete raw chromatographic records and calculations retained.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Analytical Procedure Validation & Development",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Mandatory",
+    "clause_citation": "HPLC \u2013 Analytical Method & Report Verification Rules.pdf, Page 2, Section: Guideline",
+    "requirement": "Analytical Procedure Validation & Development Harmonized Guideline Defines validation performance characteristics, Analytical Target Profile (ATP), MODR/proven acceptable ranges, and system suitability requirements.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "ICH Q2(R2) Guideline",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Mandatory",
+    "clause_citation": "HPLC \u2013 Analytical Method & Report Verification Rules.pdf, Page 2, Section: Guideline",
+    "requirement": "PharmacopoeiasIP 2022 Section 2.4.14 (Liquid Chromatography) & USP <621>",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Calibrated HPLC Instruments and CDS Validation",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Compliance",
+    "clause_citation": "CDSCO Revised Schedule M (G.S.R. 922(E), 2023) \u2014 Part I, Sec. 16.14\u201316.20",
+    "requirement": "Calibrated HPLC instruments and validated computerized Chromatography Data Systems (CDS)",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Chromatographic Conditions & System Suitability Verification",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Compliance",
+    "clause_citation": "HPLC-02",
+    "requirement": "Verify buffer pH, organic ratio, flow rate (mL/min), UV/PDA wavelength (nm), injection volume (\u03bcL), and column oven temperature (\u00b0C) match validated Standard Test Procedures (STP) within USP <621> allowable limits",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Injection Precision (%RSD)",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC-03 System Suitability",
+    "clause_citation": "USP <621>",
+    "requirement": "Verify replicate standard injections (typically n=5 for %RSD \u2264 2.0%, or n=6 if %RSD > 2.0%).",
+    "target_parameters": [],
+    "severity": "CRITICAL"
+  },
+  {
+    "title": "Tailing Factor (T) & Plates (N)",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC-04 System Suitability",
+    "clause_citation": "USP <621>; IP 2.4.14",
+    "requirement": "Verify USP Tailing Factor (Symmetry) typically 0.8 \u2264 T \u2264 2.0 and Theoretical Plates (Column Efficiency) typically N \u2265 2000 (or per specific monograph).",
+    "target_parameters": [],
+    "severity": "CRITICAL"
+  },
+  {
+    "title": "Resolution (Rs) for Related Substances and Multi-Component Assays",
+    "authority": "GENERAL",
+    "document_types": [
+      "USP <621>",
+      "ICH Q2(R2)"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "CRITICAL HPLC-05 System Suitability \u2014 Resolution (Rs)",
+    "requirement": "Resolution between critical peak pairs meets monograph criteria (typically Rs \u2265 2.0 or \u2265 1.5).",
+    "target_parameters": [],
+    "severity": "N/A"
+  },
+  {
+    "title": "Retention Time (RT) Consistency",
+    "authority": "GENERAL",
+    "document_types": [
+      "21 CFR \u00a7 211.165(a)",
+      "ICH Q6A"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "HPLC-06 Retention Time (RT) Consistency",
+    "requirement": "Compare analyte peak RT in sample vs. standard chromatogram. Variance exceeding \u00b12.0% (or method tolerance) without gradient/temperature explanation indicates misidentification.",
+    "target_parameters": [],
+    "severity": "2"
+  },
+  {
+    "title": "Batch Analysis Report",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "21 CFR 210.65",
+    "requirement": "Batch analysis reports must include the following information: batch number, expiration date, and results of the analysis conducted in accordance with the test method specified in the approved application or in the approved BLA.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Stability Testing",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "21 CFR 314.70",
+    "requirement": "Stability studies must be conducted to demonstrate the stability of the drug substance and drug product under the conditions of storage specified in the approved application or in the approved BLA. The stability report must include the following information: stability test results, storage conditions, and expiration date.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "ICH E2 Guidelines",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "ICH E2 series",
+    "requirement": "For postmarketing drug reporting, the laboratory report must include the following information: adverse event details, patient demographics, and results of the laboratory tests conducted.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Batch Analysis Report",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "21 CFR Part 11 \u2013 Electronic records and signatures",
+    "requirement": "Part 11 applicability must be assessed against predicate rules and actual records.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Testing and Release for Distribution",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Testing and Release for Distribution",
+    "clause_citation": "US FDA 21 CFR \u00a7 211.165(a)\u2013(d)",
+    "requirement": "Testing and release for distribution of each batch must be conducted by an appropriate laboratory to ensure satisfactory conformance to final specifications for each active ingredient.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Appropriate Laboratory Determination",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Appropriate Laboratory Determination",
+    "clause_citation": "US FDA 21 CFR \u00a7 211.194(a)\u2013(f)",
+    "requirement": "The appropriate laboratory must determine the identity and strength of each active ingredient in each batch prior to release.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Laboratory Records Mandatory",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Records",
+    "clause_citation": "US FDA 21 CFR Part 11 (\u00a7 11.10, \u00a7 11.50)",
+    "requirement": "Complete data derived from all tests necessary to assure compliance with established specifications and standards, including initials/ signature of tester and second person reviewing accuracy.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Signatures Mandatory",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Records",
+    "clause_citation": "CDSCO (India) Drugs Rules, 1945 \u2014 Rule 74(c) & Rule 78(c)",
+    "requirement": "Electronic CoAs must maintain secure, computer-generated audit trails and signed electronic records displaying printed name, date/time, and meaning of signature (review/ approval).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Mandatory Records of Test and Analysis",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Mandatory",
+    "clause_citation": "Law",
+    "requirement": "Licensee must maintain records of test and analysis of every batch of raw material.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "CDSCO (India) Revised Schedule M",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Official Source",
+    "clause_citation": "CDSCO (India) Revised Schedule M (G.S.R. 922(E), Dec 2023) \u2014 Part I, Sec. 16.21\u201316.25",
+    "requirement": "Core CoA Regulatory Requirement & Official Source",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Mandatory Fields for CoA",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "CoA",
+    "clause_citation": "https://cdsco.gov.in/opencms/opencms/en/Notifications/Gazette-Notifications/ ICH ICH Q7 Section 11.4",
+    "requirement": "List substance name, grade, batch number, release date, retest/ expiry date, test list with acceptance limits, numerical results, and authorized QA signature.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Acceptance Limits",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "CoA",
+    "clause_citation": "https://database.ich.org/sites/default/files/ Q7%20Guideline.pdf ICH ICH Q6A (Nov 1999) Specifications: New Drug Substances & Products",
+    "requirement": "Test list with acceptance limits must be provided.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Stability Testing Time Limit",
+    "authority": "CDSCO",
+    "document_types": [
+      "Stability"
+    ],
+    "check_category": "Stability Testing",
+    "clause_citation": "GD-01-Legal_Status_of_IP.pdf, Page 3, Section Pharmacopoeia",
+    "requirement": "T <= 2.0",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Standards for Identity, Purity and Strength in Indian Pharmacopoeia",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Pharmacopoeia",
+    "clause_citation": "Rule 124",
+    "requirement": "The standards for identity, purity and strength shall be those as may be specified in the edition of the Indian Pharmacopoeia for the time being in force.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Standards for Identity, Purity and Strength in Official Pharmacopoeia of Other Countries",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Pharmacopoeia",
+    "clause_citation": "Rule 124 (a) and (b)",
+    "requirement": "In case the standards for identity, purity and strength for drugs are not specified in the edition of the Indian Pharmacopoeia for the time being in force but are specified in the edition of the Indian Pharmacopoeia immediately preceding, the standards for identity, purity and strength shall be those occurring in such immediately preceding edition of the Indian Pharmacopoeia.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Standards for Identity, Purity and Strength for Other Drugs",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Pharmacopoeia",
+    "clause_citation": "Rule 124 (a) and (b)",
+    "requirement": "For other drugs, the standards for identity, purity and strength shall be those as may be specified in the edition of the official pharmacopoeia, for the time being in force, of any country to which the drug claims to comply with. In case the standards for identity, purity and strength for drugs are not specified in the edition of such official pharmacopoeia for the time being in force, but are specified in the edition immediately preceding, the standards for identity, purity and strength shall be those occurring in such immediately preceding edition of such official pharmacopoeia.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Labeling Requirements for Drugs",
+    "authority": "CDSCO",
+    "document_types": [
+      "Label"
+    ],
+    "check_category": "Labeling",
+    "clause_citation": "Rule 96 of the Drugs and Cosmetics Rules 1945",
+    "requirement": "The following particulars shall be either printed or written in indelible ink and shall appear in a conspicuous manner on the label of the innermost container of any drug and on every other covering in which the container is packed:",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Labeling of Drugs Included in Indian Pharmacopoeia or Official Pharmacopoeias",
+    "authority": "CDSCO",
+    "document_types": [
+      "Label"
+    ],
+    "check_category": "Labeling",
+    "clause_citation": "Rule 96 of the Drugs and Cosmetics Rules 1945, sub-rule (1)(b)",
+    "requirement": "For drugs included in the Indian Pharmacopoeia or the official pharmacopoeias and official compendia of drug standards prescribed in Rule 124, the name or synonym specified in the respective official pharmacopoeias and official compendia of drug standards followed by the letters 'I.P.' or, as the case may be, by the recognised abbreviations of the respective official pharmacopoeia and official compendia of drug standards shall be used on the label.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Labeling of Drugs Included in National Formulary of India",
+    "authority": "CDSCO",
+    "document_types": [
+      "Label"
+    ],
+    "check_category": "Labeling",
+    "clause_citation": "Rule 96 of the Drugs and Cosmetics Rules 1945, sub-rule (1)(c)",
+    "requirement": "For drugs included in the National Formulary of India, the name or synonym specified therein followed by the letters 'N.F.I.' shall be used on the label.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Minimum Books Requirement for Pharmacies",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Legal_Status_of_IP",
+    "clause_citation": "Schedule N of the Drugs & Cosmetics Rules",
+    "requirement": "A Pharmacy shall be provided with the following minimum books necessary for making of official preparations and prescriptions: A book of reference for IP (In-Pharmacy).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Standards for Patent or Proprietary Medicines",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Patent_Medicines_Standards",
+    "clause_citation": "SCHEDULE V (See rule 124B) STANDARDS FOR PATENT OR PROPRIETARY MEDICINES",
+    "requirement": "Patent or proprietary medicines containing vitamins for prophylactic, therapeutic or paediatric use shall contain the vitamins in quantities not less than and not more than those specified below in single or in two divided daily doses, namely: - 4. General Standards for Different Categories of Patent or Proprietary Medicines: In the case of pharmaceutical products containing several active ingredients, the selection shall be such that the ingredients do not interact with one another and do not affect the safety and therapeutic efficacy of the product. The combination shall not also lead to analytical difficulties for the purpose of assaying the content of such ingredient separately. The substances added as additives shall be innocuous, shall not affect the safety or therapeutic efficacy of the active ingredients, and shall not affect the assays and identity tests in the amount present.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Ethanol Content in Liquid Oral Dosage Forms",
+    "authority": "CDSCO",
+    "document_types": [
+      "HPLC",
+      "TLC",
+      "Batch Analysis"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-01-Legal_Status_of_IP.pdf, Page 7, Section (d)",
+    "requirement": "The limit for ethanol content of pharmaceutical products shall be not less than 90 per cent and not more than 110 per cent of the labelled contents.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Active Ingredient Content in Dry Formulations",
+    "authority": "CDSCO",
+    "document_types": [
+      "HPLC",
+      "TLC",
+      "Batch Analysis"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-01-Legal_Status_of_IP.pdf, Page 7, Section (e)",
+    "requirement": "The content of active ingredients, other than vitamins, enzymes and antibiotics, in patent or proprietary medicines shall be not less than 90 per cent and not more than 110 per cent of the labelled content; however, for enzymes and vitamins, only for lower limit of 90 per cent shall apply.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Active Ingredient Content in Antibiotic Formulations",
+    "authority": "CDSCO",
+    "document_types": [
+      "HPLC",
+      "TLC",
+      "Batch Analysis"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-01-Legal_Status_of_IP.pdf, Page 7, Section (e)",
+    "requirement": "In all dry formulations containing antibiotics, the limit shall be 90 to 130 per cent of the labelled contents and in case of liquid antibiotic formulations, the limit shall be 90 to 140 per cent of labelled contents.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Microbiological Assay Error Limits",
+    "authority": "CDSCO",
+    "document_types": [
+      "HPLC",
+      "TLC",
+      "Batch Analysis"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-01-Legal_Status_of_IP.pdf, Page 7, Section (e)",
+    "requirement": "Fiducial limits for error for microbiological assay of antibiotics may be estimated depending upon the design of as say procedure.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Batch Analysis Report",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 3, Section: Introduction",
+    "requirement": "All aspects of the laboratory operations must be reliable and reporting must be timely in order to be useful.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Batch Analysis Report",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 3, Section: Introduction",
+    "requirement": "Reporting must be timely in order to be useful.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Batch Analysis Report",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 3, Section: Introduction",
+    "requirement": "All aspects of the laboratory operations must be reliable.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Sample Handling",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 3, Section Key Components of the QMS",
+    "requirement": "Samples must be handled in accordance with procedures to ensure their integrity and prevent contamination. Procedures should include steps for sample collection, storage, and transportation to prevent degradation or loss of analytes.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Testing Accuracy",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 3, Section Key Components of the QMS",
+    "requirement": "Testing results must be accurate and reliable. This includes the use of validated methods and equipment, and the application of appropriate quality control measures such as inter- and intra-assay precision (e.g., %RSD <= 2.0%) and accuracy (e.g., AV <= 15.0).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Record Maintenance",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 3, Section Key Components of the QMS",
+    "requirement": "Records of all testing activities must be maintained in a manner that allows for traceability and audit. This includes documentation of sample identification, testing methods, results, and any deviations from standard procedures.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Document Control",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 4, Section Key Components of the QMS",
+    "requirement": "All documents related to the QMS, including the laboratory policy, procedures, and instructions, must be documented, implemented, and maintained. This includes the establishment of a document control system to ensure that documents are up-to-date, accessible, and controlled.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Quality Manager and Technical Manager Roles",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 4, Section Key Components of the QMS",
+    "requirement": "The roles of the quality manager and technical manager should be clearly defined. This includes responsibilities for quality policy, objectives, and the implementation of quality control measures. Conflict of interest should be identified and managed.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Document Control",
+    "authority": "CDSCO",
+    "document_types": [
+      "Quality Manual",
+      "Forms",
+      "Records"
+    ],
+    "check_category": "Form and Records",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 6",
+    "requirement": "Pharmaceutical laboratory must establish and maintain procedures to control and review all documents (internally generated and from external sources) that form part of the quality documentation.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Document Control - Unique Identifier",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Document Control",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 6",
+    "requirement": "Documents must have a unique identifier.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Document Control - Version Control",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Document Control",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 6",
+    "requirement": "Each update to the document must result in an incremental increase in the version number.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Document Control - Change History",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Document Control",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 6",
+    "requirement": "A change history that summarises the changes made to a document each time it is updated must be included.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Document Control - Signatures",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Document Control",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 6",
+    "requirement": "Signatures from the preparer and approver of the document must be included.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Document Control - Invalid or Obsolete Documents",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Document Control",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 6",
+    "requirement": "Invalid or obsolete documents shall be promptly removed from the system.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Record Retention",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "Laboratory Reports",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 6",
+    "requirement": "All original observations, calculations and derived data, validation and verification records, and final results must be retained on record for an appropriate period of time in accordance to applicable national regulations.",
+    "target_parameters": [],
+    "severity": "High"
+  },
+  {
+    "title": "Record Control",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "Laboratory Reports",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 6",
+    "requirement": "Records should be controlled and managed by assigning unique identifiers to individual record types ensuring that they are traceable and retrievable.",
+    "target_parameters": [],
+    "severity": "High"
+  },
+  {
+    "title": "Record Signatures",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "Laboratory Reports",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 6",
+    "requirement": "Records should be signed by the person who performed the activity.",
+    "target_parameters": [],
+    "severity": "High"
+  },
+  {
+    "title": "Correction of Entries",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "Laboratory Reports",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 6",
+    "requirement": "Corrections to entries should be signed and dated, leaving the original entry legible.",
+    "target_parameters": [],
+    "severity": "High"
+  },
+  {
+    "title": "Electronic Records Validation",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "Laboratory Reports",
+    "clause_citation": "GD-07-QMS_in_Testing_Laboratory.pdf, Page 7",
+    "requirement": "Electronic records and automated data capture systems should meet the requirements for the control of records and should be validated.",
+    "target_parameters": [],
+    "severity": "High"
+  },
+  {
+    "title": "Audit Frequency",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Audits",
+    "clause_citation": "Section 7",
+    "requirement": "The section of the laboratory are audited yearly.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Auditors Conflict of Interest",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Audits",
+    "clause_citation": "Section 7",
+    "requirement": "Auditors should not be subjected to conflicts of interest that may adversely affect the audit.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Audit Program Management",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Audits",
+    "clause_citation": "Section 7",
+    "requirement": "The audit program should be managed by the quality manager.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Audit Follow-Up Activities",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Audits",
+    "clause_citation": "Section 7",
+    "requirement": "Audit follow-up activities should include corrective and preventive action plans and the effectiveness of the plans should be monitored.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Nonconformity Definition",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Audits",
+    "clause_citation": "Section 7",
+    "requirement": "Nonconformity is defined as \u2018a non -fulfilment of a requirement\u2019 and indicates that the work carried out by a laboratory is inconsistent with its QMS.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Corrective and Preventive Actions",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Audits",
+    "clause_citation": "Section 7",
+    "requirement": "Corrective and preventive actions are initiated when nonconformity is observed.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Complaints Handling",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Audits",
+    "clause_citation": "Section 8",
+    "requirement": "Records of complaints and all steps taken when resolving the complaint should be maintained.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Personnel Qualification and Competency",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Personnel",
+    "clause_citation": "Section 8",
+    "requirement": "Each pharmaceutical laboratory should ensure that all laboratory personnel are adequately qualified and competent for performing the testing and other laboratory activities.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Personnel Authorization",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Personnel",
+    "clause_citation": "Section 8",
+    "requirement": "Authorize personnel should carry out specific tasks such as operation of equipment, testing of sample, issuing test reports, to interpret specific test results and to train other personnel.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Training Program Development and Evaluation",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Personnel",
+    "clause_citation": "Section 8",
+    "requirement": "A training program should be developed and implemented for each personnel and the effectiveness of the training should be evaluated.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Selection and Validation of Test Methods",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Testing",
+    "clause_citation": "Section 8",
+    "requirement": "The laboratory should ensure that selection and validation of appropriate test methods is done to obtain accurate results.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Batch Analysis Report",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-08-Good_Documentation_Practices.pdf:3",
+    "requirement": "All documents, whether paper or electronic, must be secure, attributable, legible, traceable, permanent, contemporaneously recorded, original, and accurate.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Batch Analysis Report",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-08-Good_Documentation_Practices.pdf:3",
+    "requirement": "All documents/records, electronic and handwritten, used in different GMP operations and activities must ensure these records are truthful, readily retrievable, and traceable.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Laboratory Record Authenticity",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Records",
+    "clause_citation": "GD-08-Good_Documentation_Practices.pdf, Page 4, Section: Laboratory Records",
+    "requirement": "System must have a collection of technological & procedural controls to protect data within the system to ensure that all records are authentic, incompatible and (where applicable) confidential.",
+    "target_parameters": [
+      "authenticity",
+      "incompatibility",
+      "confidentiality"
+    ],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Laboratory Record Identification and Versioning",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Records",
+    "clause_citation": "GD-08-Good_Documentation_Practices.pdf, Page 4, Section: Laboratory Records",
+    "requirement": "Recording activities should be carried out with valid, correct and current effective versions of instruction documents and recording formats should have an identification number and a version number (where appropriate).",
+    "target_parameters": [
+      "valid",
+      "correct",
+      "current",
+      "effective versions of instruction documents",
+      "identification number",
+      "version number"
+    ],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Laboratory Record Retention and Disposal",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Records",
+    "clause_citation": "GD-08-Good_Documentation_Practices.pdf, Page 4, Section: Laboratory Records",
+    "requirement": "Controls should be in place, needed for the identification, storage, protection, backup, archive, retrieval, retention time, and disposal and to protect the integrity of its records.",
+    "target_parameters": [
+      "identification",
+      "storage",
+      "protection",
+      "backup",
+      "archive",
+      "retrieval",
+      "retention time",
+      "disposal"
+    ],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Laboratory Record Accessibility",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Records",
+    "clause_citation": "GD-08-Good_Documentation_Practices.pdf, Page 4, Section: Laboratory Records",
+    "requirement": "Access to these records should be consistent with confidentiality and records should be readily available.",
+    "target_parameters": [
+      "confidentiality",
+      "readily available"
+    ],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Invalidated/Disregarded Chromatograms",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-08-Good_Documentation_Practices.pdf | PAGE: 6 | SECTION: Data Collection and Recording",
+    "requirement": "All invalidated/disregarded Chromatograms should have a justification written by the \u2018Doer\u2019 with signatures and approved by in-charge.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Decimal Values",
+    "authority": "CDSCO",
+    "document_types": [
+      "Laboratory Report"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-08-Good_Documentation_Practices.pdf | PAGE: 6 | SECTION: Data Collection and Recording",
+    "requirement": "Decimals less than one should be preceded by a Zero. Rounding Off\u2019 of numerical values during analysis should be followed as under calculation of results in general notices.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Chromatogram Processing",
+    "authority": "CDSCO",
+    "document_types": [
+      "Laboratory Report"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-08-Good_Documentation_Practices.pdf | PAGE: 6 | SECTION: Data Collection and Recording",
+    "requirement": "Processing of chromatograms in chromatographic analysis should be done within 24 hours of completion of analysis sample set, with exception allowed in case of holiday.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Data Reviewing and Reporting",
+    "authority": "CDSCO",
+    "document_types": [
+      "Laboratory Report"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-08-Good_Documentation_Practices.pdf | PAGE: 6 | SECTION: Data Reviewing and Reporting",
+    "requirement": "Specimen signatures, initials record of each employee involved in GMP documentation should be maintained to use for traceability of signatures for all the records.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Signature and Approval",
+    "authority": "CDSCO",
+    "document_types": [
+      "Laboratory Report"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-08-Good_Documentation_Practices.pdf | PAGE: 6 | SECTION: Data Reviewing and Reporting",
+    "requirement": "All GMP records should be appropriately reviewed and signature by a second person to confirm the accuracy, compliance and completeness of the work done.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Certificate of Analysis (CoA) Approval",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA"
+    ],
+    "check_category": "CoA",
+    "clause_citation": "GD-08-Good_Documentation_Practices.pdf | PAGE: 6 | SECTION: Data Reviewing and Reporting",
+    "requirement": "The Certificate of Analysis (CoA) should be prepared and signed by the department in charge, and then submitted to a reviewer for approval. The reviewer must ensure that all specified tests have been conducted in accordance with the relevant testing procedures, and that the results are documented.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Accuracy and Clarity of Analytical Results",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA"
+    ],
+    "check_category": "Analytical Results",
+    "clause_citation": "GD-08-Good_Documentation_Practices.pdf | PAGE: 7 | SECTION: Data Reviewing and Reporting",
+    "requirement": "Analytical results for specific batches of samples should be compiled in the form of a Certificate of Analysis (CoA). The test results must be reported accurately, clearly, unambiguously, and objectively, and include all necessary information for interpreting the test results, the method used, and sections applicable according to regulatory requirements.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Correction of Errors in Documents",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA"
+    ],
+    "check_category": "Correction of Errors",
+    "clause_citation": "GD-08-Good_Documentation_Practices.pdf | PAGE: 7 | SECTION: Data Reviewing and Reporting",
+    "requirement": "When corrections are necessary in documents, the erroneous entry should be crossed out with a single horizontal line. The correct information should be entered as close as possible to the original entry without obscuring it. A brief reason for the correction must be noted, and the correction should be signed and dated. If sufficient space is not available to put the reason, an annotation mark should be placed near the incorrect entry, and the annotation should be explained on the same page along with the signature and date.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Retention Time Calculation",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "PAGE: 2 | SECTION: Time for an unretained species to pass",
+    "requirement": "Calculate only parameters for which the necessary inputs and definitions are available.",
+    "target_parameters": [
+      "Retention Time"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Method Specific Criteria Comparison",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "PAGE: 2 | SECTION: developers",
+    "requirement": "Compare results against user-provided method-specific criteria; do not apply one universal pass/fail threshold to every HPLC method.",
+    "target_parameters": [
+      "Method Specific Criteria"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Input Data Schema",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "PAGE: 2 | SECTION: developers",
+    "requirement": "Every HPLC record should have a unique experiment_id and sample_id. Fields may be null if unavailable, but the system must label them as missing rather than inventing values.",
+    "target_parameters": [
+      "experiment_id",
+      "sample_id"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Retention Time Calculation",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "PAGE: 3 | SECTION: Time for an unretained species to pass",
+    "requirement": "Retention time (RT) should be calculated based on the peak's retention in the chromatogram. The retention time is the time difference between the start of the injection and the peak's detection.",
+    "target_parameters": [
+      "retention_time_min"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Detector Response Calculation",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "PAGE: 3 | SECTION: Time for an unretained species to pass",
+    "requirement": "The detector response (e.g., peak area or height) should be calculated for each peak. The response should be normalized or calibrated to ensure consistency.",
+    "target_parameters": [
+      "area",
+      "height"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Calibration Standard Level",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "PAGE: 3 | SECTION: Time for an unretained species to pass",
+    "requirement": "The calibration standard level should be provided for each calibration standard used in the analysis.",
+    "target_parameters": [
+      "calibration_standard_level"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Nominal Concentration",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "PAGE: 3 | SECTION: Time for an unretained species to pass",
+    "requirement": "The nominal concentration of the calibration standard should be provided.",
+    "target_parameters": [
+      "nominal_concentration"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Measured Response",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "PAGE: 3 | SECTION: Time for an unretained species to pass",
+    "requirement": "The measured response (e.g., peak area or height) should be provided for each calibration standard.",
+    "target_parameters": [
+      "measured_response"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Slope of the Calibration Curve",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "PAGE: 3 | SECTION: Time for an unretained species to pass",
+    "requirement": "The slope of the calibration curve should be provided.",
+    "target_parameters": [
+      "slope"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Intercept of the Calibration Curve",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "PAGE: 3 | SECTION: Time for an unretained species to pass",
+    "requirement": "The intercept of the calibration curve should be provided.",
+    "target_parameters": [
+      "intercept"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Weighting of the Calibration Curve",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "PAGE: 3 | SECTION: Time for an unretained species to pass",
+    "requirement": "The weighting of the calibration curve should be provided.",
+    "target_parameters": [
+      "weighting"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Range of the Calibration Curve",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "PAGE: 3 | SECTION: Time for an unretained species to pass",
+    "requirement": "The range of the calibration curve should be provided.",
+    "target_parameters": [
+      "range"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Residuals of the Calibration Curve",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "PAGE: 3 | SECTION: Time for an unretained species to pass",
+    "requirement": "The residuals of the calibration curve should be provided.",
+    "target_parameters": [
+      "residuals"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Tailing Factor Calculation",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC Analysis",
+    "clause_citation": "AdversIQ_HPLC_AI_Training_Document.pdf | PAGE: 3 | SECTION: File type Use Required handling",
+    "requirement": "T = W0.05 / (2f)",
+    "target_parameters": [
+      "W0.05 = total width at 5% peak height",
+      "f = front half-width at 5% height"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Area Percentage Calculation",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC Analysis",
+    "clause_citation": "AdversIQ_HPLC_AI_Training_Document.pdf | PAGE: 3 | SECTION: File type Use Required handling",
+    "requirement": "Area% = (individual peak area / sum of included peak areas) \u00d7 100",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Calibration Concentration Calculation",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC Analysis",
+    "clause_citation": "AdversIQ_HPLC_AI_Training_Document.pdf | PAGE: 4 | SECTION: Only meaningful when detector response",
+    "requirement": "Concentration = (response \u2212 intercept) / slope",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Peak Detection and Interpretation",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC Analysis",
+    "clause_citation": "AdversIQ_HPLC_AI_Training_Document.pdf | PAGE: 4 | SECTION: Only meaningful when detector response",
+    "requirement": "Validate signal columns: monotonic time, numeric response, no unexplained gaps, duplicate timestamps or corrupted rows.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Repeatability / %RSD",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "PAGE: 4 | SECTION: Parameter What it evaluates AI rule",
+    "requirement": "Calculate from the specified replicate set and compare with method-defined limit (e.g. method-defined %RSD limit)",
+    "target_parameters": [
+      "%RSD"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Resolution (Rs)",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "PAGE: 4 | SECTION: Parameter What it evaluates AI rule",
+    "requirement": "Use specified pair and formula; compare with method-defined limit (e.g. method-defined Rs limit)",
+    "target_parameters": [
+      "Rs"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Theoretical plates (N)",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "PAGE: 4 | SECTION: Parameter What it evaluates AI rule",
+    "requirement": "Use the width convention specified by the method",
+    "target_parameters": [
+      "N"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Tailing / symmetry",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "PAGE: 4 | SECTION: Parameter What it evaluates AI rule",
+    "requirement": "Use method-defined calculation and limit",
+    "target_parameters": [
+      "Tailing",
+      "Symmetry"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Plate Count",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "AdversIQ_HPLC_AI_Training_Document.pdf, Page 5, Section: Use the prescribed noise region and calculation method",
+    "requirement": "Plate count above 2000",
+    "target_parameters": [
+      "Plate Count"
+    ],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Repeatability",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "AdversIQ_HPLC_AI_Training_Document.pdf, Page 5, Section: Use the prescribed noise region and calculation method",
+    "requirement": "%RSD <= 1.0%",
+    "target_parameters": [
+      "Repeatability"
+    ],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Resolution",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "HPLC",
+    "clause_citation": "AdversIQ_HPLC_AI_Training_Document.pdf, Page 5, Section: Use the prescribed noise region and calculation method",
+    "requirement": "Resolution around 2",
+    "target_parameters": [
+      "Resolution"
+    ],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Rf Calculation",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "calculation",
+    "clause_citation": "PAGE: 2 | SECTION: developers",
+    "requirement": "Calculate Rf only when the origin and solvent-front distances are known or reliably calibrated.",
+    "target_parameters": [
+      "origin_distance",
+      "solvent_front_distance"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Report Consistency",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "compliance",
+    "clause_citation": "PAGE: 2 | SECTION: developers",
+    "requirement": "Show overlays of detected lanes/spots and measurement lines so users can inspect how values were obtained.",
+    "target_parameters": [
+      "overlay_images"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Comparison of Spots",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "compliance",
+    "clause_citation": "PAGE: 2 | SECTION: developers",
+    "requirement": "Compare spots across lanes or plates only when experimental conditions and visualization are sufficiently comparable.",
+    "target_parameters": [
+      "experimental_conditions",
+      "visualization_quality"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Plate Identity",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Plate",
+    "clause_citation": "PAGE: 2 | SECTION: Plate",
+    "requirement": "Record material, layer type, plate dimensions and manufacturer if known.",
+    "target_parameters": [
+      "plate_id",
+      "sample_id",
+      "sample_name",
+      "analyte_name_if_known",
+      "batch/lot",
+      "analyst",
+      "laboratory",
+      "date_time",
+      "project_id",
+      "plate_type",
+      "stationary_phase",
+      "support_material",
+      "fluorescent_indicator",
+      "plate_length_mm",
+      "plate_width_mm",
+      "layer_thickness_um",
+      "lot_number"
+    ],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Mobile Phase Composition",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Plate",
+    "clause_citation": "PAGE: 2 | SECTION: Plate",
+    "requirement": "Capture exact composition, ratios and preparation details.",
+    "target_parameters": [
+      "solvent_components",
+      "volume_ratio",
+      "total_volume",
+      "additives/modifiers",
+      "water_content_if_known",
+      "preparation_notes"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Spot Table Spot Area Calculation",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "CoA",
+    "clause_citation": "PAGE: 3 | SECTION: Spot table",
+    "requirement": "spot_area_pixels_or_mm2",
+    "target_parameters": [
+      "spot_area_pixels_or_mm2"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Reference Image Rf Range",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "CoA",
+    "clause_citation": "PAGE: 3 | SECTION: Files",
+    "requirement": "expected_Rf_range_if_method_defined",
+    "target_parameters": [
+      "expected_Rf_range_if_method_defined"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Image Resolution and Hash",
+    "authority": "GENERAL",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "CoA",
+    "clause_citation": "PAGE: 3 | SECTION: Files",
+    "requirement": "image_resolution, image_hash",
+    "target_parameters": [
+      "image_resolution",
+      "image_hash"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Core Rf Calculation",
+    "authority": "GENERAL",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "AdversIQ_TLC_AI_Training_Document.pdf | AUTHORITY: GENERAL | PAGE: 3 | SECTION: Extract embedded image at adequate",
+    "requirement": "Rf is the distance travelled by the centre of a spot from the origin divided by the distance travelled by the solvent front from the same origin.",
+    "target_parameters": [],
+    "severity": "Mandatory for accurate Rf calculation and measurement validation."
+  },
+  {
+    "title": "Rf Calculation Formula",
+    "authority": "GENERAL",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "AdversIQ_TLC_AI_Training_Document.pdf | AUTHORITY: GENERAL | PAGE: 3 | SECTION: Extract embedded image at adequate",
+    "requirement": "Rf = distance travelled by spot / distance travelled by solvent front",
+    "target_parameters": [],
+    "severity": "Mandatory for accurate Rf calculation and measurement validation."
+  },
+  {
+    "title": "Example Rf Calculation",
+    "authority": "GENERAL",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "AdversIQ_TLC_AI_Training_Document.pdf | AUTHORITY: GENERAL | PAGE: 3 | SECTION: Extract embedded image at adequate",
+    "requirement": "Example (SYNTHETIC) Value Origin to spot centre 32 mm Origin to solvent front 50 mm Rf 32 / 5",
+    "target_parameters": [],
+    "severity": "Mandatory for accurate Rf calculation and measurement validation."
+  },
+  {
+    "title": "TLC Rf Calculation",
+    "authority": "GENERAL",
+    "document_types": [
+      "TLC Analysis",
+      "Batch Analysis"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "AdversIQ_TLC_AI_Training_Document.pdf, Page 4, Section: Extract embedded image at adequate",
+    "requirement": "Report raw distances, units, measurement method and precision alongside Rf. Do not calculate Rf from an image unless scale/geometry is adequate and origin/front/spot positions are identifiable. If pixels are used, the ratio can be calculated in pixels only when both distances use the same image scale and direction.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Rf Segmentation",
+    "authority": "GENERAL",
+    "document_types": [
+      "TLC Analysis",
+      "Batch Analysis"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "AdversIQ_TLC_AI_Training_Document.pdf, Page 4, Section: assign separate Rf values unless",
+    "requirement": "Assign separate Rf values unless segmentation is defensible. Faint spot, low amount, weak response or poor visualization. Report low-confidence detection; avoid false negative claims. Uneven solvent front, uneven development or plate/chamber effects. Use documented local-front measurement or flag Rf as uncertain. Spot changes after derivatization, reagent/time/heat-dependent appearance. Record visualization conditions; do not",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Postmarketing Pharmacovigilance and Pharmacoepidemiologic Assessments",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "6359OCC_Jan 2025 Update.pdf, Page 5, Section 2A",
+    "requirement": "FDA agreed to produce guidance for industry on risk management activities for drug and biological products, including postmarketing pharmacovigilance and pharmacoepidemiologic assessments.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Quantitative Limit for Active Ingredient Concentration",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Batch Analysis",
+    "clause_citation": "Page 6, Section: Contains Nonbinding Recommendations",
+    "requirement": "The active ingredient concentration in the batch analysis must meet the specified quantitative limit. For example, N >= 2000 mg per unit of the product.",
+    "target_parameters": [
+      "N"
+    ],
+    "severity": "High"
+  },
+  {
+    "title": "Patient Privacy Protection",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Professional Labeling",
+    "clause_citation": "Page 6, Section: Contains Nonbinding Recommendations",
+    "requirement": "During risk assessment and risk minimization activities, sponsors must comply with applicable regulatory requirements involving human subjects research and patient privacy.",
+    "target_parameters": [
+      "Compliance with regulatory requirements involving human subjects research and patient privacy"
+    ],
+    "severity": "High"
+  },
+  {
+    "title": "Postmarketing Safety Data Collection",
+    "authority": "FDA",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "6359OCC_Jan 2025 Update.pdf | PAGE: 6 | SECTION: IN RISK MANAGEMENT",
+    "requirement": "Postmarketing safety data collection and risk assessment based on observational data are critical for evaluating and characterizing a product's risk profile and for making informed decisions on risk minimization.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "NCC MERP Taxonomy",
+    "authority": "FDA",
+    "document_types": [
+      "Medication Error Report"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "6359OCC_Jan 2025 Update.pdf | PAGE: 9 | SECTION: Contains Nonbinding Recommendations",
+    "requirement": "FDA recommends that sponsors capture in the case narrative section of a medication error report all appropriate information outlined in the National Coordinating Council for Medication Error Reporting and Prevention (NCC MERP) Taxonomy.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Lot Number Requirement",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "Not explicitly stated in the provided excerpt, but inferred from the context",
+    "requirement": "Lot numbers, if available, for products used in patients with events",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Data Mining Threshold",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "Not explicitly stated in the provided excerpt, but inferred from the context",
+    "requirement": "The lower the threshold, the greater the likelihood that more combinations will exceed the threshold and will warrant further investigation",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "MGPS and PRR Methods Application",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "Not explicitly stated in the provided excerpt, but inferred from the context",
+    "requirement": "The MGPS and PRR methods will generally identify similar drug event combinations for further investigation when the observed number of cases with the drug event combination is small (e.g., less than 20) or the expected number of cases with the drug event combination is < 1",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Database Description",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "CoA",
+    "clause_citation": "Page 12, Section Contains Nonbinding Recommendations",
+    "requirement": "Include a description of the database used, a description of the data mining tool used, and a careful assessment of individual case reports and any other relevant safety information related to the particular drug-event combination of interest.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Stratification Selection",
+    "authority": "FDA",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Stability",
+    "clause_citation": "Page 13, Section Contains Nonbinding Recommendations",
+    "requirement": "Select appropriate stratifications for the analyses.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Batch Analysis",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "CTD Dossier"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-09-IP_Reference_Substances.pdf, Page 3, Section Introduction",
+    "requirement": "Where the letters RS appear after the italicized name of the substance in a test or assay in the individual monograph or appendix, the relevant IPRS shall be used.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Stability",
+    "authority": "CDSCO",
+    "document_types": [
+      "Stability"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-09-IP_Reference_Substances.pdf, Page 3, Section Introduction",
+    "requirement": "Where IPRS is not available, other equivalent pharmacopoeial standards may be used.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Impurity Analysis",
+    "authority": "CDSCO",
+    "document_types": [
+      "HPLC",
+      "TLC",
+      "Batch Analysis"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-09-IP_Reference_Substances.pdf | PAGE: 3 | SECTION: Impurity Standards",
+    "requirement": "Impurity standards are needed to analyse the drug substances or drug products in order to ascertain the extent of impurities present therein.",
+    "target_parameters": [
+      "N >= 2000",
+      "T <= 2.0",
+      "%RSD <= 2.0%",
+      "AV <= 15.0",
+      "Rf = Ds/Df"
+    ],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Dissolution Apparatus Calibrator",
+    "authority": "CDSCO",
+    "document_types": [
+      "Stability"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-09-IP_Reference_Substances.pdf | PAGE: 3 | SECTION: Dissolution Apparatus Calibrator",
+    "requirement": "The IP Prednisone Tablet RS is used for the performance verification test for IP Dissolution Apparatus 1 (Basket Type) and Dissolution Apparatus 2 (Paddle Type) as described in the IP General Chapter (2.5.2.).",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Water Content/Assay Calculation",
+    "authority": "CDSCO",
+    "document_types": [
+      "HPLC",
+      "TLC",
+      "Batch Analysis"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "Page 6, Section (iii)",
+    "requirement": "Perform water content/loss on drying and assay in triplicate as per the relevant STPs or pharmacopoeial methods by using IPRS or any other available pharmacopoeial reference substance (in case IPRS is not available)",
+    "target_parameters": [
+      "Water Content",
+      "Assay"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Traceability Documentation",
+    "authority": "CDSCO",
+    "document_types": [
+      "HPLC",
+      "TLC"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "Page 6, Section (ii)",
+    "requirement": "Perform the identification test preferably by IR or as given in the specification or IP monograph. IR spectrum should be compared against official reference standard or spectra given in the IP.",
+    "target_parameters": [
+      "Identification Test"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Secondary Standard Qualification",
+    "authority": "CDSCO",
+    "document_types": [
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "Page 6, Section (iv)",
+    "requirement": "Working standards, where pharmacopoeial reference substance is not available or if the substance is non-pharmacopoeial, should be qualified as per in house methods and specifications or by the absolute analytical procedure (i.e. by defined potency).",
+    "target_parameters": [
+      "Qualification Method"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Injection Sequence",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "mandatory fields/signatures",
+    "clause_citation": "S. No. Injection No. of Injection(s)",
+    "requirement": "S. No. Injection No. of Injection(s) should be as follows: S. No. Injection No. of Injection(s) 1 Blank 1 2 System suitability (if required) 1 3 Standard-1 5 4 Standard-2 2 5 Sample-1 2 6 Sample-2 2 7 Sample-3 2 8 Bracketing standard 1",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Correlation Calculation",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "calculation",
+    "clause_citation": "Correlation should be checked between standard preparations 1 and 2 using the following formula.",
+    "requirement": "Correlation = Average area of Standard-1 x Wt. of Standard-2 x 100 Average area of Standard-2 x Wt. of Standard-1",
+    "target_parameters": [
+      "Correlation"
+    ],
+    "severity": "Acceptance criteria: Correlation between the response of two successive reference standard 1 & 2 preparations shall be between 99.0-101.0%. In case of standards where multiple peaks are present- correlation for principal peak (main peak with highest area) should be considered."
+  },
+  {
+    "title": "Assay Calculation",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "calculation",
+    "clause_citation": "Calculate the Assay (on as is basis) of the working standard from the average area responses of the standard preparation-1 and sample preparations 1, 2 and 3 by using the following formula.",
+    "requirement": "Assay (% w/w) (on as is basis) = Test area x Wt. of Standard x Test dilution x Purity of Standard Standard area x Standard dilution x Wt. of test sample",
+    "target_parameters": [
+      "Assay"
+    ],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Assay Calculation",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "Batch Analysis"
+    ],
+    "check_category": "Calculation",
+    "clause_citation": "Page 7, Section following formula",
+    "requirement": "Assay (% w/w) (on dried/anhydrous basis) = Assay (% w/w) (on as is basis) x 100 (100 \u2013 Water content/LOD)",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Assay Mean Value",
+    "authority": "CDSCO",
+    "document_types": [
+      "Batch Analysis"
+    ],
+    "check_category": "Calculation",
+    "clause_citation": "Page 7, Section following formula",
+    "requirement": "Assay should also be evaluated in triplicate and the mean value should be used as the potency of the material standardized as working standard",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Percent RSD Acceptance Criteria",
+    "authority": "CDSCO",
+    "document_types": [
+      "HPLC",
+      "Batch Analysis"
+    ],
+    "check_category": "Calculation",
+    "clause_citation": "Page 7, Section 13",
+    "requirement": "Overall percent RSD of replicate and bracketing standard injection should not be more than 2%",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Assay Percent RSD",
+    "authority": "CDSCO",
+    "document_types": [
+      "HPLC",
+      "Batch Analysis"
+    ],
+    "check_category": "Calculation",
+    "clause_citation": "Page 7, Section 13",
+    "requirement": "The acceptance criteria for percent RSD of assay may be taken as under: S. No. Test Mean Results RSD 1 Assay Assay NMT 1.0% Assay by Microbiological Method NMT 5.0%",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Assay Limit",
+    "authority": "CDSCO",
+    "document_types": [
+      "Batch Analysis"
+    ],
+    "check_category": "Calculation",
+    "clause_citation": "Page 7, Section 13",
+    "requirement": "If Assay of working standard is found more than 100.0%w/w, it shall be considered and reported as 100.0%w/w (other than biological standard)",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Traceability",
+    "authority": "CDSCO",
+    "document_types": [
+      "CTD Dossier"
+    ],
+    "check_category": "Compliance",
+    "clause_citation": "Page 7, Section Traceability",
+    "requirement": "Recording and Documentation of Working Standard Analytical raw data of the working standards qualification, COA or the batch/lot no. and validity statement shall be compiled along with the required chromatograms",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Minimum Sample Size for Clinical Trials",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "clinical_trials",
+    "clause_citation": "PAGE: 13 | SECTION: Clinical Trials",
+    "requirement": "Size of the patient population studied",
+    "target_parameters": [
+      "N"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Active Surveillance for Drug-Induced Liver Injury",
+    "authority": "CDSCO",
+    "document_types": [
+      "CTD Dossier"
+    ],
+    "check_category": "postmarketing_surveillance",
+    "clause_citation": "PAGE: 15 | SECTION: Types of Postmarketing Surveillance",
+    "requirement": "Drug-Induced Liver Injury Network (DILIN) and Sentinel initiative",
+    "target_parameters": [
+      "N/A"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Postmarketing Safety Reporting",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Postmarketing Safety Reporting",
+    "clause_citation": "21 CFR 314.80",
+    "requirement": "Submit 15-day Alert reports for serious and unexpected adverse experiences from all sources (domestic and foreign). Submit Periodic Adverse Events Reports for domestic spontaneous adverse events.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Laboratory Limits",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Limits",
+    "clause_citation": "and bilirubin all within normal limits",
+    "requirement": "bilirubin all within normal limits",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Patient Adverse Event Reporting",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Patient Adverse Event Reporting",
+    "clause_citation": "8 weeks after starting Drug X patient presented to ER with 5 day history of jaundice, dark urine, and nausea/vomiting",
+    "requirement": "Patient presented to ER with jaundice, dark urine, and nausea/vomiting 5 days after starting Drug X, 8 weeks after starting Drug X.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Temporal Relationship",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Stability",
+    "clause_citation": "Page 45, Section: Principles of Case Evaluation",
+    "requirement": "Identify a temporal relationship between the drug and the adverse event.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Causality Assessment",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Stability",
+    "clause_citation": "Page 45, Section: Principles of Case Evaluation",
+    "requirement": "Assess causality using the World Health Organization and Uppsala Monitoring Centre (WHO-UMC) criteria: Certain, Probable/Likely, Possible, Unlikely, Conditional/Unclassified.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Dechallenge/Rechallenge",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Stability",
+    "clause_citation": "Page 45, Section: Principles of Case Evaluation",
+    "requirement": "Consider dechallenge/rechallenge as a key factor in causality assessment.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Comorbidities",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Stability",
+    "clause_citation": "Page 45, Section: Principles of Case Evaluation",
+    "requirement": "Consider comorbidities as a key factor in causality assessment.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Concomitant Medications",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Stability",
+    "clause_citation": "Page 45, Section: Principles of Case Evaluation",
+    "requirement": "Consider concomitant medications as a key factor in causality assessment.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Consistent with Pharmacological Effects",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Stability",
+    "clause_citation": "Page 45, Section: Principles of Case Evaluation",
+    "requirement": "Consider consistency with pharmacological effects as a key factor in causality assessment.",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Batch Analysis Calculation",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-10-Calculations_in_IP_v1.1.pdf | PAGE: 3 | SECTION: Introduction",
+    "requirement": "Each monograph procedure uses various test methods, experimental designs and corresponding formulae to calculate results.",
+    "target_parameters": [],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Dilution Calculation",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-10-Calculations_in_IP_v1.1.pdf, Page 4",
+    "requirement": "C1V1 = C2V2",
+    "target_parameters": [
+      "C1",
+      "V1",
+      "C2",
+      "V2"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Titration Calculation - Assay of Albendazole (Acid-Base Titration)",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA",
+      "HPLC",
+      "TLC",
+      "Batch Analysis",
+      "Stability",
+      "CTD Dossier"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-10-Calculations_in_IP_v1.1.pdf, Page 5",
+    "requirement": "C12H15N3O2S (Albendazole) equivalent to 0.02653 g of 1 ml of 0.1M perchloric acid",
+    "target_parameters": [
+      "C12H15N3O2S (Albendazole)",
+      "0.1M perchloric acid",
+      "0.02653 g"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Albendazole Assay Calculation",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-10-Calculations_in_IP_v1.1.pdf | PAGE: 6 | SECTION: Albendazole Assay Calculation",
+    "requirement": "Theoretical Molarity",
+    "target_parameters": [
+      "Theoretical Molarity",
+      "Calculated Molarity"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Albendazole Assay Calculation",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-10-Calculations_in_IP_v1.1.pdf | PAGE: 6 | SECTION: Albendazole Assay Calculation",
+    "requirement": "Assay% w/w(on as is basis)",
+    "target_parameters": [
+      "Assay% w/w(on as is basis)",
+      "Assay% w/w(on dried basis)"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Albendazole Assay Calculation",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-10-Calculations_in_IP_v1.1.pdf | PAGE: 6 | SECTION: Albendazole Assay Calculation",
+    "requirement": "Loss on Drying (LOD) %",
+    "target_parameters": [
+      "Loss on Drying (LOD) %"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Albendazole Assay Calculation",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-10-Calculations_in_IP_v1.1.pdf | PAGE: 6 | SECTION: Albendazole Assay Calculation",
+    "requirement": "Mean",
+    "target_parameters": [
+      "Mean"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Assay Calculation",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-10-Calculations_in_IP_v1.1.pdf | PAGE: 6 | SECTION: Calculation Formula",
+    "requirement": "Volume consumed \u2013 Blank) x Calculated molarity x Factor x 100",
+    "target_parameters": [
+      "Assay (%w/w) (on as is basis)"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Assay Calculation (as dried/anhydrous basis)",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-10-Calculations_in_IP_v1.1.pdf | PAGE: 6 | SECTION: Weight of sample x Theoretical molarity",
+    "requirement": "Assay (%w/w) (SET-1) = (18.8 \u2013 0.2) x 0.101 x 0.02653 x 100 0.5009 x 0.1 = 99.50",
+    "target_parameters": [
+      "Assay (%w/w) (as dried/anhydrous basis)"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Water Determination by Karl Fischer Titration",
+    "authority": "CDSCO",
+    "document_types": [
+      "ALL"
+    ],
+    "check_category": "Laboratory Report",
+    "clause_citation": "GD-10-Calculations_in_IP_v1.1.pdf | PAGE: 6 | SECTION: Weight of sample x Theoretical molarity",
+    "requirement": "F = W x 0.1566 V",
+    "target_parameters": [
+      "Water Determination by Karl Fischer Titration"
+    ],
+    "severity": "Mandatory"
+  },
+  {
+    "title": "Water Content Calculation",
+    "authority": "CDSCO",
+    "document_types": [
+      "CoA"
+    ],
+    "check_category": "Calculation Formula",
+    "clause_citation": "GD-10-Calculations_in_IP_v1.1.pdf | PAGE: 6",
+    "requirement": "Water content (%w/w) = Volume of KF reagent consumed by test x Factor x 100 Weight of sample x 1000",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  },
+  {
+    "title": "Loss on Drying Calculation",
+    "authority": "CDSCO",
+    "document_types": [
+      "Batch Analysis"
+    ],
+    "check_category": "Calculation Formula",
+    "clause_citation": "GD-10-Calculations_in_IP_v1.1.pdf | PAGE: 7",
+    "requirement": "Loss on Drying (2.4.19). Not more than 2.0 per cent, determined on 1.0 g at 105\u00ba",
+    "target_parameters": [],
+    "severity": "MAJOR"
+  }
+]

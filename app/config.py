@@ -40,3 +40,16 @@ EMBEDDING_BASE_URL = os.environ.get("EMBEDDING_BASE_URL", AI_BASE_URL).rstrip("/
 EMBEDDING_API_KEY = os.environ.get("EMBEDDING_API_KEY", AI_API_KEY)
 VECTOR_INDEX_PATH = Path("/tmp/vector_index.npz") if IS_VERCEL else (RULES_DIR / "vector_index.npz")
 SOURCE_RULES_DIR = BASE_DIR / "Rules"
+
+# Security, Auth & Remote Connectivity Configuration
+JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY", "adversiq-local-dev-secret-change-in-prod-2026")
+JWT_ALGORITHM = "HS256"
+JWT_EXPIRE_MINUTES = int(os.environ.get("JWT_EXPIRE_MINUTES", "480"))
+MAX_UPLOAD_BYTES = int(os.environ.get("MAX_UPLOAD_BYTES", str(15 * 1024 * 1024)))  # 15 MB
+RATE_LIMIT_RPM = int(os.environ.get("RATE_LIMIT_RPM", "30"))
+PUBLIC_AI_API_URL = os.environ.get("PUBLIC_AI_API_URL") or os.environ.get("NEXT_PUBLIC_AI_API_URL") or ""
+
+_default_origins = "http://127.0.0.1:8000,http://localhost:8000,https://adverseiq.vercel.app"
+ALLOWED_ORIGINS = [
+    o.strip() for o in os.environ.get("ALLOWED_ORIGINS", _default_origins).split(",") if o.strip()
+]

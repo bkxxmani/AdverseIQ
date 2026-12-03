@@ -1,0 +1,12 @@
+# Named Cloudflare Tunnel configuration template (for custom domain)
+# Replace <TUNNEL_UUID> and ai-api.yourdomain.com with your Cloudflare Tunnel details.
+tunnel: <TUNNEL_UUID>
+credentials-file: C:\Users\Jashwanth\.cloudflared\<TUNNEL_UUID>.json
+
+ingress:
+  - hostname: ai-api.yourdomain.com
+    service: http://127.0.0.1:8000
+    originRequest:
+      connectTimeout: 30s
+      noTLSVerify: false
+  - service: http_status:404

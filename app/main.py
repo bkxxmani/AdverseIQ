@@ -1,14 +1,16 @@
+import json
 import os
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 
+from app.config import ALLOWED_ORIGINS, PUBLIC_AI_API_URL
 from app.database import engine, Base, SessionLocal
 from app.models import RegulatoryRule
 from app.engines.regulatory_engine import FDA_CDSCO_RULES
-from app.api import cases, documents, regulatory, findings, audit, reports, analytical, admin_rules
+from app.api import cases, documents, regulatory, findings, audit, reports, analytical, admin_rules, gateway
 
 # Initialize Database Schema
 Base.metadata.create_all(bind=engine)
@@ -45,13 +47,15 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 # API Routers
+app.include_router(gateway.router)
 app.include_router(cases.router, prefix="/api/v1")
 app.include_router(documents.router, prefix="/api/v1")
 app.include_router(regulatory.router, prefix="/api/v1")
@@ -66,6 +70,13 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 STATIC_DIR.mkdir(exist_ok=True)
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+@app.get("/config.js")
+def frontend_runtime_config():
+    """Serves runtime API endpoint configuration without exposing any secrets."""
+    cfg = {"API_URL": PUBLIC_AI_API_URL.rstrip("/")}
+    js = f"window.__ADVERSEIQ_CONFIG__ = {json.dumps(cfg)};"
+    return Response(content=js, media_type="application/javascript")
 
 @app.get("/api/v1/health")
 def health_check():
