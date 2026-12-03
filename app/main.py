@@ -67,6 +67,19 @@ STATIC_DIR.mkdir(exist_ok=True)
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
+@app.get("/api/v1/health")
+def health_check():
+    from app.engines.llm_client import is_ai_available
+    from app.engines.knowledge_base import get_knowledge_stats
+    from app.config import AI_MODE
+    return {
+        "status": "ok",
+        "ai_mode": AI_MODE,
+        "ai_engine": is_ai_available(timeout=1.5),
+        "knowledge_base": get_knowledge_stats()
+    }
+
+
 @app.get("/")
 def read_root():
     index_file = STATIC_DIR / "index.html"

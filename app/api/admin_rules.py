@@ -693,3 +693,14 @@ def login_or_switch_role(req: LoginRequest):
         }
     }
     return user_info
+
+
+# -------------------------------------------------------------
+# 10. REBUILD AI RAG KNOWLEDGE INDEX (Rules/ + DB Chunks)
+# -------------------------------------------------------------
+@router.post("/reindex-knowledge")
+def reindex_regulatory_knowledge(db: Session = Depends(get_db)):
+    """Indexes all uploaded rule books and Rules/ PDFs into the vector knowledge base."""
+    from app.engines.knowledge_base import build_knowledge_index
+    result = build_knowledge_index(db, include_source_rules_dir=True)
+    return {"status": "success", **result}

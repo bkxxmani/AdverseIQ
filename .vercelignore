@@ -1,0 +1,12 @@
+.git
+__pycache__
+*.pyc
+*.db
+*.sqlite
+*.sqlite3
+adversiq.db
+uploads/
+scratch/
+tests/
+*.jpg
+.pytest_cache

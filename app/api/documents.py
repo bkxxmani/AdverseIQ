@@ -1,5 +1,6 @@
 import os
 import re
+import asyncio
 import shutil
 import tempfile
 import hashlib
@@ -8,7 +9,7 @@ import base64
 from fastapi import APIRouter, Request, Depends, HTTPException
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
-from app.config import UPLOAD_DIR
+from app.config import UPLOAD_DIR, AI_MODEL
 from app.database import get_db
 from app.models import Document, ExtractedParameter, ChromatogramPeak, TLCRecord, AuditLog, VerificationCase, RegulatoryRule
 from app.extractors.pdf_extractor import extract_pdf_data
@@ -17,10 +18,13 @@ from app.extractors.docx_extractor import extract_docx_data
 from app.engines.normalizer import normalize_field
 from app.engines.regulatory_engine import verify_document_against_regulatory_rules
 from app.engines.compiler_diagnostics import format_compiler_diagnostics
+from app.engines.ai_extractor import extract_pdf_with_ai_async
+from app.engines.ai_compliance_engine import evaluate_compliance_with_ai
+from app.engines.knowledge_base import get_knowledge_stats
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
-def ingest_file_bytes(
+async def ingest_file_bytes_async(
     filename: str,
     contents: bytes,
     document_type: str = "COA",
@@ -29,10 +33,9 @@ def ingest_file_bytes(
     jurisdiction: str = "FDA"
 ) -> dict:
     """
-    Stateless in-memory extraction & direct verification.
-    Does NOT store the file permanently on disk.
-    Does NOT accumulate duplicate document/finding records in database.
-    Directly extracts, runs verification rules, and returns exact non-duplicated errors.
+    Stateless AI-powered extraction & RAG-grounded verification with deterministic math.
+    Uses local Ollama (Phi-4-mini) or cloud OpenAI-compatible API when available,
+    falling back seamlessly to deterministic extraction if offline.
     """
     if not contents:
         raise HTTPException(status_code=400, detail="No file content provided.")
@@ -48,7 +51,7 @@ def ingest_file_bytes(
 
     try:
         if file_ext == "PDF":
-            extracted = extract_pdf_data(temp_path)
+            extracted = await extract_pdf_with_ai_async(temp_path)
         elif file_ext in ["XLSX", "XLS"]:
             extracted = extract_excel_data(temp_path)
         elif file_ext == "CSV":
@@ -71,7 +74,14 @@ def ingest_file_bytes(
     extracted_numeric = {}
 
     for p in extracted.get("parameters", []):
-        norm = normalize_field(p["raw_key"], p["raw_value"])
+        if "canonical_key" in p and "normalized_numeric_value" in p:
+            norm = {
+                "canonical_key": p["canonical_key"],
+                "normalized_numeric_value": p.get("normalized_numeric_value"),
+                "unit": p.get("unit")
+            }
+        else:
+            norm = normalize_field(p["raw_key"], p["raw_value"])
         extracted_keys.append(norm["canonical_key"])
         if norm.get("normalized_numeric_value") is not None:
             extracted_numeric[norm["canonical_key"]] = norm["normalized_numeric_value"]
@@ -102,56 +112,68 @@ def ingest_file_bytes(
     if tlc_list:
         extracted_numeric["calculated_rf"] = tlc_list[0].get("calculated_rf")
 
-    # Load active regulatory rules for the selected jurisdiction
-    active_rules = db.query(RegulatoryRule).filter(RegulatoryRule.is_active == True).all()
     jur_upper = jurisdiction.upper()
-    if jur_upper == "CDSCO":
-        scoped_rules = [
-            r for r in active_rules 
-            if any(k in ((r.authority or "") + " " + (r.regulation_code or "")).upper() for k in ["CDSCO", "SCHEDULE M", "INDIAN PHARMACOPOEIA", " IP "])
-        ]
-    else:
-        scoped_rules = [
-            r for r in active_rules 
-            if not any(k in ((r.authority or "") + " " + (r.regulation_code or "")).upper() for k in ["CDSCO", "SCHEDULE M", "INDIAN PHARMACOPOEIA", " IP "])
-        ]
-
-    # Verify directly against rules (1 single pass, zero duplicates)
-    raw_findings = verify_document_against_regulatory_rules(
-        document_type=document_type,
-        extracted_canonical_keys=extracted_keys,
-        extracted_numeric_params=extracted_numeric,
-        rules_catalog=scoped_rules,
-        jurisdiction=jur_upper
-    )
-
+    extraction_engine = extracted.get("extraction_engine", "deterministic")
     findings = []
-    seen_keys = set()
-    for rf in raw_findings:
-        dedup_sig = (rf["rule_id"], tuple(sorted(rf.get("missing_fields", []))))
-        if dedup_sig in seen_keys:
-            continue
-        seen_keys.add(dedup_sig)
 
-        missing_list = rf.get("missing_fields", [])
-        reason_text = (
-            f"Fields [{', '.join(missing_list)}] were NOT detected in {filename}. "
-            f"These are mandatory under {rf['authority']} {rf['regulation_code']}."
-        ) if missing_list else rf.get("description", "")
+    # 1. AI RAG-Grounded Compliance Evaluation (when local/cloud LLM is active)
+    if extraction_engine == "ai_local_or_cloud":
+        ai_findings = await evaluate_compliance_with_ai(
+            filename=filename,
+            document_type=document_type,
+            jurisdiction=jur_upper,
+            extracted_data=extracted,
+            db=db
+        )
+        findings.extend(ai_findings)
+    else:
+        # Fallback: Deterministic Regulatory Rules
+        active_rules = db.query(RegulatoryRule).filter(RegulatoryRule.is_active == True).all() if db else []
+        if jur_upper == "CDSCO":
+            scoped_rules = [
+                r for r in active_rules
+                if any(k in ((r.authority or "") + " " + (r.regulation_code or "")).upper() for k in ["CDSCO", "SCHEDULE M", "INDIAN PHARMACOPOEIA", " IP "])
+            ]
+        else:
+            scoped_rules = [
+                r for r in active_rules
+                if not any(k in ((r.authority or "") + " " + (r.regulation_code or "")).upper() for k in ["CDSCO", "SCHEDULE M", "INDIAN PHARMACOPOEIA", " IP "])
+            ]
 
-        findings.append({
-            "rule_id": rf["rule_id"],
-            "category": rf.get("category", "REGULATORY_COMPLIANCE"),
-            "severity": rf["severity"],
-            "description": rf["description"],
-            "reason": reason_text,
-            "decision_impact": f"Non-conformance to {rf['authority']} regulatory guideline ({rf['regulation_code']}). Audit observation risk.",
-            "doc_a_name": filename,
-            "doc_a_page": 1,
-            "sub_index": rf.get("sub_index", "Mandatory Records Section"),
-            "value_a": f"Missing: {', '.join(missing_list)}" if missing_list else "Requirement Not Met",
-            "value_b": f"Required by: {rf['authority']} {rf['regulation_code']}"
-        })
+        raw_findings = verify_document_against_regulatory_rules(
+            document_type=document_type,
+            extracted_canonical_keys=extracted_keys,
+            extracted_numeric_params=extracted_numeric,
+            rules_catalog=scoped_rules,
+            jurisdiction=jur_upper
+        )
+
+        seen_keys = set()
+        for rf in raw_findings:
+            dedup_sig = (rf["rule_id"], tuple(sorted(rf.get("missing_fields", []))))
+            if dedup_sig in seen_keys:
+                continue
+            seen_keys.add(dedup_sig)
+
+            missing_list = rf.get("missing_fields", [])
+            reason_text = (
+                f"Fields [{', '.join(missing_list)}] were NOT detected in {filename}. "
+                f"These are mandatory under {rf['authority']} {rf['regulation_code']}."
+            ) if missing_list else rf.get("description", "")
+
+            findings.append({
+                "rule_id": rf["rule_id"],
+                "category": rf.get("category", "REGULATORY_COMPLIANCE"),
+                "severity": rf["severity"],
+                "description": rf["description"],
+                "reason": reason_text,
+                "decision_impact": f"Non-conformance to {rf['authority']} regulatory guideline ({rf['regulation_code']}). Audit observation risk.",
+                "doc_a_name": filename,
+                "doc_a_page": 1,
+                "sub_index": rf.get("sub_index", "Mandatory Records Section"),
+                "value_a": f"Missing: {', '.join(missing_list)}" if missing_list else "Requirement Not Met",
+                "value_b": f"Required by: {rf['authority']} {rf['regulation_code']}"
+            })
 
     # Deterministic HPLC assay verification if applicable
     if document_type == "HPLC_REPORT":
@@ -222,6 +244,12 @@ def ingest_file_bytes(
         "parameters": normalized_params_list,
         "peaks": peaks_list,
         "tlc_records": tlc_list,
+        "detected_sections": extracted.get("detected_sections", [document_type]),
+        "ai_engine": {
+            "mode": extraction_engine,
+            "model": AI_MODEL if extraction_engine == "ai_local_or_cloud" else "deterministic",
+            "knowledge_base": get_knowledge_stats()
+        },
         "compiler_diagnostics": diag_report,
         # Direct pass of diagnostic report fields
         "verdict": diag_report["verdict"],
@@ -232,6 +260,19 @@ def ingest_file_bytes(
         "diagnostics": diag_report["diagnostics"],
         "total_findings": len(findings)
     }
+
+
+def ingest_file_bytes(
+    filename: str,
+    contents: bytes,
+    document_type: str = "COA",
+    case_id: str = None,
+    db: Session = None,
+    jurisdiction: str = "FDA"
+) -> dict:
+    """Synchronous compatibility wrapper for tests/scripts."""
+    return asyncio.run(ingest_file_bytes_async(filename, contents, document_type, case_id, db, jurisdiction))
+
 
 @router.post("/upload")
 async def upload_document(
@@ -248,7 +289,7 @@ async def upload_document(
         document_type = payload.get("document_type", "COA")
         case_id = payload.get("case_id")
         jurisdiction = payload.get("jurisdiction", "FDA")
-        return ingest_file_bytes(filename, contents, document_type, case_id, db, jurisdiction=jurisdiction)
+        return await ingest_file_bytes_async(filename, contents, document_type, case_id, db, jurisdiction=jurisdiction)
 
     # Support multipart/form-data
     body = await request.body()
@@ -275,7 +316,7 @@ async def upload_document(
             filename = part.get_filename() or "uploaded_document.pdf"
             contents = part.get_payload(decode=True) or b""
 
-    return ingest_file_bytes(filename, contents, document_type, case_id, db, jurisdiction=jurisdiction)
+    return await ingest_file_bytes_async(filename, contents, document_type, case_id, db, jurisdiction=jurisdiction)
 
 @router.get("")
 def list_documents(case_id: str = None, db: Session = Depends(get_db)):
