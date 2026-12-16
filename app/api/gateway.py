@@ -20,7 +20,7 @@ router = APIRouter(tags=["gateway"])
 
 class GenerateRequest(BaseModel):
     prompt: str = Field(..., min_length=1, max_length=6000)
-    jurisdiction: str = Field(default="FDA")
+    jurisdiction: str = Field(default="CDSCO")
 
 
 class GenerateOutput(BaseModel):
@@ -46,7 +46,6 @@ def gateway_health():
 def model_status(user: dict = Depends(require_auth)):
     """Authenticated endpoint returning local model availability and configuration."""
     llm_info = is_ai_available(timeout=2.0)
-    jur_rules_fda = len(get_learned_rules("FDA"))
     jur_rules_cdsco = len(get_learned_rules("CDSCO"))
     return {
         "model": AI_MODEL,
@@ -54,7 +53,7 @@ def model_status(user: dict = Depends(require_auth)):
         "model_present": llm_info.get("model_present", False),
         "context_window": AI_NUM_CTX,
         "queue_depth": get_queue_depth(),
-        "learned_rules": {"FDA": jur_rules_fda, "CDSCO": jur_rules_cdsco},
+        "learned_rules": {"CDSCO": jur_rules_cdsco},
         "requested_by": user.get("sub"),
     }
 
@@ -110,8 +109,9 @@ async def execute_ai_operation(
     header_bytes = f"Content-Type: {content_type}\r\n\r\n".encode("latin-1")
     msg = email.message_from_bytes(header_bytes + body)
 
-    document_type = "COA"
-    jurisdiction = "FDA"
+    case_id = None
+    document_type = "AUTO"
+    jurisdiction = "CDSCO"
     async_mode = True
     filename = "uploaded_document.pdf"
     contents = b""
@@ -120,10 +120,12 @@ async def execute_ai_operation(
         if isinstance(part, str):
             continue
         field_name = part.get_param("name", header="content-disposition")
-        if field_name == "document_type":
-            document_type = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip() or "COA"
+        if field_name == "case_id":
+            case_id = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip() or None
+        elif field_name == "document_type":
+            document_type = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip() or "AUTO"
         elif field_name == "jurisdiction":
-            jurisdiction = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip() or "FDA"
+            jurisdiction = "CDSCO"
         elif field_name == "async_mode":
             val = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip().lower()
             async_mode = val in ("true", "1", "yes")
@@ -142,7 +144,7 @@ async def execute_ai_operation(
             from app.database import SessionLocal
             job_db = SessionLocal()
             try:
-                return await ingest_file_bytes_async(filename, contents, document_type, None, job_db, jurisdiction=jurisdiction)
+                return await ingest_file_bytes_async(filename, contents, document_type, case_id, job_db, jurisdiction=jurisdiction)
             finally:
                 job_db.close()
 
@@ -150,7 +152,7 @@ async def execute_ai_operation(
         return JSONResponse(status_code=status.HTTP_202_ACCEPTED, content=meta)
 
     return await run_serialized(
-        lambda: ingest_file_bytes_async(filename, contents, document_type, None, db, jurisdiction=jurisdiction)
+        lambda: ingest_file_bytes_async(filename, contents, document_type, case_id, db, jurisdiction=jurisdiction)
     )
 
 

@@ -243,6 +243,20 @@ def format_compiler_diagnostics(findings: List[Dict[str, Any]], batch_id: str = 
     warning_count = sum(1 for d in diagnostics if d["level"] == "warning")
     
     verdict = "PASS" if error_count == 0 else "FAIL"
+    has_inconclusive = any(
+        "inconclusive" in (d.get("description", "") + " " + d.get("title", "")).lower()
+        or "placeholder" in (d.get("description", "") + " " + d.get("title", "")).lower()
+        or "missing" in d.get("title", "").lower()
+        for d in diagnostics
+    )
+    if error_count == 0 and warning_count == 0:
+        compliance_classification = "Compliant"
+    elif error_count == 0 and warning_count > 0:
+        compliance_classification = "Partially Compliant"
+    elif has_inconclusive and error_count <= 2:
+        compliance_classification = "Inconclusive – Additional Evidence Required"
+    else:
+        compliance_classification = "Non-Compliant"
 
     # Assemble complete compiler console text
     sep = "=" * 80
@@ -262,17 +276,41 @@ def format_compiler_diagnostics(findings: List[Dict[str, Any]], batch_id: str = 
     
     raw_console_text = header + body + footer
 
-    # Category Breakdown
+    # Category Breakdown & Structured Evidence-Linked Rows (Slide 9)
     cat_counts = {}
+    evidence_rows = []
     for d in diagnostics:
         c = d["category"]
         cat_counts[c] = cat_counts.get(c, 0) + 1
+        lvl = d.get("level", "error")
+        status_label = "Discrepancy" if lvl == "error" else "Review"
+        evidence_rows.append({
+            "finding_id": None,
+            "check": d.get("title") or c,
+            "category": c,
+            "observed": d.get("value_a") or d.get("inputs") or d.get("description", "")[:120],
+            "criterion_source": d.get("value_b") or d.get("clause") or "CDSCO / Schedule M",
+            "status": status_label,
+            "severity": "CRITICAL" if lvl == "error" else "MAJOR",
+            "evidence": {
+                "document": d.get("doc_a"),
+                "page": d.get("page_a", 1),
+                "section": d.get("sub_index"),
+                "location": d.get("location"),
+            },
+            "reasoning": d.get("reason") or d.get("description") or d.get("impact") or "",
+            "formula": d.get("formula"),
+            "review_status": "NEW",
+            "reviewer_comment": None,
+        })
 
     return {
         "verdict": verdict,
+        "compliance_classification": compliance_classification,
         "error_count": error_count,
         "warning_count": warning_count,
         "category_counts": cat_counts,
         "raw_compiler_output": raw_console_text,
-        "diagnostics": diagnostics
+        "diagnostics": diagnostics,
+        "evidence_rows": evidence_rows,
     }

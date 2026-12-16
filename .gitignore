@@ -31,3 +31,5 @@ Thumbs.db
 *.swp
 
 .vercel
+*.zip
+tunnel_url.txt

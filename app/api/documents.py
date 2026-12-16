@@ -13,7 +13,7 @@ from app.config import UPLOAD_DIR, AI_MODEL, MAX_UPLOAD_BYTES
 from app.database import get_db
 from app.security import require_auth, check_rate_limit
 from app.engines.job_queue import run_serialized
-from app.models import Document, ExtractedParameter, ChromatogramPeak, TLCRecord, AuditLog, VerificationCase, RegulatoryRule
+from app.models import Document, ExtractedParameter, ChromatogramPeak, TLCRecord, AuditLog, VerificationCase, RegulatoryRule, Finding
 from app.extractors.pdf_extractor import extract_pdf_data
 from app.extractors.excel_csv_extractor import extract_excel_data, extract_csv_data
 from app.extractors.docx_extractor import extract_docx_data
@@ -26,13 +26,38 @@ from app.engines.knowledge_base import get_knowledge_stats
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
+def _auto_classify_document_type(filename: str, extracted: dict, requested_type: str) -> str:
+    req = (requested_type or "").strip().upper()
+    if req and req not in ("AUTO", "AUTO_DETECT", "AUTO-DETECT"):
+        return req
+    low = (filename or "").lower()
+    secs = " ".join(str(s) for s in extracted.get("detected_sections", [])).lower()
+    if extracted.get("peaks") or "hplc" in low or "chromatogra" in secs:
+        return "HPLC_REPORT"
+    if extracted.get("tlc_records") or "tlc" in low or "hptlc" in low:
+        return "TLC_REPORT"
+    if "bmr" in low or "batch manufacturing" in secs:
+        return "BMR"
+    if "bpr" in low or "batch packaging" in secs:
+        return "BPR"
+    if "stability" in low or "stability" in secs:
+        return "STABILITY"
+    if "protocol" in low:
+        return "VALIDATION_PROTOCOL"
+    if "validation" in low:
+        return "VALIDATION_REPORT"
+    if "spec" in low:
+        return "PRODUCT_SPEC"
+    return "COA"
+
+
 async def ingest_file_bytes_async(
     filename: str,
     contents: bytes,
     document_type: str = "COA",
     case_id: str = None,
     db: Session = None,
-    jurisdiction: str = "FDA"
+    jurisdiction: str = "CDSCO"
 ) -> dict:
     """
     Stateless AI-powered extraction & RAG-grounded verification with deterministic math.
@@ -114,7 +139,8 @@ async def ingest_file_bytes_async(
     if tlc_list:
         extracted_numeric["calculated_rf"] = tlc_list[0].get("calculated_rf")
 
-    jur_upper = jurisdiction.upper()
+    jur_upper = "CDSCO"  # Strictly enforce CDSCO / IP / Schedule M (US FDA removed)
+    document_type = _auto_classify_document_type(filename, extracted, document_type)
     extraction_engine = extracted.get("extraction_engine", "deterministic")
     findings = []
 
@@ -332,9 +358,143 @@ async def ingest_file_bytes_async(
     batch_title = filename.split(".")[0].upper()
     diag_report = format_compiler_diagnostics(findings, batch_id=batch_title)
 
+    # Persist Batch Workspace (VerificationCase), Document, Extracted Parameters, Peaks, TLC & Findings
+    persisted_case_id = case_id
+    persisted_doc_id = None
+    if db is not None:
+        try:
+            batch_val = None
+            prod_val = None
+            for np_item in normalized_params_list:
+                if np_item["canonical_key"] == "batch_number" and not batch_val:
+                    batch_val = str(np_item["raw_value"])[:80]
+                elif np_item["canonical_key"] == "product_name" and not prod_val:
+                    prod_val = str(np_item["raw_value"])[:180]
+
+            case_obj = None
+            if persisted_case_id:
+                case_obj = db.query(VerificationCase).filter(VerificationCase.id == persisted_case_id).first()
+            if case_obj is None and batch_val:
+                case_obj = db.query(VerificationCase).filter(VerificationCase.batch_number == batch_val).first()
+            if case_obj is None:
+                case_obj = VerificationCase(
+                    case_number=f"BATCH-{(batch_val or batch_title)[:20]}-{file_hash[:6].upper()}",
+                    product_name=prod_val or filename.rsplit(".", 1)[0],
+                    batch_number=batch_val or f"LOT-{file_hash[:6].upper()}",
+                    status="COMPLETED" if diag_report["verdict"] == "PASS" else "OPEN",
+                    description=f"CDSCO Batch Workspace initialized from {filename}",
+                )
+                db.add(case_obj)
+                db.flush()
+            else:
+                if diag_report["verdict"] == "FAIL":
+                    case_obj.status = "OPEN"
+            persisted_case_id = case_obj.id
+
+            doc_obj = Document(
+                case_id=persisted_case_id,
+                file_name=filename,
+                file_path="in-memory",
+                file_hash_sha256=file_hash,
+                file_format=file_ext,
+                document_type=document_type,
+                processing_status="VERIFIED",
+                page_count=extracted.get("page_count", 1),
+            )
+            db.add(doc_obj)
+            db.flush()
+            persisted_doc_id = doc_obj.id
+
+            for np_item in normalized_params_list:
+                bbox = np_item.get("bbox") or (0.05, 0.1, 0.95, 0.15)
+                db.add(ExtractedParameter(
+                    document_id=persisted_doc_id,
+                    canonical_key=np_item["canonical_key"],
+                    raw_key=str(np_item["raw_key"])[:250],
+                    raw_value=str(np_item["raw_value"])[:500],
+                    normalized_numeric_value=np_item.get("normalized_numeric_value"),
+                    unit=np_item.get("unit"),
+                    page_number=np_item.get("page_number", 1),
+                    bbox_x1=float(bbox[0]), bbox_y1=float(bbox[1]),
+                    bbox_x2=float(bbox[2]), bbox_y2=float(bbox[3]),
+                    confidence=float(np_item.get("confidence", 0.95)),
+                ))
+
+            for idx_pk, pk in enumerate(peaks_list, 1):
+                db.add(ChromatogramPeak(
+                    document_id=persisted_doc_id,
+                    peak_number=int(pk.get("peak_number", idx_pk)),
+                    peak_name=str(pk.get("peak_name", "Peak"))[:100],
+                    retention_time=float(pk.get("retention_time") or 0.0),
+                    peak_area=float(pk.get("peak_area") or 0.0),
+                    peak_height=pk.get("peak_height"),
+                    tailing_factor=pk.get("tailing_factor"),
+                    theoretical_plates=pk.get("theoretical_plates"),
+                    resolution=pk.get("resolution"),
+                    area_percent=pk.get("area_percent"),
+                    page_number=int(pk.get("page_number", 1)),
+                ))
+
+            for tlc in tlc_list:
+                db.add(TLCRecord(
+                    document_id=persisted_doc_id,
+                    sample_id=tlc.get("sample_id"),
+                    substance_distance_mm=float(tlc.get("substance_distance_mm") or 0.0),
+                    solvent_front_distance_mm=float(tlc.get("solvent_front_distance_mm") or 1.0),
+                    calculated_rf=float(tlc.get("calculated_rf") or 0.0),
+                    reported_rf=tlc.get("reported_rf"),
+                    delta_rf=tlc.get("delta_rf"),
+                    page_number=int(tlc.get("page_number", 1)),
+                ))
+
+            ev_rows = diag_report.get("evidence_rows", [])
+            for idx_f, f_dict in enumerate(findings):
+                f_obj = Finding(
+                    case_id=persisted_case_id,
+                    rule_id=str(f_dict.get("rule_id", "CDSCO_RULE"))[:100],
+                    category=str(f_dict.get("category", "REGULATORY_COMPLIANCE"))[:100],
+                    severity=str(f_dict.get("severity", "MAJOR"))[:50],
+                    status="NEW",
+                    description=str(f_dict.get("description", "")),
+                    decision_impact=f_dict.get("decision_impact") or f_dict.get("reason"),
+                    doc_a_id=persisted_doc_id,
+                    doc_a_name=filename,
+                    doc_a_page=int(f_dict.get("doc_a_page", 1) or 1),
+                    value_a=str(f_dict.get("value_a") or "")[:250],
+                    value_b=str(f_dict.get("value_b") or "")[:250],
+                )
+                db.add(f_obj)
+                db.flush()
+                if idx_f < len(ev_rows):
+                    ev_rows[idx_f]["finding_id"] = f_obj.id
+
+            db.add(AuditLog(
+                user_email="qa_analyst@adversiq.local",
+                action="AI_DOCUMENT_VERIFICATION",
+                entity_name="Document",
+                entity_id=persisted_doc_id or file_hash[:16],
+                new_value={
+                    "case_id": persisted_case_id,
+                    "file_name": filename,
+                    "document_type": document_type,
+                    "jurisdiction": jur_upper,
+                    "ai_model": AI_MODEL if extraction_engine == "ai_local_or_cloud" else "deterministic",
+                    "verdict": diag_report["verdict"],
+                    "compliance_classification": diag_report.get("compliance_classification"),
+                    "error_count": diag_report["error_count"],
+                },
+                justification_reason=f"Verified via {extraction_engine} under {jur_upper} rules",
+            ))
+            db.commit()
+        except Exception:
+            db.rollback()
+
     return {
+        "case_id": persisted_case_id,
+        "document_id": persisted_doc_id,
         "file_name": filename,
         "document_type": document_type,
+        "detected_document_type": document_type,
         "sha256": file_hash,
         "page_count": extracted.get("page_count", 1),
         "parameters": normalized_params_list,
@@ -350,11 +510,13 @@ async def ingest_file_bytes_async(
         "compiler_diagnostics": diag_report,
         # Direct pass of diagnostic report fields
         "verdict": diag_report["verdict"],
+        "compliance_classification": diag_report.get("compliance_classification", "Non-Compliant"),
         "error_count": diag_report["error_count"],
         "warning_count": diag_report["warning_count"],
         "category_counts": diag_report["category_counts"],
         "raw_compiler_output": diag_report["raw_compiler_output"],
         "diagnostics": diag_report["diagnostics"],
+        "evidence_rows": diag_report.get("evidence_rows", []),
         "total_findings": len(findings)
     }
 
@@ -365,7 +527,7 @@ def ingest_file_bytes(
     document_type: str = "COA",
     case_id: str = None,
     db: Session = None,
-    jurisdiction: str = "FDA"
+    jurisdiction: str = "CDSCO"
 ) -> dict:
     """Synchronous compatibility wrapper for tests/scripts."""
     return asyncio.run(ingest_file_bytes_async(filename, contents, document_type, case_id, db, jurisdiction))
@@ -389,7 +551,7 @@ async def upload_document(
             raise HTTPException(status_code=413, detail="Uploaded file exceeds size limit.")
         document_type = payload.get("document_type", "COA")
         case_id = payload.get("case_id")
-        jurisdiction = payload.get("jurisdiction", "FDA")
+        jurisdiction = "CDSCO"
         return await run_serialized(
             lambda: ingest_file_bytes_async(filename, contents, document_type, case_id, db, jurisdiction=jurisdiction)
         )
@@ -402,8 +564,8 @@ async def upload_document(
     msg = email.message_from_bytes(header_bytes + body)
 
     case_id = None
-    document_type = "COA"
-    jurisdiction = "FDA"
+    document_type = "AUTO"
+    jurisdiction = "CDSCO"
     filename = "uploaded_document.pdf"
     contents = b""
 
@@ -414,9 +576,9 @@ async def upload_document(
         if field_name == "case_id":
             case_id = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip() or None
         elif field_name == "document_type":
-            document_type = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip() or "COA"
+            document_type = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip() or "AUTO"
         elif field_name == "jurisdiction":
-            jurisdiction = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip() or "FDA"
+            jurisdiction = "CDSCO"
         elif field_name == "file":
             filename = part.get_filename() or "uploaded_document.pdf"
             contents = part.get_payload(decode=True) or b""

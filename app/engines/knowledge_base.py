@@ -16,24 +16,33 @@ def _infer_authority(filename: str) -> str:
     upper = filename.upper()
     if any(k in upper for k in ["FDA", "21 CFR", "USP", "6359OCC"]):
         return "FDA"
-    if any(k in upper for k in ["CDSCO", "GD-", "DRUGS RULES", "SCHEDULE M", "IP ", "POST-MARKETING"]):
+    if any(k in upper for k in [
+        "CDSCO", "GD-", "DRUGS RULES", "DRUGS AND COSMETICS", "SCHEDULE M",
+        "IP ", "POST-MARKETING", "NDCTR", "NEW DRUGS", "CLINICAL", "COSMETICS",
+        "CR_G.S.R", "STABILITY", "GDP", "VACCINE", "BIOLOGICAL", "EXPORT NOC",
+        "ADVERSIQ_HPLC", "ADVERSIQ_TLC", "COA", "ANALYTICAL TEST", "CROSS-DOCUMENT",
+        "HPLC", "TLC_HPTLC", "PRODUCT SPECIFICATIONS", "SOP", "ICH & WHO"
+    ]):
         return "CDSCO"
     return "GENERAL"
 
 
 def build_knowledge_index(db: Session, include_source_rules_dir: bool = True) -> Dict[str, Any]:
     """
-    Indexes all RuleChunks from the database (and optionally PDFs in Rules/)
+    Indexes all CDSCO/GMP/IP RuleChunks from the database (and PDFs in Rules/ recursively)
     into a fast L2-normalized NumPy vector store for RAG retrieval.
+    Strictly excludes US FDA / 21 CFR / USP sources.
     """
     global _index_cache
     records: List[Dict[str, Any]] = []
 
-    # 1. Load existing RuleChunks from DB
+    # 1. Load existing RuleChunks from DB (excluding FDA)
     chunks = db.query(RuleChunk).join(RegulatoryBook, RuleChunk.book_id == RegulatoryBook.id).all()
     for ch in chunks:
         book = ch.book
         auth = _infer_authority(f"{book.authority} {book.file_name}") if book else "GENERAL"
+        if auth == "FDA":
+            continue
         records.append({
             "source": book.file_name if book else "Regulatory DB",
             "authority": auth,
@@ -43,13 +52,15 @@ def build_knowledge_index(db: Session, include_source_rules_dir: bool = True) ->
             "text": ch.content_text
         })
 
-    # 2. Index PDFs directly from Rules/ if not already covered
+    # 2. Index PDFs recursively from Rules/ if not already covered (excluding FDA)
     indexed_files = {r["source"] for r in records}
     if include_source_rules_dir and SOURCE_RULES_DIR.exists():
-        for pdf_file in sorted(SOURCE_RULES_DIR.glob("*.pdf")):
+        for pdf_file in sorted(SOURCE_RULES_DIR.rglob("*.pdf")):
             if pdf_file.name in indexed_files:
                 continue
             auth = _infer_authority(pdf_file.name)
+            if auth == "FDA":
+                continue
             try:
                 pdf_chunks = chunk_regulatory_pdf(str(pdf_file), max_chunk_words=280)
                 for ch in pdf_chunks:
@@ -61,6 +72,7 @@ def build_knowledge_index(db: Session, include_source_rules_dir: bool = True) ->
                         "section_header": ch.get("section_header", "General"),
                         "text": ch.get("content_text", "")
                     })
+                indexed_files.add(pdf_file.name)
             except Exception:
                 continue
 

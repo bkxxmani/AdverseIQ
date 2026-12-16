@@ -88,27 +88,28 @@ CDSCO_RULES = [
     }
 ]
 
-# Backward compatibility alias
-FDA_CDSCO_RULES = FDA_RULES
+# Strict CDSCO / Indian Pharmacopoeia / Schedule M Enforcement
+FDA_CDSCO_RULES = CDSCO_RULES
 
 def verify_document_against_regulatory_rules(
     document_type: str,
     extracted_canonical_keys: List[str],
     extracted_numeric_params: Dict[str, float] = None,
     rules_catalog: List[Any] = None,
-    jurisdiction: str = "FDA"
+    jurisdiction: str = "CDSCO"
 ) -> List[Dict[str, Any]]:
     """
-    Checks whether required regulatory fields and analytical thresholds are satisfied
-    under the specified jurisdiction ("FDA" or "CDSCO").
+    Checks whether required CDSCO, Schedule M, Drugs Rules 1945, NDCTR 2019, and IP
+    regulatory fields and analytical thresholds are satisfied.
+    US FDA / 21 CFR / USP rules are excluded.
     """
     findings = []
-    
-    # If no custom DB rules passed, fallback to default rules for selected jurisdiction
+    jurisdiction = "CDSCO"
+
     if rules_catalog is not None:
         rules = rules_catalog
     else:
-        rules = CDSCO_RULES if jurisdiction.upper() == "CDSCO" else FDA_RULES
+        rules = CDSCO_RULES
 
     extracted_numeric = extracted_numeric_params or {}
     seen_finding_signatures = set()

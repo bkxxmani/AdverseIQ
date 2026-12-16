@@ -1,5 +1,6 @@
 import json
 import os
+import threading
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,7 +11,7 @@ from app.config import ALLOWED_ORIGINS, PUBLIC_AI_API_URL
 from app.database import engine, Base, SessionLocal
 from app.models import RegulatoryRule
 from app.engines.regulatory_engine import FDA_CDSCO_RULES
-from app.api import cases, documents, regulatory, findings, audit, reports, analytical, admin_rules, gateway
+from app.api import cases, documents, regulatory, findings, audit, reports, analytical, admin_rules, gateway, suite
 
 # Initialize Database Schema
 Base.metadata.create_all(bind=engine)
@@ -45,6 +46,20 @@ app = FastAPI(
     version="1.0.0"
 )
 
+def _warmup_rag():
+    try:
+        from app.engines.knowledge_base import _load_index
+        from app.engines.embedding_client import EMBEDDING_PROVIDER, _get_local_embedder
+        _load_index()
+        if EMBEDDING_PROVIDER == "local":
+            _get_local_embedder()
+    except Exception:
+        pass
+
+@app.on_event("startup")
+def startup_warmup():
+    threading.Thread(target=_warmup_rag, daemon=True).start()
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -64,6 +79,7 @@ app.include_router(audit.router, prefix="/api/v1")
 app.include_router(reports.router, prefix="/api/v1")
 app.include_router(analytical.router, prefix="/api/v1")
 app.include_router(admin_rules.router, prefix="/api/v1")
+app.include_router(suite.router, prefix="/api/v1")
 
 # Static frontend assets
 STATIC_DIR = Path(__file__).resolve().parent / "static"

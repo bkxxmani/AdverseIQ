@@ -1,4 +1,6 @@
+import hashlib
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 from pydantic import BaseModel, Field
@@ -32,13 +34,7 @@ Include exact formulas, numerical limits (e.g. N >= 2000, T <= 2.0, %RSD <= 2.0%
 Return strictly valid JSON."""
 
 
-def _infer_auth(filename: str) -> str:
-    u = filename.upper()
-    if any(k in u for k in ["FDA", "21 CFR", "USP", "6359OCC"]):
-        return "FDA"
-    if any(k in u for k in ["CDSCO", "GD-", "DRUGS RULES", "SCHEDULE M", "POST-MARKETING"]):
-        return "CDSCO"
-    return "GENERAL"
+from app.engines.knowledge_base import _infer_authority as _infer_auth
 
 
 def learn_rules_from_pdfs(max_chunks_per_small_pdf: int = 8) -> Dict[str, Any]:
@@ -56,12 +52,14 @@ def learn_rules_from_pdfs(max_chunks_per_small_pdf: int = 8) -> Dict[str, Any]:
     all_learned: List[Dict[str, Any]] = []
     processed_files: List[str] = []
 
-    # Prioritize analytical, calculation, GDP, QMS, and FDA source PDFs
-    priority_pdfs = sorted(SOURCE_RULES_DIR.glob("*.pdf"), key=lambda p: p.stat().st_size)
+    # Scan all CDSCO, Drugs Act/Rules, NDCTR, Cosmetics, IP, and analytical training PDFs recursively
+    priority_pdfs = sorted(SOURCE_RULES_DIR.rglob("*.pdf"), key=lambda p: p.stat().st_size)
 
     for pdf_path in priority_pdfs:
         fname = pdf_path.name
         auth = _infer_auth(fname)
+        if auth == "FDA":
+            continue
         try:
             chunks = chunk_regulatory_pdf(str(pdf_path), max_chunk_words=320)
         except Exception:
@@ -110,13 +108,71 @@ def learn_rules_from_pdfs(max_chunks_per_small_pdf: int = 8) -> Dict[str, Any]:
     }
 
 
-def get_learned_rules(jurisdiction: str = "FDA") -> List[Dict[str, Any]]:
+def _enrich_rule_metadata(r: Dict[str, Any]) -> Dict[str, Any]:
+    """Attach deterministic rule_id, verification_status, applicability, and approval_status (Slide 6)."""
+    item = dict(r)
+    sig_src = f"{item.get('authority', 'CDSCO')}|{item.get('title', '')}|{item.get('requirement', '')[:120]}"
+    if not item.get("rule_id"):
+        item["rule_id"] = "RL-" + hashlib.sha1(sig_src.encode("utf-8", errors="ignore")).hexdigest()[:10].upper()
+
+    combined = f"{item.get('evidence', '')} {item.get('requirement', '')} {item.get('clause_citation', '')}".lower()
+    is_implied = any(k in combined for k in ["not explicitly stated", "implied in", "implied by", "inferred"])
+    if not item.get("verification_status"):
+        item["verification_status"] = "INFERRED_GUIDANCE" if is_implied else "VERIFIED"
+    if not item.get("approval_status"):
+        item["approval_status"] = "PENDING_REVIEW" if item["verification_status"] == "INFERRED_GUIDANCE" else "APPROVED"
+    if not item.get("applicability"):
+        item["applicability"] = {
+            "document_type": item.get("target_document", "ALL"),
+            "parameter": item.get("parameter") or "general_compliance",
+            "jurisdiction": "CDSCO",
+        }
+    if not item.get("version"):
+        item["version"] = "CDSCO-2026.1"
+    return item
+
+
+def get_learned_rules(jurisdiction: str = "CDSCO", include_unapproved: bool = False) -> List[Dict[str, Any]]:
     if not LEARNED_RULES_PATH.exists():
         return []
     try:
         with open(LEARNED_RULES_PATH, "r", encoding="utf-8") as f:
-            rules = json.load(f)
-        jur = jurisdiction.upper()
-        return [r for r in rules if r.get("authority", "").upper() in (jur, "GENERAL")]
+            raw_rules = json.load(f)
+        enriched = [_enrich_rule_metadata(r) for r in raw_rules if r.get("authority", "").upper() in ("CDSCO", "GENERAL")]
+        if include_unapproved:
+            return enriched
+        return [r for r in enriched if r.get("approval_status") == "APPROVED"]
     except Exception:
         return []
+
+
+def review_learned_rule(rule_id: str, approval_status: str, reviewer: str = "qa_reviewer", note: str = "") -> Optional[Dict[str, Any]]:
+    """Human-in-the-loop approval or rejection for inferred/extracted rules (Slide 6)."""
+    if not LEARNED_RULES_PATH.exists():
+        return None
+    status_norm = approval_status.strip().upper()
+    if status_norm not in ("APPROVED", "REJECTED", "PENDING_REVIEW"):
+        status_norm = "PENDING_REVIEW"
+
+    with open(LEARNED_RULES_PATH, "r", encoding="utf-8") as f:
+        raw_rules = json.load(f)
+
+    updated_item = None
+    out_rules = []
+    for r in raw_rules:
+        item = _enrich_rule_metadata(r)
+        if item["rule_id"] == rule_id:
+            item["approval_status"] = status_norm
+            if status_norm == "APPROVED":
+                item["verification_status"] = "VERIFIED"
+            item["reviewed_by"] = reviewer
+            item["reviewed_at"] = datetime.utcnow().isoformat()
+            if note:
+                item["review_note"] = note
+            updated_item = item
+        out_rules.append(item)
+
+    if updated_item is not None:
+        with open(LEARNED_RULES_PATH, "w", encoding="utf-8") as f:
+            json.dump(out_rules, f, indent=2)
+    return updated_item

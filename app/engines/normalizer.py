@@ -45,12 +45,21 @@ CANONICAL_FIELD_MAPPING = {
     r"\bstd\s*purity\b": "standard_purity",
     r"\bstandard\s*potency\b": "standard_purity",
 
-    # Quality & Pharmacopeial Parameters
+    # Quality, Stability, TLC & CDSCO Schedule M Parameters
     r"\buniformity(?:\s*av)?\b": "uniformity_av",
     r"\bdissolution(?:\s*result)?\b": "dissolution_percentage",
     r"\btotal\s*impurities\b": "total_impurities",
+    r"\brelated\s*substances\b": "related_substances",
     r"\btailing\s*factor\b": "tailing_factor",
     r"\btheoretical\s*plates\b": "theoretical_plates",
+    r"\bresolution(?:\s*rs)?\b": "resolution",
+    r"\b(?:rrt|relative\s*retention\s*time)\b": "relative_retention_time",
+    r"\brf(?:\s*value)?\b": "calculated_rf",
+    r"\b(?:loss\s*on\s*drying|lod)\b": "loss_on_drying",
+    r"\b(?:moisture|water\s*content|karl\s*fischer)\b": "water_content",
+    r"\b(?:actual\s*)?yield(?:\s*%|percentage)?\b": "yield_percentage",
+    r"\bstorage\s*condition\b": "storage_condition",
+    r"\b(?:mfg\.?\s*lic(?:ense)?|licence\s*no)\b": "manufacturing_license",
     r"\bstandard\s*injections\b": "standard_injection_count",
 
     # Sample Identification

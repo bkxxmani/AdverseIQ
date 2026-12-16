@@ -18,11 +18,18 @@ def _extract_json_text(raw: str) -> str:
     return text
 
 
+def _should_trust_env(url: str) -> bool:
+    """Bypass system HTTP proxies when targeting local Ollama/LLM endpoints."""
+    lower = (url or "").lower()
+    return not ("127.0.0.1" in lower or "localhost" in lower or "::1" in lower)
+
+
 def is_ai_available(timeout: float = 2.0) -> Dict[str, Any]:
     """Check whether the configured OpenAI-compatible LLM endpoint (Ollama or Cloud) is reachable."""
     headers = {"Authorization": f"Bearer {AI_API_KEY}"} if AI_API_KEY else {}
     try:
-        r = httpx.get(f"{AI_BASE_URL}/models", headers=headers, timeout=timeout)
+        with httpx.Client(trust_env=_should_trust_env(AI_BASE_URL), timeout=timeout) as client:
+            r = client.get(f"{AI_BASE_URL}/models", headers=headers)
         if r.status_code == 200:
             data = r.json()
             models = [m.get("id", "") for m in data.get("data", [])]
@@ -90,20 +97,21 @@ def chat_json(
     }
     url = f"{AI_BASE_URL}/chat/completions"
 
-    for attempt in range(max_retries + 1):
-        use_schema = (attempt == 0)
-        payload = _build_payload(system_prompt, user_prompt, schema_model, use_json_schema=use_schema)
-        try:
-            resp = httpx.post(url, headers=headers, json=payload, timeout=AI_TIMEOUT_SECONDS)
-            if resp.status_code >= 400 and use_schema:
-                continue
-            resp.raise_for_status()
-            content = resp.json()["choices"][0]["message"]["content"]
-            cleaned = _extract_json_text(content)
-            return schema_model.model_validate_json(cleaned)
-        except Exception:
-            if attempt >= max_retries:
-                return None
+    with httpx.Client(trust_env=_should_trust_env(url), timeout=AI_TIMEOUT_SECONDS) as client:
+        for attempt in range(max_retries + 1):
+            use_schema = (attempt == 0)
+            payload = _build_payload(system_prompt, user_prompt, schema_model, use_json_schema=use_schema)
+            try:
+                resp = client.post(url, headers=headers, json=payload)
+                if resp.status_code >= 400 and use_schema:
+                    continue
+                resp.raise_for_status()
+                content = resp.json()["choices"][0]["message"]["content"]
+                cleaned = _extract_json_text(content)
+                return schema_model.model_validate_json(cleaned)
+            except Exception:
+                if attempt >= max_retries:
+                    return None
     return None
 
 
@@ -120,7 +128,7 @@ async def async_chat_json(
     }
     url = f"{AI_BASE_URL}/chat/completions"
 
-    async with httpx.AsyncClient(timeout=AI_TIMEOUT_SECONDS) as client:
+    async with httpx.AsyncClient(trust_env=_should_trust_env(url), timeout=AI_TIMEOUT_SECONDS) as client:
         for attempt in range(max_retries + 1):
             use_schema = (attempt == 0)
             payload = _build_payload(system_prompt, user_prompt, schema_model, use_json_schema=use_schema)

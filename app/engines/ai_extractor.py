@@ -1,3 +1,4 @@
+import asyncio
 from typing import Dict, Any, List
 from pydantic import BaseModel, Field
 
@@ -40,13 +41,13 @@ async def extract_pdf_with_ai_async(file_path: str) -> Dict[str, Any]:
     2. Local/Cloud LLM semantically classifies document sections, normalizes ambiguous keys,
        and extracts evidence/integrity flags in a single compact call (~5-10s on RTX 2050).
     """
-    baseline = extract_pdf_data(file_path)
+    baseline = await asyncio.to_thread(extract_pdf_data, file_path)
 
     if AI_MODE == "deterministic":
         baseline["extraction_engine"] = "deterministic"
         return baseline
 
-    status = is_ai_available(timeout=1.5)
+    status = await asyncio.to_thread(is_ai_available, 1.5)
     if not status.get("available"):
         baseline["extraction_engine"] = "deterministic_fallback"
         baseline["ai_status"] = status
