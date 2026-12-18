@@ -59,6 +59,66 @@
   </div>
 
   <!-- ========================================================= -->
+  <!-- 1B. POST-LOGIN MODE SELECTION GATE (REGULATORY / BATCH)   -->
+  <!-- ========================================================= -->
+  <div id="mode-gate-screen" class="min-vh-100 d-flex flex-column align-items-center justify-content-center p-3 hidden">
+    <div class="position-absolute top-0 end-0 p-3 d-flex align-items-center gap-2">
+      <span id="mode-gate-user-pill" class="badge bg-indigo-lt font-mono px-2 py-1"></span>
+      <button type="button" onclick="logoutAuth()" class="btn btn-outline-danger btn-sm"><i class="ti ti-logout me-1"></i> Sign Out</button>
+    </div>
+
+    <div style="width:100%; max-width:920px;">
+      <div class="text-center mb-4">
+        <h2 class="fw-bold mb-1">Select Operational Workspace</h2>
+        <div class="text-secondary" style="font-size:13px;">Choose Regulatory Dossier Verification (CDSCO / ANDA) or Modular Product Batching.</div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="suite-card mode-gate-card h-100">
+            <div class="suite-card-header">
+              <h3 class="suite-card-title"><i class="ti ti-certificate text-amber me-2"></i>Regulatory Compliance</h3>
+              <span class="badge bg-amber-lt text-amber">10-Module Track</span>
+            </div>
+            <div class="suite-card-body d-flex flex-column justify-content-between gap-3">
+              <div class="text-secondary" style="font-size:13px;">
+                Run clause-wise regulatory audits, visual PDF/DOCX error highlighting, and readiness reports scoped to your selected regulatory authority.
+              </div>
+              <div class="d-grid gap-2">
+                <button type="button" class="btn btn-indigo" onclick="selectAppMode('CDSCO')">
+                  <i class="ti ti-shield-check me-2"></i>CDSCO (India &bull; Schedule M &bull; IP)
+                </button>
+                <button type="button" class="btn btn-outline-indigo" onclick="selectAppMode('ANDA')">
+                  <i class="ti ti-file-certificate me-2"></i>ANDA (RLD &bull; eCTD &bull; CMC &bull; BE)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="suite-card mode-gate-card h-100">
+            <div class="suite-card-header">
+              <h3 class="suite-card-title"><i class="ti ti-box text-teal me-2"></i>Batching &amp; Market Release</h3>
+              <span class="badge bg-teal-lt text-teal">Product Projects</span>
+            </div>
+            <div class="suite-card-body d-flex flex-column justify-content-between gap-3">
+              <div class="text-secondary" style="font-size:13px;">
+                Create modular product projects with custom rules, test batches in the product stream, reconcile yields, and determine market release advisability.
+              </div>
+              <div class="d-grid gap-2">
+                <button type="button" class="btn btn-teal" onclick="selectAppMode('BATCH')">
+                  <i class="ti ti-flask me-2"></i>Launch Batching Workspace
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- 2. MAIN APPLICATION SHELL (RENDERED ONLY AFTER LOGIN)     -->
   <!-- ========================================================= -->
   <div id="app-main-shell" class="suite-shell hidden">
@@ -111,8 +171,11 @@
       </a>
 
       <div class="suite-nav-section">REGULATORY</div>
-      <a class="suite-nav-item" data-view="view-ip-rules" onclick="switchSuiteView('view-ip-rules', this)">
+      <a class="suite-nav-item" data-view="view-cdsco-suite" onclick="switchSuiteView('view-cdsco-suite', this); loadCDSCOAssessments();">
         <span><i class="ti ti-certificate me-2"></i>CDSCO (India)</span>
+      </a>
+      <a class="suite-nav-item" data-view="view-anda-suite" onclick="switchSuiteView('view-anda-suite', this); loadANDAProjects();">
+        <span><i class="ti ti-file-certificate me-2"></i>ANDA (US FDA)</span>
       </a>
       <a class="suite-nav-item" data-view="view-validation" onclick="switchSuiteView('view-validation', this)">
         <span><i class="ti ti-clipboard-check me-2"></i>Compliance Dashboard</span>
@@ -166,9 +229,12 @@
         </div>
 
         <div class="d-flex align-items-center gap-2 flex-wrap">
-          <span class="badge bg-amber-lt text-amber px-2 py-1" style="font-size:11px;">
+          <span id="active-track-badge" class="badge bg-amber-lt text-amber px-2 py-1" style="font-size:11px;">
             <i class="ti ti-shield-check me-1"></i> CDSCO &bull; Schedule M &bull; IP
           </span>
+          <button type="button" onclick="showModeGate()" class="btn btn-outline-secondary btn-sm" title="Switch Regulatory / Batching Mode">
+            <i class="ti ti-arrows-exchange me-1"></i> Switch Mode
+          </button>
 
           <button type="button" id="btn-topbar-theme" onclick="toggleTheme()" class="btn btn-outline-secondary btn-sm" title="Toggle Dark / Light Mode">
             <i class="ti ti-sun" id="topbar-theme-icon"></i>
@@ -305,6 +371,36 @@
               </div>
               <div id="compiler-cards-view" class="hidden"><div id="compiler-cards-container" class="row g-3"></div></div>
               <div id="compiler-terminal-view" class="hidden"><pre id="compiler-terminal-pre" class="compiler-console-pre mb-0"></pre></div>
+            </div>
+          </div>
+
+          <!-- VISUAL DOCUMENT & RED-ERROR INSPECTOR (PDF.JS + DOCX HTML) -->
+          <div id="visual-evidence-viewer-panel" class="suite-card mb-3 hidden">
+            <div class="suite-card-header">
+              <div>
+                <h3 class="suite-card-title"><i class="ti ti-file-alert text-red me-1"></i> Visual Error Inspector (Page Highlights &amp; Rectification)</h3>
+                <div class="text-secondary" style="font-size:11px;">Click any finding on the right to jump to the exact page/block highlighted in red</div>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <button type="button" id="btn-pdf-prev" class="btn btn-sm btn-outline-secondary" onclick="changeVisualPdfPage(-1)">Prev</button>
+                <span id="visual-pdf-page-label" class="font-mono" style="font-size:12px;">Page 1 / 1</span>
+                <button type="button" id="btn-pdf-next" class="btn btn-sm btn-outline-secondary" onclick="changeVisualPdfPage(1)">Next</button>
+              </div>
+            </div>
+            <div class="suite-card-body">
+              <div class="visual-split-pane">
+                <div>
+                  <div id="pdf-canvas-stage" class="pdf-canvas-stage hidden">
+                    <div class="pdf-page-inner">
+                      <canvas id="pdf-render-canvas"></canvas>
+                      <div id="pdf-red-overlays"></div>
+                    </div>
+                  </div>
+                  <div id="docx-preview-container" class="docx-preview-surface hidden"></div>
+                  <div id="visual-fallback-msg" class="alert alert-secondary hidden mb-0">Visual preview is available for PDF and DOCX files.</div>
+                </div>
+                <div id="visual-error-sidebar" class="d-flex flex-column gap-2" style="max-height:680px; overflow-y:auto;"></div>
+              </div>
             </div>
           </div>
 
@@ -581,11 +677,183 @@
           </div>
         </section>
 
-        <!-- VIEW 10: BATCH MANAGEMENT -->
+        <!-- VIEW 10: BATCHING (MODULAR PRODUCT PROJECTS + 10-MODULE STREAM) -->
         <section id="view-batch-mgmt" class="suite-view hidden">
-          <div class="suite-card">
+          <div class="row g-3">
+            <!-- LEFT: PRODUCT PROJECTS & CUSTOM RULES -->
+            <div class="col-lg-4">
+              <div class="suite-card mb-3">
+                <div class="suite-card-header">
+                  <h3 class="suite-card-title"><i class="ti ti-folders text-teal me-1"></i> Product Projects</h3>
+                  <button type="button" class="btn btn-sm btn-teal" onclick="toggleNewProjectForm()"><i class="ti ti-plus"></i> New</button>
+                </div>
+                <div class="suite-card-body">
+                  <div id="new-project-form-box" class="p-2 rounded mb-3 hidden" style="background:var(--bg-card-alt);border:1px solid var(--border-color);">
+                    <div class="mb-2"><input id="bp-name" type="text" class="form-control form-control-sm" placeholder="Product Name (e.g. Amoxicillin 500mg)"></div>
+                    <div class="row g-2 mb-2">
+                      <div class="col-6"><input id="bp-code" type="text" class="form-control form-control-sm" placeholder="Product Code"></div>
+                      <div class="col-6"><input id="bp-dosage" type="text" class="form-control form-control-sm" value="Tablet" placeholder="Dosage Form"></div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                      <div class="col-6"><input id="bp-strength" type="text" class="form-control form-control-sm" placeholder="Strength (500 mg)"></div>
+                      <div class="col-6"><input id="bp-mfr" type="text" class="form-control form-control-sm" placeholder="MFR Ref"></div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-teal w-100" onclick="createBatchProductProject()">Create Product Project</button>
+                  </div>
+                  <div id="batch-projects-list" class="d-flex flex-column gap-2">
+                    <div class="text-secondary" style="font-size:12px;">Loading product projects...</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="suite-card">
+                <div class="suite-card-header">
+                  <h3 class="suite-card-title"><i class="ti ti-list-check text-indigo me-1"></i> Product Custom Rules</h3>
+                  <button type="button" class="btn btn-sm btn-outline-indigo" onclick="addBatchCustomRuleRow()"><i class="ti ti-plus"></i> Rule</button>
+                </div>
+                <div class="suite-card-body">
+                  <div id="batch-custom-rules-list" class="d-flex flex-column gap-2 mb-2">
+                    <div class="text-secondary" style="font-size:12px;">Select a Product Project to manage rules.</div>
+                  </div>
+                  <button type="button" id="btn-save-project-rules" class="btn btn-sm btn-indigo w-100 hidden" onclick="saveBatchProjectRules()">Save Product Rules</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT: BATCH STREAM & 10-MODULE DASHBOARD -->
+            <div class="col-lg-8">
+              <div class="suite-card mb-3">
+                <div class="suite-card-header">
+                  <div>
+                    <h3 class="suite-card-title" id="active-project-title"><i class="ti ti-box text-teal me-1"></i> Select or Create a Product Project</h3>
+                    <div class="text-secondary" style="font-size:11px;" id="active-project-meta">Register batches in the product stream to run all 10 verification modules</div>
+                  </div>
+                  <button type="button" id="btn-new-batch-reg" class="btn btn-sm btn-teal hidden" onclick="toggleNewBatchForm()"><i class="ti ti-plus me-1"></i> Register Batch</button>
+                </div>
+                <div class="suite-card-body">
+                  <div id="new-batch-form-box" class="p-3 rounded mb-3 hidden" style="background:var(--bg-card-alt);border:1px solid var(--border-color);">
+                    <div class="row g-2">
+                      <div class="col-md-4"><input id="br-num" type="text" class="form-control form-control-sm" placeholder="Batch Number (e.g. AMX-2601)"></div>
+                      <div class="col-md-4"><input id="br-size" type="text" class="form-control form-control-sm" placeholder="Batch Size (e.g. 100,000 tabs)"></div>
+                      <div class="col-md-4"><input id="br-site" type="text" class="form-control form-control-sm" placeholder="Manufacturing Site"></div>
+                      <div class="col-md-4"><input id="br-mfg" type="text" class="form-control form-control-sm" placeholder="Mfg Date (YYYY-MM-DD)"></div>
+                      <div class="col-md-4"><input id="br-exp" type="text" class="form-control form-control-sm" placeholder="Expiry Date (YYYY-MM-DD)"></div>
+                      <div class="col-md-4"><button type="button" class="btn btn-sm btn-teal w-100" onclick="registerBatchInProject()">Register Batch</button></div>
+                    </div>
+                  </div>
+                  <div id="project-batches-stream" class="d-flex gap-2 flex-wrap"></div>
+                </div>
+              </div>
+
+              <!-- SELECTED BATCH 10-MODULE CONSOLE -->
+              <div id="batch-dossier-panel" class="hidden">
+                <div class="suite-card mb-3">
+                  <div class="suite-card-header">
+                    <div>
+                      <h3 class="suite-card-title" id="bd-title">Batch Dossier</h3>
+                      <div class="text-secondary" style="font-size:11px;" id="bd-ident-meta"></div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                      <span id="bd-status-badge" class="badge bg-secondary-lt">Not Started</span>
+                      <button type="button" class="btn btn-sm btn-indigo" onclick="runSelectedBatchVerify()"><i class="ti ti-player-play me-1"></i> Run 10-Module Verify</button>
+                    </div>
+                  </div>
+                  <div class="suite-card-body border-bottom">
+                    <div class="row g-2 align-items-end">
+                      <div class="col-md-4">
+                        <label class="form-label" style="font-size:11px;">Attach Document to Module</label>
+                        <select id="bd-upload-module" class="form-select form-select-sm">
+                          <option value="M02">M02: Master Formula &amp; BMR</option>
+                          <option value="M03">M03: Batch Packaging Record (BPR)</option>
+                          <option value="M04">M04: Raw Material &amp; Supplier CoA</option>
+                          <option value="M05" selected>M05: Analytical QC (HPLC/TLC/CoA)</option>
+                          <option value="M06">M06: System Suitability &amp; Raw Data</option>
+                          <option value="M07">M07: Product Spec &amp; Cross-Doc</option>
+                          <option value="M08">M08: Stability &amp; Env Monitoring</option>
+                          <option value="M09">M09: Investigations / CAPA</option>
+                        </select>
+                      </div>
+                      <div class="col-md-5">
+                        <label class="form-label" style="font-size:11px;">Select File (PDF, DOCX, XLSX, CSV)</label>
+                        <input id="bd-upload-file" type="file" class="form-control form-control-sm" accept=".pdf,.docx,.xlsx,.xls,.csv">
+                      </div>
+                      <div class="col-md-3">
+                        <button type="button" class="btn btn-sm btn-teal w-100" onclick="uploadBatchModuleFile()"><i class="ti ti-upload me-1"></i> Attach &amp; Extract</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-vcenter table-hover mb-0" style="font-size:12px;">
+                      <thead><tr><th>Module</th><th>Docs</th><th>Checks</th><th>Pass</th><th>Fail</th><th>Missing</th><th>Status</th></tr></thead>
+                      <tbody id="bd-modules-tbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- YIELD RECONCILIATION & QA E-SIGNATURE -->
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6">
+                    <div class="suite-card h-100">
+                      <div class="suite-card-header"><h3 class="suite-card-title">M10: Yield &amp; Material Reconciliation</h3></div>
+                      <div class="suite-card-body">
+                        <div class="row g-2 mb-2">
+                          <div class="col-6"><input id="rec-theo" type="number" step="0.01" class="form-control form-control-sm" placeholder="Theoretical Yield"></div>
+                          <div class="col-6"><input id="rec-actual" type="number" step="0.01" class="form-control form-control-sm" placeholder="Actual Yield"></div>
+                          <div class="col-6"><input id="rec-rej" type="number" step="0.01" class="form-control form-control-sm" placeholder="Rejected Qty"></div>
+                          <div class="col-6"><input id="rec-loss" type="number" step="0.01" class="form-control form-control-sm" placeholder="Recorded Losses"></div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                          <span id="rec-summary-text" class="font-mono text-secondary" style="font-size:12px;">Yield: 0%</span>
+                          <button type="button" class="btn btn-sm btn-outline-indigo" onclick="saveBatchReconciliation()">Save Reconciliation</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="suite-card h-100">
+                      <div class="suite-card-header"><h3 class="suite-card-title">Authorized QA E-Signature Gate</h3></div>
+                      <div class="suite-card-body">
+                        <div class="row g-2 mb-2">
+                          <div class="col-6">
+                            <select id="qa-disp-select" class="form-select form-select-sm">
+                              <option value="Approved for Release">Approved for Release</option>
+                              <option value="On Hold">On Hold</option>
+                              <option value="Rejected">Rejected</option>
+                            </select>
+                          </div>
+                          <div class="col-6"><input id="qa-disp-pw" type="password" class="form-control form-control-sm" placeholder="Admin Password (E-Sign)"></div>
+                        </div>
+                        <input id="qa-disp-comment" type="text" class="form-control form-control-sm mb-2" placeholder="Mandatory QA disposition justification">
+                        <div class="d-flex justify-content-between align-items-center">
+                          <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-secondary" onclick="downloadBatchExport('pdf')">PDF</button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="downloadBatchExport('excel')">Excel</button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="downloadBatchExport('csv')">CSV</button>
+                          </div>
+                          <button type="button" class="btn btn-sm btn-indigo" onclick="submitQADisposition()">Sign &amp; Dispose</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- BATCH FINDINGS REGISTER -->
+                <div class="suite-card mb-3">
+                  <div class="suite-card-header"><h3 class="suite-card-title">Detailed Batch Findings &amp; Rectification</h3></div>
+                  <div class="table-responsive">
+                    <table class="table table-vcenter mb-0" style="font-size:12px;">
+                      <thead><tr><th>Module</th><th>Field</th><th>Observed vs Expected</th><th>Severity</th><th>Recommended Action</th></tr></thead>
+                      <tbody id="bd-findings-tbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="suite-card mt-3">
             <div class="suite-card-header">
-              <h3 class="suite-card-title"><i class="ti ti-box text-indigo me-1"></i> Batch Management (Live Workspaces)</h3>
+              <h3 class="suite-card-title"><i class="ti ti-list text-indigo me-1"></i> Legacy Case Workspaces</h3>
               <button class="btn btn-sm btn-outline-secondary" onclick="loadBatchMgmt()"><i class="ti ti-refresh"></i> Refresh</button>
             </div>
             <div class="table-responsive">
@@ -622,6 +890,159 @@
                 <thead><tr><th>ID</th><th>Type</th><th>Title</th><th>Batch</th><th>Severity</th><th>Owner</th><th>Status</th><th>Timestamp</th></tr></thead>
                 <tbody id="quality-events-tbody"></tbody>
               </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 12B: CDSCO 10-MODULE REGULATORY COMPLIANCE -->
+        <section id="view-cdsco-suite" class="suite-view hidden">
+          <div class="row g-3">
+            <div class="col-lg-4">
+              <div class="suite-card mb-3">
+                <div class="suite-card-header">
+                  <h3 class="suite-card-title"><i class="ti ti-certificate text-amber me-1"></i> CDSCO Applications</h3>
+                  <button type="button" class="btn btn-sm btn-indigo" onclick="document.getElementById('new-cdsco-form')?.classList.toggle('hidden')"><i class="ti ti-plus"></i> New</button>
+                </div>
+                <div class="suite-card-body">
+                  <div id="new-cdsco-form" class="p-2 rounded mb-3 hidden" style="background:var(--bg-card-alt);border:1px solid var(--border-color);">
+                    <input id="cd-ref" type="text" class="form-control form-control-sm mb-2" placeholder="Application Ref (e.g. CDSCO-2026-01)">
+                    <input id="cd-comp" type="text" class="form-control form-control-sm mb-2" placeholder="Company Name">
+                    <input id="cd-lic" type="text" class="form-control form-control-sm mb-2" placeholder="Manufacturing Licence No.">
+                    <input id="cd-site" type="text" class="form-control form-control-sm mb-2" placeholder="Site Address">
+                    <input id="cd-officer" type="text" class="form-control form-control-sm mb-2" placeholder="Responsible Regulatory Officer">
+                    <button type="button" class="btn btn-sm btn-indigo w-100" onclick="createCDSCOAssessment()">Create Assessment</button>
+                  </div>
+                  <div id="cdsco-assessments-list" class="d-flex flex-column gap-2"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-8">
+              <div id="cdsco-detail-panel" class="hidden">
+                <div class="suite-card mb-3">
+                  <div class="suite-card-header">
+                    <div>
+                      <h3 class="suite-card-title" id="cd-detail-title">CDSCO Assessment</h3>
+                      <div class="text-secondary" style="font-size:11px;" id="cd-detail-meta"></div>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                      <span id="cd-detail-status" class="badge bg-secondary-lt">Not Started</span>
+                      <button type="button" class="btn btn-sm btn-indigo" onclick="verifyCDSCOAssessment()"><i class="ti ti-player-play me-1"></i> Run 10-Module Check</button>
+                      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="downloadCDSCOReport('assessment-report')">PDF</button>
+                    </div>
+                  </div>
+                  <div class="suite-card-body border-bottom">
+                    <div class="row g-2 align-items-end">
+                      <div class="col-md-4">
+                        <label class="form-label" style="font-size:11px;">CDSCO Module</label>
+                        <select id="cd-upload-mod" class="form-select form-select-sm">
+                          <option value="C02">C02: Manufacturing Licence</option>
+                          <option value="C03" selected>C03: Schedule M / GMP</option>
+                          <option value="C04">C04: MFR / BMR / BPR / SOPs</option>
+                          <option value="C05">C05: Raw Material &amp; Supplier</option>
+                          <option value="C06">C06: Process &amp; Validation</option>
+                          <option value="C07">C07: QC &amp; Analytical</option>
+                          <option value="C08">C08: Stability &amp; Shelf-Life</option>
+                          <option value="C09">C09: Deficiencies / CAPA</option>
+                        </select>
+                      </div>
+                      <div class="col-md-5"><input id="cd-upload-file" type="file" class="form-control form-control-sm" accept=".pdf,.docx,.xlsx,.xls,.csv"></div>
+                      <div class="col-md-3"><button type="button" class="btn btn-sm btn-teal w-100" onclick="uploadCDSCOEvidence()">Upload Evidence</button></div>
+                    </div>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-vcenter mb-0" style="font-size:12px;">
+                      <thead><tr><th>Module</th><th>Regulation &amp; Version</th><th>Eff. Date</th><th>Docs</th><th>Status</th></tr></thead>
+                      <tbody id="cd-modules-tbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="suite-card mb-3">
+                  <div class="suite-card-header"><h3 class="suite-card-title">Schedule M (11 Areas) Clause Matrix</h3></div>
+                  <div class="table-responsive">
+                    <table class="table table-vcenter mb-0" style="font-size:12px;">
+                      <thead><tr><th>Area</th><th>Clause</th><th>Evidence</th><th>Assessment</th></tr></thead>
+                      <tbody id="cd-schedm-tbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 12C: ANDA 10-MODULE REGULATORY INTELLIGENCE -->
+        <section id="view-anda-suite" class="suite-view hidden">
+          <div class="row g-3">
+            <div class="col-lg-4">
+              <div class="suite-card mb-3">
+                <div class="suite-card-header">
+                  <h3 class="suite-card-title"><i class="ti ti-file-certificate text-indigo me-1"></i> ANDA Dossiers</h3>
+                  <button type="button" class="btn btn-sm btn-indigo" onclick="document.getElementById('new-anda-form')?.classList.toggle('hidden')"><i class="ti ti-plus"></i> New</button>
+                </div>
+                <div class="suite-card-body">
+                  <div id="new-anda-form" class="p-2 rounded mb-3 hidden" style="background:var(--bg-card-alt);border:1px solid var(--border-color);">
+                    <input id="an-num" type="text" class="form-control form-control-sm mb-2" placeholder="ANDA No. (e.g. ANDA-219001)">
+                    <input id="an-gen" type="text" class="form-control form-control-sm mb-2" placeholder="Generic Product Name">
+                    <input id="an-api" type="text" class="form-control form-control-sm mb-2" placeholder="Active Ingredient">
+                    <input id="an-rld" type="text" class="form-control form-control-sm mb-2" placeholder="RLD Name">
+                    <input id="an-rld-app" type="text" class="form-control form-control-sm mb-2" placeholder="RLD NDA/App No.">
+                    <select id="an-pat" class="form-select form-select-sm mb-2">
+                      <option value="Paragraph I">Paragraph I</option>
+                      <option value="Paragraph II">Paragraph II</option>
+                      <option value="Paragraph III">Paragraph III</option>
+                      <option value="Paragraph IV">Paragraph IV</option>
+                    </select>
+                    <button type="button" class="btn btn-sm btn-indigo w-100" onclick="createANDAProject()">Create ANDA Project</button>
+                  </div>
+                  <div id="anda-projects-list" class="d-flex flex-column gap-2"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-8">
+              <div id="anda-detail-panel" class="hidden">
+                <div class="suite-card mb-3">
+                  <div class="suite-card-header">
+                    <div>
+                      <h3 class="suite-card-title" id="an-detail-title">ANDA Dossier</h3>
+                      <div class="text-secondary" style="font-size:11px;" id="an-detail-meta"></div>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                      <span id="an-detail-status" class="badge bg-secondary-lt">Not Started</span>
+                      <button type="button" class="btn btn-sm btn-indigo" onclick="verifyANDAProject()"><i class="ti ti-player-play me-1"></i> Run 10-Module Check</button>
+                      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="downloadANDAReport('dossier-readiness')">PDF</button>
+                    </div>
+                  </div>
+                  <div class="suite-card-body border-bottom">
+                    <div class="row g-2 align-items-end">
+                      <div class="col-md-4">
+                        <label class="form-label" style="font-size:11px;">ANDA Module</label>
+                        <select id="an-upload-mod" class="form-select form-select-sm">
+                          <option value="A02">A02: Admin &amp; eCTD</option>
+                          <option value="A03">A03: Patent &amp; Exclusivity</option>
+                          <option value="A04">A04: Pharm Equivalence (Q1/Q2)</option>
+                          <option value="A05" selected>A05: CMC (Drug Substance/Product)</option>
+                          <option value="A06">A06: Bioequivalence (BE/PSG)</option>
+                          <option value="A07">A07: Labeling Comparison</option>
+                          <option value="A08">A08: Stability &amp; Shelf-Life</option>
+                          <option value="A09">A09: Facility, DMF &amp; QMS</option>
+                        </select>
+                      </div>
+                      <div class="col-md-2"><input id="an-upload-seq" type="text" class="form-control form-control-sm" value="0000" placeholder="Seq"></div>
+                      <div class="col-md-4"><input id="an-upload-file" type="file" class="form-control form-control-sm" accept=".pdf,.docx,.xlsx,.xls,.csv,.xml"></div>
+                      <div class="col-md-2"><button type="button" class="btn btn-sm btn-teal w-100" onclick="uploadANDAModuleDoc()">Attach</button></div>
+                    </div>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-vcenter mb-0" style="font-size:12px;">
+                      <thead><tr><th>Module</th><th>Binding Reg vs Nonbinding Guidance</th><th>Docs</th><th>Status</th></tr></thead>
+                      <tbody id="an-modules-tbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -678,7 +1099,8 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.5/dist/js/tabler.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="/config.js"></script>
-  <script src="/static/app.js?v=12.0"></script>
+  <script src="/static/app.js?v=13.0"></script>
 </body>
 </html>

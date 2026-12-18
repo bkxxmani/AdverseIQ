@@ -230,6 +230,10 @@ def format_single_diagnostic(finding: Any) -> Dict[str, Any]:
         "impact": impact,
         "value_a": val_a,
         "value_b": val_b,
+        "bbox": f_dict.get("bbox"),
+        "block_id": f_dict.get("block_id"),
+        "rectification": f_dict.get("rectification") or f_dict.get("evidence_needed"),
+        "source_type": f_dict.get("source_type", "DETERMINISTIC_RULE"),
         "rendered_block": raw_block.strip()
     }
 
@@ -299,6 +303,10 @@ def format_compiler_diagnostics(findings: List[Dict[str, Any]], batch_id: str = 
                 "location": d.get("location"),
             },
             "reasoning": d.get("reason") or d.get("description") or d.get("impact") or "",
+            "rectification": d.get("rectification") or "",
+            "source_type": d.get("source_type", "DETERMINISTIC_RULE"),
+            "bbox": d.get("bbox"),
+            "block_id": d.get("block_id"),
             "formula": d.get("formula"),
             "review_status": "NEW",
             "reviewer_comment": None,

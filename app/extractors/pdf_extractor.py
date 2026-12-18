@@ -1,37 +1,171 @@
 import re
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
+
+try:
+    import fitz  # PyMuPDF
+except ImportError:
+    fitz = None
+
 from pypdf import PdfReader
+
+
+def _extract_lines_with_bbox_fitz(page) -> Tuple[str, List[Tuple[str, Tuple[float, float, float, float]]]]:
+    """
+    Extracts text lines and their true normalized [x0, y0, x1, y1] bounding boxes
+    using PyMuPDF's geometric text dictionary.
+    """
+    rect = page.rect
+    w = float(rect.width) if rect.width > 0 else 1.0
+    h = float(rect.height) if rect.height > 0 else 1.0
+
+    text_dict = page.get_text("dict")
+    raw_lines = []
+    for block in text_dict.get("blocks", []):
+        if block.get("type", 0) != 0:
+            continue
+        for line in block.get("lines", []):
+            spans = line.get("spans", [])
+            txt = "".join(s.get("text", "") for s in spans).strip()
+            if not txt:
+                continue
+            bx0, by0, bx1, by1 = line.get("bbox", (0, 0, w, h))
+            norm_bbox = (
+                round(max(0.0, min(1.0, bx0 / w)), 4),
+                round(max(0.0, min(1.0, by0 / h)), 4),
+                round(max(0.0, min(1.0, bx1 / w)), 4),
+                round(max(0.0, min(1.0, by1 / h)), 4),
+            )
+            raw_lines.append((txt, norm_bbox))
+
+    # Merge spans that share the same visual row (within ~4pt) so 2-col table rows stay together
+    raw_lines.sort(key=lambda item: (round(item[1][1] * 100), item[1][0]))
+    merged: List[Tuple[str, Tuple[float, float, float, float]]] = []
+    for txt, bb in raw_lines:
+        if merged and abs(merged[-1][1][1] - bb[1]) < 0.008:
+            prev_txt, prev_bb = merged[-1]
+            sep = "  " if (bb[0] - prev_bb[2]) > 0.015 else " "
+            merged[-1] = (
+                f"{prev_txt}{sep}{txt}",
+                (
+                    min(prev_bb[0], bb[0]),
+                    min(prev_bb[1], bb[1]),
+                    max(prev_bb[2], bb[2]),
+                    max(prev_bb[3], bb[3]),
+                ),
+            )
+        else:
+            merged.append((txt, bb))
+
+    layout_text = page.get_text("text") or "\n".join(t for t, _ in merged)
+    return layout_text, merged
+
 
 def extract_pdf_data(file_path: str) -> Dict[str, Any]:
     """
     Extracts text, key-value pairs, chromatographic peak tables,
     and TLC analytical parameters from uploaded PDF documents.
-    Preserves page numbers and line coordinates.
+    Uses PyMuPDF (fitz) for true normalized [x0, y0, x1, y1] bounding boxes.
     """
-    reader = PdfReader(file_path)
-    total_pages = len(reader.pages)
-    
     extracted_parameters = []
     peaks = []
     tlc_records = []
     raw_pages = []
 
+    if fitz is not None:
+        try:
+            doc = fitz.open(file_path)
+        except Exception as exc:
+            return {
+                "page_count": 1,
+                "parameters": [],
+                "peaks": [],
+                "tlc_records": [],
+                "raw_pages": [],
+                "pdf_error": str(exc),
+            }
+        total_pages = len(doc)
+        try:
+            for page_idx in range(total_pages):
+                page = doc[page_idx]
+                page_num = page_idx + 1
+                page_text, lines_with_bbox = _extract_lines_with_bbox_fitz(page)
+                raw_pages.append({"page": page_num, "text": page_text})
+
+                for line, bbox in lines_with_bbox:
+                    kv_match = re.match(r"^([^:–—=]+)[:–—=]\s*(.+)$", line)
+                    if kv_match:
+                        key, val = kv_match.group(1).strip(), kv_match.group(2).strip()
+                        if 2 <= len(key) < 60 and len(val) > 0:
+                            extracted_parameters.append({
+                                "raw_key": key,
+                                "raw_value": val,
+                                "page_number": page_num,
+                                "bbox": bbox,
+                                "confidence": 0.98
+                            })
+                            continue
+
+                    parts = re.split(r"\s{2,}", line)
+                    if len(parts) == 2:
+                        key, val = parts[0].strip(), parts[1].strip()
+                        if 2 <= len(key) < 60 and len(val) > 0 and not key.lower().startswith("page"):
+                            extracted_parameters.append({
+                                "raw_key": key,
+                                "raw_value": val,
+                                "page_number": page_num,
+                                "bbox": bbox,
+                                "confidence": 0.95
+                            })
+                    elif len(parts) == 3:
+                        f_key, v1, v2 = parts[0].strip(), parts[1].strip(), parts[2].strip()
+                        if 2 <= len(f_key) < 50:
+                            extracted_parameters.append({
+                                "raw_key": f"{f_key} (Col 1)",
+                                "raw_value": v1,
+                                "page_number": page_num,
+                                "bbox": bbox,
+                                "confidence": 0.92
+                            })
+                            extracted_parameters.append({
+                                "raw_key": f"{f_key} (Col 2)",
+                                "raw_value": v2,
+                                "page_number": page_num,
+                                "bbox": bbox,
+                                "confidence": 0.92
+                            })
+
+                peaks.extend(parse_peak_table_from_text(page_text, page_num))
+                tlc_data = parse_tlc_data_from_text(page_text, page_num)
+                if tlc_data:
+                    tlc_records.append(tlc_data)
+        finally:
+            doc.close()
+
+        return {
+            "page_count": total_pages,
+            "parameters": extracted_parameters,
+            "peaks": peaks,
+            "tlc_records": tlc_records,
+            "raw_pages": raw_pages
+        }
+
+    # Fallback to pypdf if PyMuPDF is unavailable
+    reader = PdfReader(file_path)
+    total_pages = len(reader.pages)
     for page_idx, page in enumerate(reader.pages):
         page_num = page_idx + 1
         try:
             page_text = page.extract_text(extraction_mode="layout") or ""
         except Exception:
             page_text = page.extract_text() or ""
-            
+
         raw_pages.append({"page": page_num, "text": page_text})
         lines = [line.strip() for line in page_text.splitlines() if line.strip()]
 
-        # 1. Key-Value & Tabular Pattern Matching across lines
         for line_idx, line in enumerate(lines):
             y_ratio = max(0.05, min(0.95, line_idx / max(1, len(lines))))
             bbox = (0.05, round(y_ratio, 3), 0.95, round(min(1.0, y_ratio + 0.03), 3))
 
-            # Match patterns like: "Batch Number: BATCH-001" or "Assay: 98.5 %"
             kv_match = re.match(r"^([^:–—=]+)[:–—=]\s*(.+)$", line)
             if kv_match:
                 key, val = kv_match.group(1).strip(), kv_match.group(2).strip()
@@ -45,7 +179,6 @@ def extract_pdf_data(file_path: str) -> Dict[str, Any]:
                     })
                     continue
 
-            # Match 2-column tabular rows separated by 2 or more spaces
             parts = re.split(r"\s{2,}", line)
             if len(parts) == 2:
                 key, val = parts[0].strip(), parts[1].strip()
@@ -58,7 +191,6 @@ def extract_pdf_data(file_path: str) -> Dict[str, Any]:
                         "confidence": 0.95
                     })
             elif len(parts) == 3:
-                # 3-column rows (e.g. Field | Batch 1 | Batch 2)
                 f_key, v1, v2 = parts[0].strip(), parts[1].strip(), parts[2].strip()
                 if 2 <= len(f_key) < 50:
                     extracted_parameters.append({
@@ -76,11 +208,7 @@ def extract_pdf_data(file_path: str) -> Dict[str, Any]:
                         "confidence": 0.92
                     })
 
-        # 2. Extract Chromatographic Peak Table (HPLC)
-        peak_rows = parse_peak_table_from_text(page_text, page_num)
-        peaks.extend(peak_rows)
-
-        # 3. Extract TLC Analytical Data from report text
+        peaks.extend(parse_peak_table_from_text(page_text, page_num))
         tlc_data = parse_tlc_data_from_text(page_text, page_num)
         if tlc_data:
             tlc_records.append(tlc_data)

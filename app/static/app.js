@@ -3,7 +3,7 @@ const API_HOST = (window.__ADVERSEIQ_CONFIG__ && window.__ADVERSEIQ_CONFIG__.API
   ? window.__ADVERSEIQ_CONFIG__.API_URL.replace(/\/+$/, "")
   : "";
 const API_BASE = `${API_HOST}/api/v1`;
-const ACTIVE_JURISDICTION = "CDSCO";
+let ACTIVE_JURISDICTION = sessionStorage.getItem("adversiq_mode") || "";
 let activeBatchId = "";
 
 let currentTheme = localStorage.getItem("adversiq_theme") || "dark";
@@ -48,11 +48,71 @@ function getAuthToken() {
   return sessionStorage.getItem("adversiq_jwt") || "";
 }
 
+function showModeGate() {
+  const authGate = document.getElementById("auth-gate-screen");
+  const modeGate = document.getElementById("mode-gate-screen");
+  const shell = document.getElementById("app-main-shell");
+  if (authGate) authGate.classList.add("hidden");
+  if (shell) shell.classList.add("hidden");
+  if (modeGate) modeGate.classList.remove("hidden");
+  const user = sessionStorage.getItem("adversiq_user") || "analyst";
+  const pill = document.getElementById("mode-gate-user-pill");
+  if (pill) pill.innerHTML = `<i class="ti ti-user-check me-1"></i> ${escapeHtml(user)}`;
+}
+
+function applyModeBadge(mode) {
+  const badge = document.getElementById("active-track-badge");
+  const uploadTitle = document.getElementById("upload-box-title");
+  const uploadBtn = document.getElementById("btn-upload-text");
+  if (mode === "ANDA") {
+    if (badge) {
+      badge.className = "badge bg-indigo-lt text-indigo px-2 py-1";
+      badge.innerHTML = `<i class="ti ti-file-certificate me-1"></i> ANDA &bull; RLD &bull; eCTD`;
+    }
+    if (uploadTitle) uploadTitle.innerHTML = `<i class="ti ti-cloud-upload text-indigo"></i> Upload Document for ANDA Verification`;
+    if (uploadBtn) uploadBtn.textContent = "Upload & Run ANDA Verification";
+  } else if (mode === "BATCH") {
+    if (badge) {
+      badge.className = "badge bg-teal-lt text-teal px-2 py-1";
+      badge.innerHTML = `<i class="ti ti-box me-1"></i> BATCHING &bull; Market Gate`;
+    }
+    if (uploadTitle) uploadTitle.innerHTML = `<i class="ti ti-cloud-upload text-teal"></i> Upload Batch Record for Verification`;
+    if (uploadBtn) uploadBtn.textContent = "Upload & Run Batch Verification";
+  } else {
+    if (badge) {
+      badge.className = "badge bg-amber-lt text-amber px-2 py-1";
+      badge.innerHTML = `<i class="ti ti-shield-check me-1"></i> CDSCO &bull; Schedule M &bull; IP`;
+    }
+    if (uploadTitle) uploadTitle.innerHTML = `<i class="ti ti-cloud-upload text-indigo"></i> Upload Document for CDSCO / GMP Verification`;
+    if (uploadBtn) uploadBtn.textContent = "Upload & Run CDSCO Verification";
+  }
+}
+
+function selectAppMode(mode) {
+  ACTIVE_JURISDICTION = (mode || "CDSCO").toUpperCase();
+  sessionStorage.setItem("adversiq_mode", ACTIVE_JURISDICTION);
+  const modeGate = document.getElementById("mode-gate-screen");
+  const shell = document.getElementById("app-main-shell");
+  if (modeGate) modeGate.classList.add("hidden");
+  if (shell) shell.classList.remove("hidden");
+  applyModeBadge(ACTIVE_JURISDICTION);
+
+  if (ACTIVE_JURISDICTION === "BATCH") {
+    switchSuiteView("view-batch-mgmt");
+    loadBatchProjects();
+  } else if (ACTIVE_JURISDICTION === "ANDA") {
+    switchSuiteView("view-anda-suite");
+    loadANDAProjects();
+  } else {
+    switchSuiteView("view-qc-studio");
+  }
+}
+
 function showAuthenticatedApp() {
   const gate = document.getElementById("auth-gate-screen");
+  const modeGate = document.getElementById("mode-gate-screen");
   const shell = document.getElementById("app-main-shell");
   if (gate) gate.classList.add("hidden");
-  if (shell) shell.classList.remove("hidden");
 
   const user = sessionStorage.getItem("adversiq_user") || "analyst";
   const pill = document.getElementById("auth-user-pill");
@@ -61,12 +121,22 @@ function showAuthenticatedApp() {
   checkBackendHealth();
   loadBatchesList().then(() => loadBatchWorkspace());
   loadSuiteOverview();
+
+  if (!ACTIVE_JURISDICTION) {
+    showModeGate();
+  } else {
+    if (modeGate) modeGate.classList.add("hidden");
+    if (shell) shell.classList.remove("hidden");
+    applyModeBadge(ACTIVE_JURISDICTION);
+  }
 }
 
 function showLoginGate(errMsg = "") {
   const gate = document.getElementById("auth-gate-screen");
+  const modeGate = document.getElementById("mode-gate-screen");
   const shell = document.getElementById("app-main-shell");
   if (shell) shell.classList.add("hidden");
+  if (modeGate) modeGate.classList.add("hidden");
   if (gate) gate.classList.remove("hidden");
   const errBox = document.getElementById("auth-error-alert");
   if (errBox) {
@@ -82,6 +152,8 @@ function showLoginGate(errMsg = "") {
 function logoutAuth() {
   sessionStorage.removeItem("adversiq_jwt");
   sessionStorage.removeItem("adversiq_user");
+  sessionStorage.removeItem("adversiq_mode");
+  ACTIVE_JURISDICTION = "";
   lastUploadedFile = null;
   showLoginGate();
 }
@@ -471,7 +543,7 @@ function setProcessingUIState(filename) {
     const el = document.getElementById(id);
     if (el) el.innerHTML = badge;
   });
-  ["compilation-verdict-banner", "active-doc-inspection-panel", "calculation-breakdown-panel"].forEach(id => {
+  ["compilation-verdict-banner", "visual-evidence-viewer-panel", "active-doc-inspection-panel", "calculation-breakdown-panel"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.add("hidden");
   });
@@ -745,9 +817,140 @@ function renderCalculationBreakdown(data) {
   panel.classList.remove("hidden");
 }
 
+let _visualPdfDoc = null;
+let _visualPdfPage = 1;
+let _visualDiags = [];
+
+async function renderVisualPdfPage(pageNum, highlightIdx = -1) {
+  if (!_visualPdfDoc) return;
+  const total = _visualPdfDoc.numPages || 1;
+  _visualPdfPage = Math.max(1, Math.min(total, pageNum));
+  const lbl = document.getElementById("visual-pdf-page-label");
+  if (lbl) lbl.textContent = `Page ${_visualPdfPage} / ${total}`;
+
+  const page = await _visualPdfDoc.getPage(_visualPdfPage);
+  const viewport = page.getViewport({ scale: 1.35 });
+  const canvas = document.getElementById("pdf-render-canvas");
+  const overlays = document.getElementById("pdf-red-overlays");
+  if (!canvas || !overlays) return;
+
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+  const ctx = canvas.getContext("2d");
+  await page.render({ canvasContext: ctx, viewport }).promise;
+
+  overlays.innerHTML = "";
+  _visualDiags.forEach((d, idx) => {
+    if ((d.page_a || 1) !== _visualPdfPage || !Array.isArray(d.bbox) || d.bbox.length < 4) return;
+    const [x0, y0, x1, y1] = d.bbox;
+    const box = document.createElement("div");
+    box.className = "pdf-red-box" + (idx === highlightIdx ? " active-pulse" : "");
+    box.style.left = `${(x0 * 100).toFixed(2)}%`;
+    box.style.top = `${(y0 * 100).toFixed(2)}%`;
+    box.style.width = `${Math.max(4, (x1 - x0) * 100).toFixed(2)}%`;
+    box.style.height = `${Math.max(2.2, (y1 - y0) * 100).toFixed(2)}%`;
+    box.title = `${d.title}: ${d.reason || d.description || ""}`;
+    box.onclick = () => focusVisualFinding(idx);
+    overlays.appendChild(box);
+  });
+}
+
+function changeVisualPdfPage(delta) {
+  if (_visualPdfDoc) renderVisualPdfPage(_visualPdfPage + delta);
+}
+
+function focusVisualFinding(idx) {
+  const d = _visualDiags[idx];
+  if (!d) return;
+  if (_visualPdfDoc) {
+    renderVisualPdfPage(d.page_a || 1, idx);
+  }
+  const docxWrap = document.getElementById("docx-preview-container");
+  if (docxWrap && !docxWrap.classList.contains("hidden") && d.block_id) {
+    docxWrap.querySelectorAll(".docx-block-error").forEach(el => el.style.boxShadow = "");
+    const target = docxWrap.querySelector(`[data-block-id="${CSS.escape(d.block_id)}"]`);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.style.boxShadow = "0 0 0 4px rgba(239, 68, 68, 0.4)";
+    }
+  }
+}
+
+async function renderVisualEvidenceViewer(data) {
+  const panel = document.getElementById("visual-evidence-viewer-panel");
+  const pdfStage = document.getElementById("pdf-canvas-stage");
+  const docxWrap = document.getElementById("docx-preview-container");
+  const fallback = document.getElementById("visual-fallback-msg");
+  const sidebar = document.getElementById("visual-error-sidebar");
+  if (!panel || !sidebar) return;
+
+  _visualDiags = (data.compiler_diagnostics && data.compiler_diagnostics.diagnostics) || data.diagnostics || [];
+  _visualPdfDoc = null;
+
+  panel.classList.remove("hidden");
+  [pdfStage, docxWrap, fallback].forEach(el => el && el.classList.add("hidden"));
+
+  sidebar.innerHTML = _visualDiags.length === 0
+    ? `<div class="alert alert-success mb-0">0 errors to highlight. Document passed visual inspection.</div>`
+    : _visualDiags.map((d, idx) => `
+        <div class="visual-error-card" onclick="focusVisualFinding(${idx})">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="badge bg-red-lt text-red font-mono">${escapeHtml(d.code)} &bull; P.${d.page_a || 1}</span>
+            <span class="badge bg-secondary-lt" style="font-size:10px;">${escapeHtml(d.source_type || "RULE")}</span>
+          </div>
+          <div class="fw-bold mb-1" style="font-size:13px;">${escapeHtml(d.title)}</div>
+          <div class="text-secondary mb-1" style="font-size:12px;"><strong>Reason:</strong> ${escapeHtml(d.reason || d.description || "")}</div>
+          <div class="text-teal" style="font-size:12px;"><strong>Rectification:</strong> ${escapeHtml(d.rectification || "Review and attach missing evidence.")}</div>
+        </div>
+      `).join("");
+
+  const fmt = (data.file_format || (data.file_name || "").split(".").pop() || "").toUpperCase();
+  if (fmt === "PDF" && data.document_id && window.pdfjsLib) {
+    pdfStage.classList.remove("hidden");
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    try {
+      const token = getAuthToken();
+      const resp = await fetch(`${API_BASE}/documents/${data.document_id}/file`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
+      if (!resp.ok) throw new Error("PDF stream unavailable");
+      const buf = await resp.arrayBuffer();
+      _visualPdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+      const firstErrPage = _visualDiags.length > 0 ? (_visualDiags[0].page_a || 1) : 1;
+      await renderVisualPdfPage(firstErrPage, _visualDiags.length > 0 ? 0 : -1);
+    } catch (e) {
+      pdfStage.classList.add("hidden");
+      if (fallback) {
+        fallback.textContent = `Could not render PDF preview: ${e.message}`;
+        fallback.classList.remove("hidden");
+      }
+    }
+  } else if (fmt === "DOCX" && (data.preview_html || data.document_id)) {
+    docxWrap.classList.remove("hidden");
+    let htmlStr = data.preview_html || "";
+    if (!htmlStr && data.document_id) {
+      const r = await apiFetch(`${API_BASE}/documents/${data.document_id}/preview-html`);
+      if (r.ok) {
+        const j = await r.json();
+        htmlStr = j.html || "";
+      }
+    }
+    docxWrap.innerHTML = htmlStr || "<div class='text-secondary'>Empty Word document.</div>";
+    _visualDiags.forEach(d => {
+      if (d.block_id) {
+        const blk = docxWrap.querySelector(`[data-block-id="${CSS.escape(d.block_id)}"]`);
+        if (blk) blk.classList.add("docx-block-error");
+      }
+    });
+  } else if (fallback) {
+    fallback.classList.remove("hidden");
+  }
+}
+
 function renderStatelessUploadResult(data) {
   if (!data) return;
   renderCompilerDiagnostics(data.compiler_diagnostics || data);
+  renderVisualEvidenceViewer(data);
   renderCalculationBreakdown(data);
   loadSuiteOverview();
 
@@ -1248,3 +1451,546 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
+// -------------------------------------------------------------
+// PHASE 2: MODULAR PRODUCT PROJECTS & 10-MODULE BATCHING UI
+// -------------------------------------------------------------
+let _activeBatchProjectId = "";
+let _activeBatchProjectRules = [];
+let _activeBatchDossierId = "";
+
+function toggleNewProjectForm() {
+  document.getElementById("new-project-form-box")?.classList.toggle("hidden");
+}
+
+function toggleNewBatchForm() {
+  document.getElementById("new-batch-form-box")?.classList.toggle("hidden");
+}
+
+async function loadBatchProjects() {
+  const listEl = document.getElementById("batch-projects-list");
+  if (!listEl) return;
+  try {
+    const res = await apiFetch(`${API_BASE}/batching/projects`);
+    if (!res.ok) return;
+    const projs = await res.json();
+    listEl.innerHTML = projs.length === 0
+      ? `<div class="text-secondary" style="font-size:12px;">No product projects yet. Click + New to create one.</div>`
+      : projs.map(p => `
+          <button type="button" class="btn btn-sm text-start ${p.id === _activeBatchProjectId ? 'btn-indigo' : 'btn-outline-secondary'}" onclick="selectBatchProject('${p.id}')">
+            <div class="fw-bold">${escapeHtml(p.name)}</div>
+            <div style="font-size:11px;opacity:0.8;">${escapeHtml(p.dosage_form || '')} &bull; ${p.custom_rules?.length || 0} rules &bull; ${p.batch_count || 0} batches</div>
+          </button>
+        `).join("");
+    if (projs.length > 0 && !_activeBatchProjectId) {
+      selectBatchProject(projs[0].id);
+    }
+  } catch (e) {}
+}
+
+async function createBatchProductProject() {
+  const name = (document.getElementById("bp-name")?.value || "").trim();
+  if (!name) return alert("Product Name is required.");
+  const payload = {
+    name,
+    product_code: document.getElementById("bp-code")?.value || null,
+    dosage_form: document.getElementById("bp-dosage")?.value || "Tablet",
+    strength: document.getElementById("bp-strength")?.value || null,
+    master_formula_ref: document.getElementById("bp-mfr")?.value || null,
+    custom_rules: []
+  };
+  const res = await apiFetch(`${API_BASE}/batching/projects`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (res.ok) {
+    const created = await res.json();
+    document.getElementById("new-project-form-box")?.classList.add("hidden");
+    _activeBatchProjectId = created.id;
+    await loadBatchProjects();
+    await selectBatchProject(created.id);
+  }
+}
+
+async function selectBatchProject(projectId) {
+  _activeBatchProjectId = projectId;
+  const res = await apiFetch(`${API_BASE}/batching/projects/${projectId}/batches`);
+  if (!res.ok) return;
+  const data = await res.json();
+  const proj = data.project;
+  _activeBatchProjectRules = proj.custom_rules || [];
+
+  const titleEl = document.getElementById("active-project-title");
+  const metaEl = document.getElementById("active-project-meta");
+  if (titleEl) titleEl.innerHTML = `<i class="ti ti-box text-teal me-1"></i> ${escapeHtml(proj.name)}`;
+  if (metaEl) metaEl.textContent = `${proj.dosage_form || ""} ${proj.strength || ""} | MFR: ${proj.master_formula_ref || "-"}`;
+  document.getElementById("btn-new-batch-reg")?.classList.remove("hidden");
+  document.getElementById("btn-save-project-rules")?.classList.remove("hidden");
+
+  renderBatchCustomRules();
+
+  const streamEl = document.getElementById("project-batches-stream");
+  if (streamEl) {
+    const batches = data.batches || [];
+    streamEl.innerHTML = batches.length === 0
+      ? `<div class="text-secondary" style="font-size:12px;">No batches registered in this product stream yet.</div>`
+      : batches.map(b => `
+          <button type="button" class="btn btn-sm ${b.id === _activeBatchDossierId ? 'btn-teal' : 'btn-outline-secondary'}" onclick="loadBatchDossier('${b.id}')">
+            <span class="font-mono fw-bold">${escapeHtml(b.batch_number)}</span>
+            <span class="badge bg-secondary-lt ms-1">${escapeHtml(b.overall_status)}</span>
+          </button>
+        `).join("");
+    if (batches.length > 0) loadBatchDossier(batches[0].id);
+    else document.getElementById("batch-dossier-panel")?.classList.add("hidden");
+  }
+}
+
+function renderBatchCustomRules() {
+  const box = document.getElementById("batch-custom-rules-list");
+  if (!box) return;
+  box.innerHTML = _activeBatchProjectRules.length === 0
+    ? `<div class="text-secondary" style="font-size:12px;">No custom rules yet. Click + Rule to add product specs.</div>`
+    : _activeBatchProjectRules.map((r, idx) => `
+        <div class="p-2 rounded" style="background:var(--bg-card-alt);border:1px solid var(--border-color);font-size:12px;">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong>${escapeHtml(r.name)}</strong>
+            <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="removeBatchCustomRule(${idx})">&times;</button>
+          </div>
+          <div class="text-secondary font-mono">${escapeHtml(r.parameter)} ${escapeHtml(r.operator)} ${r.operator === 'RANGE' ? `[${r.min_value} - ${r.max_value}]` : (r.threshold_value ?? r.text_requirement ?? '')}</div>
+        </div>
+      `).join("");
+}
+
+function addBatchCustomRuleRow() {
+  if (!_activeBatchProjectId) return alert("Select a Product Project first.");
+  const name = prompt("Rule Name (e.g. Assay Limits):", "Assay Specification");
+  if (!name) return;
+  const parameter = prompt("Canonical Parameter Key (e.g. assay_percentage, water_content, batch_number):", "assay_percentage");
+  if (!parameter) return;
+  const operator = prompt("Operator (RANGE, >=, <=, REQUIRED, CONTAINS):", "RANGE") || "RANGE";
+  let min_value = null, max_value = null, threshold_value = null;
+  if (operator.toUpperCase() === "RANGE") {
+    min_value = parseFloat(prompt("Minimum value:", "98.0") || "98.0");
+    max_value = parseFloat(prompt("Maximum value:", "102.0") || "102.0");
+  } else if ([">=", "<=", "=="].includes(operator)) {
+    threshold_value = parseFloat(prompt("Threshold value:", "2.0") || "2.0");
+  }
+  _activeBatchProjectRules.push({ name, parameter, operator: operator.toUpperCase(), min_value, max_value, threshold_value, severity: "CRITICAL" });
+  renderBatchCustomRules();
+}
+
+function removeBatchCustomRule(idx) {
+  _activeBatchProjectRules.splice(idx, 1);
+  renderBatchCustomRules();
+}
+
+async function saveBatchProjectRules() {
+  if (!_activeBatchProjectId) return;
+  const res = await apiFetch(`${API_BASE}/batching/projects/${_activeBatchProjectId}/rules`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ custom_rules: _activeBatchProjectRules })
+  });
+  if (res.ok) {
+    alert("Product custom rules saved.");
+    loadBatchProjects();
+  }
+}
+
+async function registerBatchInProject() {
+  if (!_activeBatchProjectId) return;
+  const batch_number = (document.getElementById("br-num")?.value || "").trim();
+  if (!batch_number) return alert("Batch Number is required.");
+  const res = await apiFetch(`${API_BASE}/batching/projects/${_activeBatchProjectId}/batches`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      batch_number,
+      batch_size: document.getElementById("br-size")?.value || null,
+      mfg_site: document.getElementById("br-site")?.value || null,
+      mfg_date: document.getElementById("br-mfg")?.value || null,
+      expiry_date: document.getElementById("br-exp")?.value || null
+    })
+  });
+  if (res.ok) {
+    const b = await res.json();
+    document.getElementById("new-batch-form-box")?.classList.add("hidden");
+    _activeBatchDossierId = b.identification.id;
+    await selectBatchProject(_activeBatchProjectId);
+    await loadBatchDossier(b.identification.id);
+  } else {
+    const err = await res.json().catch(() => ({}));
+    alert(err.detail || "Failed to register batch.");
+  }
+}
+
+async function loadBatchDossier(batchId) {
+  _activeBatchDossierId = batchId;
+  const res = await apiFetch(`${API_BASE}/batching/batches/${batchId}`);
+  if (!res.ok) return;
+  const dash = await res.json();
+  renderBatchDossier(dash);
+}
+
+function renderBatchDossier(dash) {
+  const panel = document.getElementById("batch-dossier-panel");
+  if (!panel) return;
+  panel.classList.remove("hidden");
+
+  const id = dash.identification;
+  document.getElementById("bd-title").textContent = `Batch ${id.batch_number} — ${id.product_name}`;
+  document.getElementById("bd-ident-meta").textContent = `Site: ${id.mfg_site || '-'} | Mfg: ${id.mfg_date || '-'} | Exp: ${id.expiry_date || '-'} | Registered by: ${id.registered_by}`;
+  const stBadge = document.getElementById("bd-status-badge");
+  if (stBadge) stBadge.textContent = id.overall_status;
+
+  const modTbody = document.getElementById("bd-modules-tbody");
+  if (modTbody) {
+    modTbody.innerHTML = (dash.module_summary || []).map(m => `
+      <tr>
+        <td><span class="font-mono fw-bold">${escapeHtml(m.module_code)}</span> ${escapeHtml(m.module_name)}</td>
+        <td>${m.documents_received?.length || 0}</td>
+        <td>${m.checks_performed}</td>
+        <td class="text-green">${m.passed}</td>
+        <td class="text-red">${m.failed}</td>
+        <td class="text-amber">${m.missing_records}</td>
+        <td><span class="badge bg-secondary-lt">${escapeHtml(m.verification_status)}</span></td>
+      </tr>
+    `).join("");
+  }
+
+  const rec = dash.reconciliation || {};
+  document.getElementById("rec-theo").value = rec.theoretical_yield || "";
+  document.getElementById("rec-actual").value = rec.actual_yield || "";
+  document.getElementById("rec-rej").value = rec.rejected_quantity || "";
+  document.getElementById("rec-loss").value = rec.recorded_losses || "";
+  document.getElementById("rec-summary-text").textContent = `Yield: ${rec.percentage_yield || 0}% | Unexplained: ${rec.unexplained_discrepancies || 0}`;
+
+  const fTbody = document.getElementById("bd-findings-tbody");
+  if (fTbody) {
+    const flist = dash.detailed_findings || [];
+    fTbody.innerHTML = flist.length === 0
+      ? `<tr><td colspan="5" class="text-center text-secondary py-3">No findings recorded yet. Attach documents and run 10-Module Verify.</td></tr>`
+      : flist.map(f => `
+          <tr>
+            <td>${escapeHtml(f.module_name)}</td>
+            <td class="font-mono">${escapeHtml(f.field_checked)}</td>
+            <td><strong>${escapeHtml(f.actual)}</strong> vs ${escapeHtml(f.expected)}</td>
+            <td><span class="badge ${f.severity === 'CRITICAL' ? 'bg-red-lt text-red' : 'bg-amber-lt text-amber'}">${escapeHtml(f.severity)}</span></td>
+            <td>${escapeHtml(f.recommended_action)}</td>
+          </tr>
+        `).join("");
+  }
+}
+
+async function uploadBatchModuleFile() {
+  if (!_activeBatchDossierId) return;
+  const fInput = document.getElementById("bd-upload-file");
+  const modCode = document.getElementById("bd-upload-module")?.value || "M05";
+  if (!fInput || !fInput.files.length) return alert("Select a file to attach.");
+  const fd = new FormData();
+  fd.append("module_code", modCode);
+  fd.append("document_type", "AUTO");
+  fd.append("file", fInput.files[0]);
+  const res = await apiFetch(`${API_BASE}/batching/batches/${_activeBatchDossierId}/upload`, { method: "POST", body: fd });
+  if (res.ok) {
+    fInput.value = "";
+    await loadBatchDossier(_activeBatchDossierId);
+  } else {
+    const err = await res.json().catch(() => ({}));
+    alert(err.detail || "Upload failed.");
+  }
+}
+
+async function runSelectedBatchVerify() {
+  if (!_activeBatchDossierId) return;
+  const res = await apiFetch(`${API_BASE}/batching/batches/${_activeBatchDossierId}/verify`, { method: "POST" });
+  if (res.ok) {
+    const dash = await res.json();
+    renderBatchDossier(dash);
+  }
+}
+
+async function saveBatchReconciliation() {
+  if (!_activeBatchDossierId) return;
+  const payload = {
+    theoretical_yield: parseFloat(document.getElementById("rec-theo")?.value || "0"),
+    actual_yield: parseFloat(document.getElementById("rec-actual")?.value || "0"),
+    rejected_quantity: parseFloat(document.getElementById("rec-rej")?.value || "0"),
+    recorded_losses: parseFloat(document.getElementById("rec-loss")?.value || "0"),
+  };
+  const res = await apiFetch(`${API_BASE}/batching/batches/${_activeBatchDossierId}/reconciliation`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (res.ok) await loadBatchDossier(_activeBatchDossierId);
+}
+
+async function submitQADisposition() {
+  if (!_activeBatchDossierId) return;
+  const payload = {
+    final_disposition: document.getElementById("qa-disp-select")?.value || "On Hold",
+    qa_comments: document.getElementById("qa-disp-comment")?.value || "",
+    password: document.getElementById("qa-disp-pw")?.value || "",
+  };
+  const res = await apiFetch(`${API_BASE}/batching/batches/${_activeBatchDossierId}/dispose`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (res.ok) {
+    const dash = await res.json();
+    renderBatchDossier(dash);
+    alert(`Batch disposition recorded: ${dash.identification.overall_status}`);
+  } else {
+    const err = await res.json().catch(() => ({}));
+    alert(err.detail || "QA Disposition blocked.");
+  }
+}
+
+async function downloadBatchExport(fmt) {
+  if (!_activeBatchDossierId) return;
+  const res = await apiFetch(`${API_BASE}/batching/batches/${_activeBatchDossierId}/export/${fmt}`);
+  if (!res.ok) return alert("Export failed.");
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Batch_Report.${fmt === 'excel' ? 'xlsx' : fmt}`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// -------------------------------------------------------------
+// PHASE 3: CDSCO 10-MODULE REGULATORY COMPLIANCE UI
+// -------------------------------------------------------------
+let _activeCdscoId = "";
+
+async function loadCDSCOAssessments() {
+  const listEl = document.getElementById("cdsco-assessments-list");
+  if (!listEl) return;
+  const res = await apiFetch(`${API_BASE}/cdsco/assessments`);
+  if (!res.ok) return;
+  const items = await res.json();
+  listEl.innerHTML = items.length === 0
+    ? `<div class="text-secondary" style="font-size:12px;">No CDSCO assessments yet. Click + New to start.</div>`
+    : items.map(a => `
+        <button type="button" class="btn btn-sm text-start ${a.id === _activeCdscoId ? 'btn-indigo' : 'btn-outline-secondary'}" onclick="loadCDSCODetail('${a.id}')">
+          <div class="fw-bold">${escapeHtml(a.application_ref)}</div>
+          <div style="font-size:11px;opacity:0.8;">${escapeHtml(a.company_name)} &bull; ${escapeHtml(a.overall_status)}</div>
+        </button>
+      `).join("");
+  if (items.length > 0 && !_activeCdscoId) loadCDSCODetail(items[0].id);
+}
+
+async function createCDSCOAssessment() {
+  const application_ref = (document.getElementById("cd-ref")?.value || "").trim();
+  const company_name = (document.getElementById("cd-comp")?.value || "").trim();
+  if (!application_ref || !company_name) return alert("Application Ref and Company Name are required.");
+  const res = await apiFetch(`${API_BASE}/cdsco/assessments`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      application_ref,
+      company_name,
+      licence_number: document.getElementById("cd-lic")?.value || null,
+      site_address: document.getElementById("cd-site")?.value || null,
+      responsible_officer: document.getElementById("cd-officer")?.value || null
+    })
+  });
+  if (res.ok) {
+    const d = await res.json();
+    document.getElementById("new-cdsco-form")?.classList.add("hidden");
+    _activeCdscoId = d.registration.id;
+    await loadCDSCOAssessments();
+    renderCDSCODetail(d);
+  }
+}
+
+async function loadCDSCODetail(id) {
+  _activeCdscoId = id;
+  const res = await apiFetch(`${API_BASE}/cdsco/assessments/${id}`);
+  if (res.ok) renderCDSCODetail(await res.json());
+}
+
+function renderCDSCODetail(d) {
+  document.getElementById("cdsco-detail-panel")?.classList.remove("hidden");
+  const r = d.registration;
+  document.getElementById("cd-detail-title").textContent = `${r.application_ref} — ${r.company_name}`;
+  document.getElementById("cd-detail-meta").textContent = `Licence: ${r.licence_number || '-'} | Officer: ${r.responsible_officer || '-'}`;
+  document.getElementById("cd-detail-status").textContent = r.overall_status;
+
+  const modTbody = document.getElementById("cd-modules-tbody");
+  if (modTbody) {
+    modTbody.innerHTML = (d.module_states || []).map(m => `
+      <tr>
+        <td><span class="font-mono fw-bold">${escapeHtml(m.module_code)}</span> ${escapeHtml(m.module_name)}</td>
+        <td>${escapeHtml(m.regulation_source)} <span class="text-secondary">(${escapeHtml(m.regulation_version)})</span></td>
+        <td class="font-mono">${escapeHtml(m.effective_date)}</td>
+        <td>${m.documents_received?.length || 0}</td>
+        <td><span class="badge bg-secondary-lt">${escapeHtml(m.status)}</span></td>
+      </tr>
+    `).join("");
+  }
+
+  const smTbody = document.getElementById("cd-schedm-tbody");
+  if (smTbody) {
+    smTbody.innerHTML = (d.schedule_m_matrix || []).map(s => `
+      <tr>
+        <td class="fw-semibold">${escapeHtml(s.area)}</td>
+        <td class="font-mono">${escapeHtml(s.clause)}</td>
+        <td>${escapeHtml(s.uploaded_evidence)}</td>
+        <td><span class="badge ${s.assessment === 'Compliant' ? 'bg-green-lt text-green' : 'bg-amber-lt text-amber'}">${escapeHtml(s.assessment)}</span></td>
+      </tr>
+    `).join("");
+  }
+}
+
+async function uploadCDSCOEvidence() {
+  if (!_activeCdscoId) return;
+  const fIn = document.getElementById("cd-upload-file");
+  const mod = document.getElementById("cd-upload-mod")?.value || "C03";
+  if (!fIn || !fIn.files.length) return alert("Select an evidence file.");
+  const fd = new FormData();
+  fd.append("module_code", mod);
+  fd.append("document_type", "AUTO");
+  fd.append("file", fIn.files[0]);
+  const res = await apiFetch(`${API_BASE}/cdsco/assessments/${_activeCdscoId}/upload`, { method: "POST", body: fd });
+  if (res.ok) {
+    fIn.value = "";
+    await loadCDSCODetail(_activeCdscoId);
+  }
+}
+
+async function verifyCDSCOAssessment() {
+  if (!_activeCdscoId) return;
+  const res = await apiFetch(`${API_BASE}/cdsco/assessments/${_activeCdscoId}/verify`, { method: "POST" });
+  if (res.ok) renderCDSCODetail(await res.json());
+}
+
+async function downloadCDSCOReport(reportType) {
+  if (!_activeCdscoId) return;
+  const res = await apiFetch(`${API_BASE}/cdsco/assessments/${_activeCdscoId}/export/${reportType}`);
+  if (!res.ok) return alert("Report export failed.");
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `CDSCO_${reportType}.pdf`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// -------------------------------------------------------------
+// PHASE 4: ANDA 10-MODULE REGULATORY INTELLIGENCE UI
+// -------------------------------------------------------------
+let _activeAndaId = "";
+
+async function loadANDAProjects() {
+  const listEl = document.getElementById("anda-projects-list");
+  if (!listEl) return;
+  const res = await apiFetch(`${API_BASE}/anda/projects`);
+  if (!res.ok) return;
+  const items = await res.json();
+  listEl.innerHTML = items.length === 0
+    ? `<div class="text-secondary" style="font-size:12px;">No ANDA dossiers yet. Click + New to create one.</div>`
+    : items.map(p => `
+        <button type="button" class="btn btn-sm text-start ${p.id === _activeAndaId ? 'btn-indigo' : 'btn-outline-secondary'}" onclick="loadANDADetail('${p.id}')">
+          <div class="fw-bold">${escapeHtml(p.application_number)}</div>
+          <div style="font-size:11px;opacity:0.8;">${escapeHtml(p.generic_product_name)} &bull; ${escapeHtml(p.overall_status)}</div>
+        </button>
+      `).join("");
+  if (items.length > 0 && !_activeAndaId) loadANDADetail(items[0].id);
+}
+
+async function createANDAProject() {
+  const application_number = (document.getElementById("an-num")?.value || "").trim();
+  const generic_product_name = (document.getElementById("an-gen")?.value || "").trim();
+  const active_ingredient = (document.getElementById("an-api")?.value || "").trim();
+  if (!application_number || !generic_product_name || !active_ingredient) {
+    return alert("ANDA No., Generic Name, and Active Ingredient are required.");
+  }
+  const res = await apiFetch(`${API_BASE}/anda/projects`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      application_number,
+      generic_product_name,
+      active_ingredient,
+      rld_name: document.getElementById("an-rld")?.value || null,
+      rld_application_number: document.getElementById("an-rld-app")?.value || null,
+      patent_certification: document.getElementById("an-pat")?.value || "Paragraph I"
+    })
+  });
+  if (res.ok) {
+    const d = await res.json();
+    document.getElementById("new-anda-form")?.classList.add("hidden");
+    _activeAndaId = d.project.id;
+    await loadANDAProjects();
+    renderANDADetail(d);
+  }
+}
+
+async function loadANDADetail(id) {
+  _activeAndaId = id;
+  const res = await apiFetch(`${API_BASE}/anda/projects/${id}`);
+  if (res.ok) renderANDADetail(await res.json());
+}
+
+function renderANDADetail(d) {
+  document.getElementById("anda-detail-panel")?.classList.remove("hidden");
+  const p = d.project;
+  document.getElementById("an-detail-title").textContent = `${p.application_number} — ${p.generic_product_name}`;
+  document.getElementById("an-detail-meta").textContent = `RLD: ${p.rld_name || '-'} (${p.rld_application_number || '-'}) | Patent: ${p.patent_certification} (${p.legal_review_status})`;
+  document.getElementById("an-detail-status").textContent = p.overall_status;
+
+  const modTbody = document.getElementById("an-modules-tbody");
+  if (modTbody) {
+    modTbody.innerHTML = (d.module_states || []).map(m => `
+      <tr>
+        <td><span class="font-mono fw-bold">${escapeHtml(m.module_code)}</span> ${escapeHtml(m.module_name)}</td>
+        <td><div>${escapeHtml(m.binding_regulation)}</div><div class="text-secondary" style="font-size:11px;">${escapeHtml(m.nonbinding_guidance)}</div></td>
+        <td>${m.documents_received?.length || 0}</td>
+        <td><span class="badge bg-secondary-lt">${escapeHtml(m.status)}</span></td>
+      </tr>
+    `).join("");
+  }
+}
+
+async function uploadANDAModuleDoc() {
+  if (!_activeAndaId) return;
+  const fIn = document.getElementById("an-upload-file");
+  const mod = document.getElementById("an-upload-mod")?.value || "A05";
+  const seq = document.getElementById("an-upload-seq")?.value || "0000";
+  if (!fIn || !fIn.files.length) return alert("Select an eCTD/ANDA document.");
+  const fd = new FormData();
+  fd.append("module_code", mod);
+  fd.append("ectd_sequence", seq);
+  fd.append("document_type", "AUTO");
+  fd.append("file", fIn.files[0]);
+  const res = await apiFetch(`${API_BASE}/anda/projects/${_activeAndaId}/upload`, { method: "POST", body: fd });
+  if (res.ok) {
+    fIn.value = "";
+    await loadANDADetail(_activeAndaId);
+  }
+}
+
+async function verifyANDAProject() {
+  if (!_activeAndaId) return;
+  const res = await apiFetch(`${API_BASE}/anda/projects/${_activeAndaId}/verify`, { method: "POST" });
+  if (res.ok) renderANDADetail(await res.json());
+}
+
+async function downloadANDAReport(reportType) {
+  if (!_activeAndaId) return;
+  const res = await apiFetch(`${API_BASE}/anda/projects/${_activeAndaId}/export/${reportType}`);
+  if (!res.ok) return alert("Report export failed.");
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `ANDA_${reportType}.pdf`;
+  a.click();
+  URL.revokeObjectURL(url);
+}

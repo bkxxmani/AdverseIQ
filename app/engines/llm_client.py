@@ -10,8 +10,8 @@ T = TypeVar("T", bound=BaseModel)
 
 
 def _extract_json_text(raw: str) -> str:
-    """Strip markdown code fences if a model wraps JSON in ```json ... ```."""
-    text = raw.strip()
+    """Strip Qwen3 <think> blocks and markdown code fences if a model wraps JSON."""
+    text = re.sub(r"<think>[\s\S]*?</think>", "", raw, flags=re.IGNORECASE).strip()
     fence = re.search(r"```(?:json)?\s*([\s\S]*?)```", text, re.IGNORECASE)
     if fence:
         return fence.group(1).strip()
@@ -66,20 +66,24 @@ def _build_payload(
     else:
         response_format = {"type": "json_object"}
 
+    effective_sys = system_prompt
+    if "qwen3" in AI_MODEL.lower() and not effective_sys.lstrip().startswith("/no_think"):
+        effective_sys = f"/no_think\n{effective_sys}"
+
     payload: Dict[str, Any] = {
         "model": AI_MODEL,
         "messages": [
-            {"role": "system", "content": system_prompt},
+            {"role": "system", "content": effective_sys},
             {"role": "user", "content": user_prompt}
         ],
         "temperature": 0.0,
-        "max_tokens": 1200,
+        "max_tokens": 800,
         "response_format": response_format
     }
 
     # Ollama-specific context cap to protect 4 GB VRAM
     if "11434" in AI_BASE_URL or AI_API_KEY == "ollama":
-        payload["options"] = {"num_ctx": AI_NUM_CTX, "num_predict": 1200, "temperature": 0.0}
+        payload["options"] = {"num_ctx": AI_NUM_CTX, "num_predict": 800, "temperature": 0.0}
 
     return payload
 

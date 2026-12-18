@@ -200,3 +200,152 @@ class AuditLog(Base):
     new_value = Column(JSON, nullable=True)
     justification_reason = Column(Text, nullable=True)
     timestamp = Column(DateTime, default=datetime.utcnow)
+
+
+class BatchProductProject(Base):
+    __tablename__ = "batch_product_projects"
+
+    id = Column(String, primary_key=True, default=generate_uuid)
+    name = Column(String(255), nullable=False)
+    product_code = Column(String(100), nullable=True)
+    dosage_form = Column(String(100), default="Tablet")
+    strength = Column(String(100), nullable=True)
+    master_formula_ref = Column(String(150), nullable=True)
+    description = Column(Text, nullable=True)
+    custom_rules = Column(JSON, default=list)
+    created_by = Column(String(100), default="analyst")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    batches = relationship("BatchRegistration", back_populates="project", cascade="all, delete-orphan")
+
+
+class BatchRegistration(Base):
+    __tablename__ = "batch_registrations"
+
+    id = Column(String, primary_key=True, default=generate_uuid)
+    project_id = Column(String, ForeignKey("batch_product_projects.id", ondelete="CASCADE"), nullable=False)
+    batch_number = Column(String(100), unique=True, nullable=False, index=True)
+    product_name = Column(String(255), nullable=False)
+    product_code = Column(String(100), nullable=True)
+    dosage_form = Column(String(100), default="Tablet")
+    strength = Column(String(100), nullable=True)
+    batch_size = Column(String(100), nullable=True)
+    mfg_date = Column(String(50), nullable=True)
+    expiry_date = Column(String(50), nullable=True)
+    mfg_site = Column(String(255), nullable=True)
+    master_formula_ref = Column(String(150), nullable=True)
+    registered_by = Column(String(100), default="analyst")
+    overall_status = Column(String(50), default="Not Started")
+    module_states = Column(JSON, default=list)
+    reconciliation_data = Column(JSON, default=dict)
+    qa_signoff = Column(JSON, default=dict)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    project = relationship("BatchProductProject", back_populates="batches")
+    batch_docs = relationship("BatchModuleDocument", back_populates="batch", cascade="all, delete-orphan")
+
+
+class BatchModuleDocument(Base):
+    __tablename__ = "batch_module_documents"
+
+    id = Column(String, primary_key=True, default=generate_uuid)
+    batch_id = Column(String, ForeignKey("batch_registrations.id", ondelete="CASCADE"), nullable=False)
+    document_id = Column(String, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False)
+    module_code = Column(String(20), nullable=False)  # M01..M10
+    module_name = Column(String(150), nullable=False)
+    file_name = Column(String(255), nullable=False)
+    file_hash_sha256 = Column(String(64), nullable=False)
+    findings_snapshot = Column(JSON, default=list)
+    uploaded_by = Column(String(100), default="analyst")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    batch = relationship("BatchRegistration", back_populates="batch_docs")
+
+
+class CDSCOAssessment(Base):
+    __tablename__ = "cdsco_assessments"
+
+    id = Column(String, primary_key=True, default=generate_uuid)
+    application_ref = Column(String(120), unique=True, nullable=False, index=True)
+    company_name = Column(String(255), nullable=False)
+    site_address = Column(Text, nullable=True)
+    licence_number = Column(String(120), nullable=True)
+    product_category = Column(String(120), default="Formulation")
+    dosage_form = Column(String(100), default="Tablet")
+    application_type = Column(String(100), default="Manufacturing / GMP")
+    licensing_authority = Column(String(150), default="CDSCO / State Licensing Authority")
+    submission_date = Column(String(50), nullable=True)
+    responsible_officer = Column(String(120), nullable=True)
+    overall_status = Column(String(60), default="Not Started")
+    module_states = Column(JSON, default=list)
+    schedule_m_matrix = Column(JSON, default=list)
+    not_applicable_justifications = Column(JSON, default=dict)
+    qa_signoff = Column(JSON, default=dict)
+    created_by = Column(String(100), default="analyst")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    evidences = relationship("CDSCOModuleEvidence", back_populates="assessment", cascade="all, delete-orphan")
+
+
+class CDSCOModuleEvidence(Base):
+    __tablename__ = "cdsco_module_evidences"
+
+    id = Column(String, primary_key=True, default=generate_uuid)
+    assessment_id = Column(String, ForeignKey("cdsco_assessments.id", ondelete="CASCADE"), nullable=False)
+    document_id = Column(String, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False)
+    module_code = Column(String(20), nullable=False)  # C01..C10
+    module_name = Column(String(150), nullable=False)
+    file_name = Column(String(255), nullable=False)
+    file_hash_sha256 = Column(String(64), nullable=False)
+    findings_snapshot = Column(JSON, default=list)
+    extracted_summary = Column(JSON, default=dict)
+    uploaded_by = Column(String(100), default="analyst")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    assessment = relationship("CDSCOAssessment", back_populates="evidences")
+
+
+class ANDAProject(Base):
+    __tablename__ = "anda_projects"
+
+    id = Column(String, primary_key=True, default=generate_uuid)
+    application_number = Column(String(100), unique=True, nullable=False, index=True)
+    generic_product_name = Column(String(255), nullable=False)
+    active_ingredient = Column(String(255), nullable=False)
+    dosage_form = Column(String(100), default="Tablet")
+    strength = Column(String(100), nullable=True)
+    route_of_administration = Column(String(100), default="Oral")
+    rld_name = Column(String(255), nullable=True)
+    rld_application_number = Column(String(100), nullable=True)
+    rld_manufacturer = Column(String(255), nullable=True)
+    orange_book_ref = Column(String(150), nullable=True)
+    psg_reference = Column(String(150), nullable=True)
+    patent_certification = Column(String(50), default="Paragraph I")
+    legal_review_status = Column(String(50), default="Review Required")
+    fda_communications = Column(JSON, default=list)
+    overall_status = Column(String(80), default="Not Started")
+    module_states = Column(JSON, default=list)
+    qa_signoff = Column(JSON, default=dict)
+    created_by = Column(String(100), default="analyst")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    documents = relationship("ANDAModuleDocument", back_populates="project", cascade="all, delete-orphan")
+
+
+class ANDAModuleDocument(Base):
+    __tablename__ = "anda_module_documents"
+
+    id = Column(String, primary_key=True, default=generate_uuid)
+    project_id = Column(String, ForeignKey("anda_projects.id", ondelete="CASCADE"), nullable=False)
+    document_id = Column(String, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False)
+    module_code = Column(String(20), nullable=False)  # A01..A10
+    module_name = Column(String(150), nullable=False)
+    ectd_sequence = Column(String(20), default="0000")
+    file_name = Column(String(255), nullable=False)
+    file_hash_sha256 = Column(String(64), nullable=False)
+    pdf_tech_valid = Column(Boolean, default=True)
+    findings_snapshot = Column(JSON, default=list)
+    uploaded_by = Column(String(100), default="analyst")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    project = relationship("ANDAProject", back_populates="documents")

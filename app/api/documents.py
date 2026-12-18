@@ -16,10 +16,11 @@ from app.engines.job_queue import run_serialized
 from app.models import Document, ExtractedParameter, ChromatogramPeak, TLCRecord, AuditLog, VerificationCase, RegulatoryRule, Finding
 from app.extractors.pdf_extractor import extract_pdf_data
 from app.extractors.excel_csv_extractor import extract_excel_data, extract_csv_data
-from app.extractors.docx_extractor import extract_docx_data
+from app.extractors.docx_extractor import extract_docx_data, render_docx_preview_html
 from app.engines.normalizer import normalize_field
 from app.engines.regulatory_engine import verify_document_against_regulatory_rules
 from app.engines.compiler_diagnostics import format_compiler_diagnostics
+from app.engines.rule_evaluator import attach_visual_locations
 from app.engines.ai_extractor import extract_pdf_with_ai_async
 from app.engines.ai_compliance_engine import evaluate_compliance_with_ai
 from app.engines.knowledge_base import get_knowledge_stats
@@ -70,7 +71,13 @@ async def ingest_file_bytes_async(
     file_hash = hashlib.sha256(contents).hexdigest()
     file_ext = filename.split(".")[-1].upper() if "." in filename else "PDF"
 
-    # Temporary file processing: extracted in-memory / temporary file, then immediately removed
+    # Preserve original uploaded file in UPLOAD_DIR for ALCOA+ & Visual PDF/DOCX Viewer
+    safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", os.path.basename(filename or "document.pdf"))
+    preserved_path = UPLOAD_DIR / f"{file_hash[:12]}_{safe_name}"
+    if not preserved_path.exists():
+        preserved_path.write_bytes(contents)
+
+    # Temporary file processing for extraction
     suffix = f".{file_ext.lower()}"
     with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp_file:
         tmp_file.write(contents)
@@ -139,7 +146,9 @@ async def ingest_file_bytes_async(
     if tlc_list:
         extracted_numeric["calculated_rf"] = tlc_list[0].get("calculated_rf")
 
-    jur_upper = "CDSCO"  # Strictly enforce CDSCO / IP / Schedule M (US FDA removed)
+    jur_upper = (jurisdiction or "CDSCO").strip().upper()
+    if jur_upper not in ("CDSCO", "ANDA", "BATCH"):
+        jur_upper = "CDSCO"
     document_type = _auto_classify_document_type(filename, extracted, document_type)
     extraction_engine = extracted.get("extraction_engine", "deterministic")
     findings = []
@@ -354,7 +363,10 @@ async def ingest_file_bytes_async(
         calculation_breakdown["has_tlc"] = True
         calculation_breakdown["tlc"] = tlc_steps
 
-    # Format into Apple-grade diagnostics
+    # Ground every finding to exact PDF bbox / DOCX block_id + rectification guidance
+    findings = attach_visual_locations(findings, normalized_params_list, peaks_list, tlc_list)
+
+    # Format into compiler diagnostics
     batch_title = filename.split(".")[0].upper()
     diag_report = format_compiler_diagnostics(findings, batch_id=batch_title)
 
@@ -394,7 +406,7 @@ async def ingest_file_bytes_async(
             doc_obj = Document(
                 case_id=persisted_case_id,
                 file_name=filename,
-                file_path="in-memory",
+                file_path=str(preserved_path),
                 file_hash_sha256=file_hash,
                 file_format=file_ext,
                 document_type=document_type,
@@ -493,10 +505,13 @@ async def ingest_file_bytes_async(
         "case_id": persisted_case_id,
         "document_id": persisted_doc_id,
         "file_name": filename,
+        "file_format": file_ext,
         "document_type": document_type,
         "detected_document_type": document_type,
+        "jurisdiction": jur_upper,
         "sha256": file_hash,
         "page_count": extracted.get("page_count", 1),
+        "preview_html": extracted.get("preview_html"),
         "parameters": normalized_params_list,
         "peaks": peaks_list,
         "tlc_records": tlc_list,
@@ -551,7 +566,7 @@ async def upload_document(
             raise HTTPException(status_code=413, detail="Uploaded file exceeds size limit.")
         document_type = payload.get("document_type", "COA")
         case_id = payload.get("case_id")
-        jurisdiction = "CDSCO"
+        jurisdiction = (payload.get("jurisdiction") or "CDSCO").strip().upper()
         return await run_serialized(
             lambda: ingest_file_bytes_async(filename, contents, document_type, case_id, db, jurisdiction=jurisdiction)
         )
@@ -578,7 +593,7 @@ async def upload_document(
         elif field_name == "document_type":
             document_type = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip() or "AUTO"
         elif field_name == "jurisdiction":
-            jurisdiction = "CDSCO"
+            jurisdiction = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip().upper() or "CDSCO"
         elif field_name == "file":
             filename = part.get_filename() or "uploaded_document.pdf"
             contents = part.get_payload(decode=True) or b""
@@ -673,3 +688,24 @@ def download_document(document_id: str, db: Session = Depends(get_db)):
     if not doc or not os.path.exists(doc.file_path):
         raise HTTPException(status_code=404, detail="File not found")
     return FileResponse(doc.file_path, filename=doc.file_name)
+
+
+@router.get("/{document_id}/file")
+def view_document_inline(document_id: str, db: Session = Depends(get_db)):
+    """Serves the preserved PDF/document inline for the PDF.js visual red-box viewer."""
+    doc = db.query(Document).filter(Document.id == document_id).first()
+    if not doc or not doc.file_path or not os.path.exists(doc.file_path):
+        raise HTTPException(status_code=404, detail="Preserved document file not found")
+    media_type = "application/pdf" if doc.file_format.upper() == "PDF" else "application/octet-stream"
+    return FileResponse(doc.file_path, media_type=media_type, headers={"Content-Disposition": f'inline; filename="{doc.file_name}"'})
+
+
+@router.get("/{document_id}/preview-html")
+def preview_document_html(document_id: str, db: Session = Depends(get_db)):
+    """Returns block-indexed HTML for Word (.docx) documents so errors highlight in red."""
+    doc = db.query(Document).filter(Document.id == document_id).first()
+    if not doc or not doc.file_path or not os.path.exists(doc.file_path):
+        raise HTTPException(status_code=404, detail="Preserved document file not found")
+    if doc.file_format.upper() != "DOCX":
+        raise HTTPException(status_code=400, detail="HTML block preview is only supported for DOCX files.")
+    return {"document_id": doc.id, "file_name": doc.file_name, "html": render_docx_preview_html(doc.file_path)}

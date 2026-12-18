@@ -11,7 +11,7 @@ from app.config import ALLOWED_ORIGINS, PUBLIC_AI_API_URL
 from app.database import engine, Base, SessionLocal
 from app.models import RegulatoryRule
 from app.engines.regulatory_engine import FDA_CDSCO_RULES
-from app.api import cases, documents, regulatory, findings, audit, reports, analytical, admin_rules, gateway, suite
+from app.api import cases, documents, regulatory, findings, audit, reports, analytical, admin_rules, gateway, suite, batching, cdsco, anda
 
 # Initialize Database Schema
 Base.metadata.create_all(bind=engine)
@@ -80,6 +80,9 @@ app.include_router(reports.router, prefix="/api/v1")
 app.include_router(analytical.router, prefix="/api/v1")
 app.include_router(admin_rules.router, prefix="/api/v1")
 app.include_router(suite.router, prefix="/api/v1")
+app.include_router(batching.router, prefix="/api/v1")
+app.include_router(cdsco.router, prefix="/api/v1")
+app.include_router(anda.router, prefix="/api/v1")
 
 # Static frontend assets
 STATIC_DIR = Path(__file__).resolve().parent / "static"

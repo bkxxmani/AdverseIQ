@@ -28,10 +28,10 @@ DEFAULT_SYSTEM_SUITABILITY = {
 AI_MODE = os.environ.get("AI_MODE", "hybrid").lower()  # "ai", "hybrid", "deterministic"
 AI_BASE_URL = os.environ.get("AI_BASE_URL", "http://127.0.0.1:11434/v1").rstrip("/")
 AI_API_KEY = os.environ.get("AI_API_KEY", "ollama")
-AI_MODEL = os.environ.get("AI_MODEL", "qwen2.5:3b")
+AI_MODEL = os.environ.get("AI_MODEL", "qwen3:4b")
 AI_NUM_CTX = int(os.environ.get("AI_NUM_CTX", "3072"))
 AI_MAX_CONCURRENCY = int(os.environ.get("AI_MAX_CONCURRENCY", "1" if not IS_VERCEL else "5"))
-AI_TIMEOUT_SECONDS = float(os.environ.get("AI_TIMEOUT_SECONDS", "90.0"))
+AI_TIMEOUT_SECONDS = float(os.environ.get("AI_TIMEOUT_SECONDS", "45.0"))
 
 # Embeddings & Vector Knowledge Base
 EMBEDDING_PROVIDER = os.environ.get("EMBEDDING_PROVIDER", "api" if IS_VERCEL else "local").lower()
