@@ -127,6 +127,7 @@ async def ingest_file_bytes_async(
             "unit": norm["unit"],
             "page_number": p.get("page_number", 1),
             "bbox": p.get("bbox", (0.05, 0.1, 0.95, 0.15)),
+            "block_id": p.get("block_id"),
             "confidence": p.get("confidence", 0.95)
         })
 
@@ -364,7 +365,13 @@ async def ingest_file_bytes_async(
         calculation_breakdown["tlc"] = tlc_steps
 
     # Ground every finding to exact PDF bbox / DOCX block_id + rectification guidance
-    findings = attach_visual_locations(findings, normalized_params_list, peaks_list, tlc_list)
+    findings = attach_visual_locations(
+        findings,
+        normalized_params_list,
+        peaks_list,
+        tlc_list,
+        raw_pages=extracted.get("raw_pages", []),
+    )
 
     # Format into compiler diagnostics
     batch_title = filename.split(".")[0].upper()

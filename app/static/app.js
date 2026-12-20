@@ -104,7 +104,7 @@ function selectAppMode(mode) {
     switchSuiteView("view-anda-suite");
     loadANDAProjects();
   } else {
-    switchSuiteView("view-qc-studio");
+    switchSuiteView("view-dashboard");
   }
 }
 
@@ -116,7 +116,12 @@ function showAuthenticatedApp() {
 
   const user = sessionStorage.getItem("adversiq_user") || "analyst";
   const pill = document.getElementById("auth-user-pill");
-  if (pill) pill.innerHTML = `<i class="ti ti-user-check me-1"></i> ${escapeHtml(user)}`;
+  if (pill) pill.textContent = user;
+  const avatar = document.getElementById("auth-user-avatar");
+  if (avatar) avatar.textContent = (user.slice(0, 2) || "AN").toUpperCase();
+  const welcomeUser = document.getElementById("dash-welcome-user");
+  if (welcomeUser) welcomeUser.textContent = user.charAt(0).toUpperCase() + user.slice(1);
+  updateDashboardClock();
 
   checkBackendHealth();
   loadBatchesList().then(() => loadBatchWorkspace());
@@ -471,65 +476,159 @@ function handleGlobalSearch() {
   switchSuiteView("view-ip-rules");
 }
 
+function formatShortDateTime(isoOrStr) {
+  if (!isoOrStr) return "-";
+  const d = new Date(isoOrStr);
+  if (isNaN(d.getTime())) return String(isoOrStr);
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) + ", " +
+    d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+}
+
+function updateDashboardClock() {
+  const now = new Date();
+  const dEl = document.getElementById("dash-date-str");
+  const tEl = document.getElementById("dash-time-str");
+  if (dEl) dEl.textContent = now.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  if (tEl) tEl.textContent = now.toLocaleDateString("en-US", { weekday: "short" }) + ", " +
+    now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+}
+
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    document.getElementById("global-search-input")?.focus();
+  }
+});
+
+function buildSparklineSvg(strokeColor) {
+  return `<svg width="64" height="26" viewBox="0 0 64 26" fill="none" aria-hidden="true">
+    <path d="M2 20 C12 20, 16 12, 24 14 C32 16, 38 7, 46 10 C53 12, 57 5, 62 4" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+}
+
 // -------------------------------------------------------------
 // 4. REAL DB-DRIVEN SESSION OVERVIEW (ZERO STATIC DATA)
 // -------------------------------------------------------------
 async function loadSuiteOverview() {
+  updateDashboardClock();
   try {
     const res = await apiFetch(`${API_BASE}/suite/overview`, {}, 10000);
     if (!res.ok) return;
     const data = await res.json();
     const k = data.kpis || {};
 
+    const totalBatches = k.total_batches || 0;
+    const docsVerified = k.documents_verified || 0;
+    const passCount = k.compliant_records || 0;
+    const failCount = k.non_compliant_records || 0;
+    const critCount = k.critical_findings || 0;
+    const totalFindings = k.total_findings || 0;
+
+    ["sidebar-alerts-badge", "topbar-alerts-badge"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(totalFindings);
+    });
+
     const grid = document.getElementById("dashboard-kpi-grid");
     if (grid) {
       const cards = [
-        { lbl: "Batches / Cases", val: k.total_batches || 0, icon: "ti-box", bg: "bg-blue-lt text-blue" },
-        { lbl: "Documents Verified", val: k.documents_verified || 0, icon: "ti-file-check", bg: "bg-indigo-lt text-indigo" },
-        { lbl: "Compliant (PASS)", val: k.compliant_records || 0, icon: "ti-circle-check", bg: "bg-green-lt text-green" },
-        { lbl: "Non-Compliant (FAIL)", val: k.non_compliant_records || 0, icon: "ti-alert-octagon", bg: "bg-red-lt text-red" },
-        { lbl: "Critical Findings", val: k.critical_findings || 0, icon: "ti-alert-triangle", bg: "bg-amber-lt text-amber" },
-        { lbl: "Total Findings", val: k.total_findings || 0, icon: "ti-bell-ringing", bg: "bg-cyan-lt text-cyan" },
+        { lbl: "Batches / Cases", val: totalBatches, icon: "ti-box", bg: "bg-blue-lt text-blue", spark: "#3B82F6" },
+        { lbl: "Documents Verified", val: docsVerified, icon: "ti-file-check", bg: "bg-indigo-lt text-indigo", spark: "#6366F1" },
+        { lbl: "Compliant (PASS)", val: passCount, icon: "ti-circle-check", bg: "bg-green-lt text-green", spark: "#10B981" },
+        { lbl: "Non-Compliant (FAIL)", val: failCount, icon: "ti-alert-circle", bg: "bg-red-lt text-red", spark: "#EF4444" },
+        { lbl: "Critical Findings", val: critCount, icon: "ti-alert-triangle", bg: "bg-amber-lt text-amber", spark: "#F59E0B" },
       ];
       grid.innerHTML = cards.map(c => `
-        <div class="kpi-tile">
-          <div class="kpi-icon ${c.bg}"><i class="ti ${c.icon}"></i></div>
-          <div>
-            <div class="kpi-lbl">${c.lbl}</div>
-            <div class="kpi-val">${c.val}</div>
+        <div class="dash-kpi-card">
+          <div class="dash-kpi-left">
+            <div class="kpi-icon ${c.bg}"><i class="ti ${c.icon}"></i></div>
+            <div>
+              <div class="kpi-lbl">${c.lbl}</div>
+              <div class="kpi-val">${c.val}</div>
+            </div>
           </div>
+          ${buildSparklineSvg(c.spark)}
         </div>
       `).join("");
     }
 
+    const donutHost = document.getElementById("dash-compliance-overview");
+    if (donutHost) {
+      const totalEval = passCount + failCount;
+      const passPct = totalEval > 0 ? Math.round((passCount / totalEval) * 100) : 0;
+      const failPct = totalEval > 0 ? 100 - passPct : 0;
+      const radius = 52;
+      const circumference = 2 * Math.PI * radius;
+      const passArc = totalEval > 0 ? (passPct / 100) * circumference : 0;
+      const failArc = totalEval > 0 ? circumference - passArc : 0;
+
+      donutHost.innerHTML = `
+        <div class="compliance-donut-grid">
+          <div class="position-relative d-inline-flex align-items-center justify-content-center" style="width:140px;height:140px;">
+            <svg width="140" height="140" viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="${radius}" fill="none" stroke="var(--bg-card-alt)" stroke-width="16"/>
+              ${totalEval > 0 ? `
+                <circle cx="70" cy="70" r="${radius}" fill="none" stroke="#EF4444" stroke-width="16"
+                  stroke-dasharray="${failArc} ${circumference}" stroke-dashoffset="${-passArc}" transform="rotate(-90 70 70)"/>
+                <circle cx="70" cy="70" r="${radius}" fill="none" stroke="#10B981" stroke-width="16"
+                  stroke-dasharray="${passArc} ${circumference}" stroke-linecap="round" transform="rotate(-90 70 70)"/>
+              ` : ""}
+            </svg>
+            <div class="position-absolute text-center">
+              <div style="font-size:22px;font-weight:700;line-height:1.1;">${passPct}%</div>
+              <div class="text-secondary" style="font-size:10.5px;">Overall<br>Compliance</div>
+            </div>
+          </div>
+          <div style="min-width:170px;flex:1;max-width:220px;">
+            <div class="compliance-legend-row">
+              <span><span class="compliance-dot" style="background:#10B981;"></span>Compliant</span>
+              <span class="fw-semibold font-mono">${passCount} <span class="text-secondary ms-2">${passPct}%</span></span>
+            </div>
+            <div class="compliance-legend-row">
+              <span><span class="compliance-dot" style="background:#EF4444;"></span>Non-Compliant</span>
+              <span class="fw-semibold font-mono">${failCount} <span class="text-secondary ms-2">${failPct}%</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="compliance-insight-bar">
+          <span><i class="ti ti-shield-check text-green me-2"></i>${totalEval > 0 ? `${passCount} of ${totalEval} verified documents passed compliance checks.` : "Upload and verify documents to compute compliance rate."}</span>
+          <a href="#" class="text-blue text-decoration-none" onclick="switchSuiteView('view-qc-studio');return false;"><i class="ti ti-arrow-up-right"></i></a>
+        </div>
+      `;
+    }
+
     const tbody = document.getElementById("dash-recent-verifications-tbody");
     if (tbody) {
-      const rows = data.recent_verifications || [];
+      const rows = (data.recent_verifications || []).slice(0, 6);
       tbody.innerHTML = rows.length === 0
-        ? `<tr><td colspan="6" class="text-center text-secondary py-4">No documents verified yet. Upload a document in Upload &amp; Verify to begin.</td></tr>`
+        ? `<tr><td colspan="5" class="text-center text-secondary py-4">No documents verified yet. Upload a document in QC / Lab to begin.</td></tr>`
         : rows.map(r => `
-            <tr style="font-size:12px;">
+            <tr>
               <td class="fw-semibold">${escapeHtml(r.file_name)}</td>
               <td><span class="badge bg-indigo-lt">${escapeHtml(r.document_type)}</span></td>
-              <td class="font-mono">${escapeHtml(r.ai_model)}</td>
               <td><span class="badge ${r.verdict === 'PASS' ? 'bg-green-lt text-green' : 'bg-red-lt text-red'}">${escapeHtml(r.verdict)}</span></td>
-              <td>${r.error_count}</td>
-              <td class="text-secondary">${escapeHtml(r.timestamp)}</td>
+              <td class="text-secondary font-mono" style="font-size:12px;">${escapeHtml(formatShortDateTime(r.timestamp))}</td>
+              <td><button type="button" class="btn btn-sm btn-outline-secondary" onclick="switchSuiteView('view-integrity')">View</button></td>
             </tr>
           `).join("");
     }
 
     const ins = document.getElementById("dash-ai-insights");
     if (ins) {
-      const fList = data.ai_insights || [];
+      const fList = (data.ai_insights || []).slice(0, 6);
       ins.innerHTML = fList.length === 0
-        ? `<div class="text-secondary" style="font-size:13px;">No findings logged yet.</div>`
-        : fList.map(i => `
-            <div class="d-flex justify-content-between align-items-start gap-2 pb-2 mb-2" style="border-bottom:1px solid var(--border-color);font-size:12px;">
-              <div>${escapeHtml(i.text)}</div>
-              <span class="badge ${i.severity === 'CRITICAL' ? 'bg-red-lt text-red' : 'bg-yellow-lt text-yellow'}" style="font-size:10px;">${escapeHtml(i.severity)}</span>
-            </div>
-          `).join("");
+        ? `<tr><td colspan="3" class="text-center text-secondary py-4">No findings logged yet.</td></tr>`
+        : fList.map(i => {
+            const sev = (i.severity || "MAJOR").toUpperCase();
+            const sevCls = sev === "CRITICAL" ? "bg-red-lt text-red" : (sev === "MINOR" ? "bg-indigo-lt" : "bg-amber-lt text-amber");
+            return `
+              <tr>
+                <td>${escapeHtml(i.text)}</td>
+                <td><span class="badge ${sevCls}">${escapeHtml(sev)}</span></td>
+                <td class="text-secondary font-mono" style="font-size:12px;white-space:nowrap;">${escapeHtml(i.time || "-")}</td>
+              </tr>
+            `;
+          }).join("");
     }
   } catch {}
 }

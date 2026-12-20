@@ -89,7 +89,11 @@ def extract_pdf_data(file_path: str) -> Dict[str, Any]:
                 page = doc[page_idx]
                 page_num = page_idx + 1
                 page_text, lines_with_bbox = _extract_lines_with_bbox_fitz(page)
-                raw_pages.append({"page": page_num, "text": page_text})
+                raw_pages.append({
+                    "page": page_num,
+                    "text": page_text,
+                    "lines": [{"text": ln, "bbox": list(bb)} for ln, bb in lines_with_bbox],
+                })
 
                 for line, bbox in lines_with_bbox:
                     kv_match = re.match(r"^([^:–—=]+)[:–—=]\s*(.+)$", line)

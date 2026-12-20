@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.5/dist/css/tabler.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
-  <link rel="stylesheet" href="/static/style.css?v=11.0">
+  <link rel="stylesheet" href="/static/style.css?v=19.0">
 </head>
 <body>
   <!-- ========================================================= -->
@@ -24,20 +24,18 @@
       </div>
     </div>
 
-    <div class="suite-card" style="width:100%; max-width:440px;">
+    <div class="suite-card" style="width:100%; max-width:400px;">
       <div class="suite-card-header">
         <div>
           <img src="/static/img/logo-dark.png" alt="AdversIQ Pro" class="brand-logo-img brand-logo-dark">
           <img src="/static/img/logo-light.png" alt="AdversIQ Pro" class="brand-logo-img brand-logo-light">
-          <div class="text-secondary mt-1" style="font-size:11px;">CDSCO &amp; Indian Pharmacopoeia Verification</div>
         </div>
-        <span class="badge bg-amber-lt text-amber" style="font-size:10px;">CDSCO / Schedule M</span>
       </div>
 
       <form id="login-gate-form" class="suite-card-body">
         <div class="mb-3">
-          <div class="fw-bold mb-1" style="font-size:15px;">Sign In to Workspace</div>
-          <div class="text-secondary" style="font-size:12px;">Authenticate to access Manufacturing BMR/BPR, Analytical QC, and CDSCO / SUGAM Pre-Submission Verification.</div>
+          <div class="fw-bold mb-1" style="font-size:15px;">Sign In</div>
+          <div class="text-secondary" style="font-size:12px;">Access Regulatory Verification &amp; Batch Intelligence.</div>
         </div>
 
         <div id="auth-error-alert" class="alert alert-danger hidden mb-3"></div>
@@ -52,7 +50,7 @@
         </div>
 
         <button type="submit" id="btn-auth-submit" class="btn btn-indigo w-100">
-          <i class="ti ti-shield-lock me-1"></i> Sign In &amp; Launch Suite
+          <i class="ti ti-shield-lock me-1"></i> Sign In
         </button>
       </form>
     </div>
@@ -77,12 +75,11 @@
         <div class="col-md-6">
           <div class="suite-card mode-gate-card h-100">
             <div class="suite-card-header">
-              <h3 class="suite-card-title"><i class="ti ti-certificate text-amber me-2"></i>Regulatory Compliance</h3>
-              <span class="badge bg-amber-lt text-amber">10-Module Track</span>
+              <h3 class="suite-card-title"><i class="ti ti-certificate me-2"></i>Regulatory Compliance</h3>
             </div>
             <div class="suite-card-body d-flex flex-column justify-content-between gap-3">
               <div class="text-secondary" style="font-size:13px;">
-                Run clause-wise regulatory audits, visual PDF/DOCX error highlighting, and readiness reports scoped to your selected regulatory authority.
+                Clause-wise regulatory audits, visual document error highlighting, and readiness reports.
               </div>
               <div class="d-grid gap-2">
                 <button type="button" class="btn btn-indigo" onclick="selectAppMode('CDSCO')">
@@ -99,12 +96,11 @@
         <div class="col-md-6">
           <div class="suite-card mode-gate-card h-100">
             <div class="suite-card-header">
-              <h3 class="suite-card-title"><i class="ti ti-box text-teal me-2"></i>Batching &amp; Market Release</h3>
-              <span class="badge bg-teal-lt text-teal">Product Projects</span>
+              <h3 class="suite-card-title"><i class="ti ti-box me-2"></i>Batching &amp; Market Release</h3>
             </div>
             <div class="suite-card-body d-flex flex-column justify-content-between gap-3">
               <div class="text-secondary" style="font-size:13px;">
-                Create modular product projects with custom rules, test batches in the product stream, reconcile yields, and determine market release advisability.
+                Modular product projects, batch testing, yield reconciliation, and market release decisions.
               </div>
               <div class="d-grid gap-2">
                 <button type="button" class="btn btn-teal" onclick="selectAppMode('BATCH')">
@@ -128,10 +124,9 @@
       <div class="suite-brand">
         <img src="/static/img/logo-dark.png" alt="AdversIQ Pro" class="brand-logo-img brand-logo-sidebar brand-logo-dark">
         <img src="/static/img/logo-light.png" alt="AdversIQ Pro" class="brand-logo-img brand-logo-sidebar brand-logo-light">
-        <div class="text-secondary" style="font-size:11px;">CDSCO &amp; GMP Intelligence</div>
       </div>
 
-      <a class="suite-nav-item" data-view="view-dashboard" onclick="switchSuiteView('view-dashboard', this)">
+      <a class="suite-nav-item active" data-view="view-dashboard" onclick="switchSuiteView('view-dashboard', this)">
         <span><i class="ti ti-home me-2"></i>Dashboard</span>
       </a>
 
@@ -142,9 +137,8 @@
       <a class="suite-nav-item" data-view="view-gmp" onclick="switchSuiteView('view-gmp', this)">
         <span><i class="ti ti-building-factory-2 me-2"></i>Manufacturing</span>
       </a>
-      <a class="suite-nav-item active" data-view="view-qc-studio" onclick="switchSuiteView('view-qc-studio', this)">
+      <a class="suite-nav-item" data-view="view-qc-studio" onclick="switchSuiteView('view-qc-studio', this)">
         <span><i class="ti ti-flask me-2"></i>QC / Lab</span>
-        <span class="badge bg-indigo-lt" style="font-size:10px;">AI</span>
       </a>
       <a class="suite-nav-item" data-view="view-cross-doc" onclick="switchSuiteView('view-cross-doc', this)">
         <span><i class="ti ti-chart-bar me-2"></i>Comparative Analytics</span>
@@ -200,63 +194,49 @@
       </a>
 
       <div class="suite-sidebar-footer">
-        <div class="d-flex align-items-center justify-content-between mb-2">
-          <span class="text-secondary" style="font-size:12px;">Theme</span>
-          <div class="theme-pill">
-            <button type="button" id="btn-theme-dark" class="active" onclick="setTheme('dark')"><i class="ti ti-moon"></i> Dark</button>
-            <button type="button" id="btn-theme-light" onclick="setTheme('light')"><i class="ti ti-sun"></i> Light</button>
-          </div>
-        </div>
-        <div class="text-secondary" style="font-size:11px;">CDSCO &bull; Schedule M &bull; IP</div>
+        <span class="d-flex align-items-center"><span class="status-dot-online"></span>System Online</span>
+        <span class="font-mono text-secondary">v2.5</span>
       </div>
     </aside>
 
     <!-- MAIN WORKSPACE -->
     <div class="suite-main">
-      <!-- TOP BAR -->
       <header class="suite-topbar">
-        <div class="d-flex align-items-center gap-2 flex-grow-1" style="min-width:200px; max-width:520px;">
+        <div class="d-flex align-items-center gap-2 flex-grow-1" style="min-width:180px;">
           <button type="button" class="btn btn-icon btn-sm d-lg-none" onclick="toggleMobileDrawer()" aria-label="Toggle navigation">
             <i class="ti ti-menu-2"></i>
           </button>
-          <select id="active-batch-select" class="form-select form-select-sm" style="max-width:210px;" onchange="onBatchWorkspaceChange(this.value)" title="Active Batch Workspace">
-            <option value="">New Batch Workspace (Auto)</option>
-          </select>
-          <div class="input-icon w-100">
-            <span class="input-icon-addon"><i class="ti ti-search"></i></span>
-            <input id="global-search-input" type="text" class="form-control form-control-sm" placeholder="Search CDSCO / IP Rules..." onkeydown="if(event.key==='Enter') handleGlobalSearch()">
+          <div class="topbar-search-wrap">
+            <i class="ti ti-search"></i>
+            <input id="global-search-input" type="text" class="topbar-search-input" placeholder="Search documents, batches, or findings... (Ctrl + K)" onkeydown="if(event.key==='Enter') handleGlobalSearch()">
           </div>
         </div>
 
-        <div class="d-flex align-items-center gap-2 flex-wrap">
-          <span id="active-track-badge" class="badge bg-amber-lt text-amber px-2 py-1" style="font-size:11px;">
-            <i class="ti ti-shield-check me-1"></i> CDSCO &bull; Schedule M &bull; IP
-          </span>
-          <button type="button" onclick="showModeGate()" class="btn btn-outline-secondary btn-sm" title="Switch Regulatory / Batching Mode">
-            <i class="ti ti-arrows-exchange me-1"></i> Switch Mode
+        <div class="topbar-right">
+          <button type="button" onclick="showModeGate()" class="btn btn-outline-secondary btn-sm d-none d-md-inline-flex align-items-center gap-1" title="Switch Regulatory / Batching Mode">
+            <i class="ti ti-arrows-exchange"></i> Switch Mode
           </button>
-
-          <button type="button" id="btn-topbar-theme" onclick="toggleTheme()" class="btn btn-outline-secondary btn-sm" title="Toggle Dark / Light Mode">
+          <button type="button" id="btn-topbar-theme" onclick="toggleTheme()" class="topbar-icon-btn" title="Toggle Dark / Light Mode">
             <i class="ti ti-sun" id="topbar-theme-icon"></i>
           </button>
-
-          <span id="ai-health-pill" class="badge bg-secondary-lt font-mono px-2 py-1" style="font-size:11px;">
-            <i class="ti ti-cpu me-1"></i> Checking AI...
-          </span>
-
-          <span id="auth-user-pill" class="badge bg-indigo-lt font-mono px-2 py-1" style="font-size:11px;"></span>
-
-          <button type="button" onclick="logoutAuth()" class="btn btn-outline-danger btn-sm">
-            <i class="ti ti-logout me-1"></i> Sign Out
+          <button type="button" onclick="switchSuiteView('view-alerts')" class="topbar-icon-btn" title="Alerts & Notifications">
+            <i class="ti ti-bell"></i>
+            <span id="topbar-alerts-badge" class="topbar-notif-count">0</span>
+          </button>
+          <div class="topbar-user-chip">
+            <span id="auth-user-avatar" class="topbar-avatar">A</span>
+            <span id="auth-user-pill">analyst</span>
+          </div>
+          <button type="button" onclick="logoutAuth()" class="btn btn-outline-danger btn-sm" title="Sign Out">
+            <i class="ti ti-logout"></i>
           </button>
         </div>
       </header>
-
       <main class="suite-content">
         <!-- ========================================================= -->
         <!-- VIEW 1: UPLOAD & VERIFY STUDIO (PRIMARY LANDING PAGE)     -->
         <!-- ========================================================= -->
-        <section id="view-qc-studio" class="suite-view">
+        <section id="view-qc-studio" class="suite-view hidden">
           <div class="suite-card mb-3">
             <div class="suite-card-header">
               <div>
@@ -450,43 +430,114 @@
         <!-- ========================================================= -->
         <!-- VIEW 2: REAL SESSION OVERVIEW (ZERO STATIC DATA)          -->
         <!-- ========================================================= -->
-        <section id="view-dashboard" class="suite-view hidden">
-          <div class="kpi-grid" id="dashboard-kpi-grid"></div>
-          <div class="suite-card mb-3">
-            <div class="suite-card-header">
-              <div>
-                <h3 class="suite-card-title"><i class="ti ti-layers-intersect text-indigo me-1"></i> Connected Batch Workspace</h3>
-                <div class="text-secondary" style="font-size:11px;" id="batch-workspace-subtitle">Select or upload a document to populate Files, Extracted Parameters, and Findings</div>
-              </div>
-              <button class="btn btn-sm btn-outline-secondary" onclick="loadBatchWorkspace()"><i class="ti ti-refresh"></i> Refresh Batch</button>
+        <section id="view-dashboard" class="suite-view">
+          <!-- Welcome Hero -->
+          <div class="dash-hero">
+            <div>
+              <h1 class="dash-welcome-title">Welcome back, <span id="dash-welcome-user" class="text-blue">Analyst</span>!</h1>
+              <div class="dash-welcome-sub">Here's your compliance overview for today.</div>
             </div>
-            <div class="suite-card-body">
-              <div class="batch-3col-grid" id="batch-3col-container">
-                <div class="kpi-tile flex-column align-items-stretch"><div class="fw-bold mb-2">Files</div><div id="bw-col-files" class="text-secondary" style="font-size:12px;">No batch selected.</div></div>
-                <div class="kpi-tile flex-column align-items-stretch"><div class="fw-bold mb-2">Extracted</div><div id="bw-col-extracted" class="text-secondary" style="font-size:12px;">No parameters extracted yet.</div></div>
-                <div class="kpi-tile flex-column align-items-stretch"><div class="fw-bold mb-2">Findings</div><div id="bw-col-findings" class="text-secondary" style="font-size:12px;">No findings yet.</div></div>
+            <div class="dash-date-pill">
+              <i class="ti ti-calendar text-blue" style="font-size:18px;"></i>
+              <div>
+                <div id="dash-date-str" class="fw-semibold" style="font-size:12.5px; line-height:1.2;">--</div>
+                <div id="dash-time-str" class="text-secondary font-mono" style="font-size:11px;">--</div>
               </div>
             </div>
           </div>
-          <div class="row g-3">
+
+          <!-- 5-Card KPI Strip -->
+          <div class="dash-kpi-row" id="dashboard-kpi-grid"></div>
+
+          <!-- Middle Grid: Compliance Overview Donut + Recent Documents -->
+          <div class="row g-3 mb-3">
+            <div class="col-lg-5">
+              <div class="suite-card h-100">
+                <div class="suite-card-header">
+                  <h3 class="suite-card-title"><i class="ti ti-chart-donut text-blue"></i> Compliance Overview</h3>
+                  <span class="badge bg-secondary-lt" style="font-size:11px;">Live Session</span>
+                </div>
+                <div class="suite-card-body d-flex flex-column justify-content-between" id="dash-compliance-overview">
+                  <div class="text-secondary" style="font-size:13px;">Loading compliance metrics...</div>
+                </div>
+              </div>
+            </div>
             <div class="col-lg-7">
               <div class="suite-card h-100">
                 <div class="suite-card-header">
-                  <h3 class="suite-card-title">Verified Documents History (Live Database)</h3>
-                  <button class="btn btn-sm btn-outline-secondary" onclick="loadSuiteOverview()"><i class="ti ti-refresh"></i></button>
+                  <h3 class="suite-card-title"><i class="ti ti-file-text text-blue"></i> Recent Documents</h3>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" onclick="switchSuiteView('view-integrity')">View All <i class="ti ti-arrow-right ms-1"></i></button>
                 </div>
                 <div class="table-responsive">
                   <table class="table table-vcenter mb-0">
-                    <thead><tr><th>File Name</th><th>Type</th><th>Model</th><th>Verdict</th><th>Errors</th><th>Timestamp</th></tr></thead>
+                    <thead><tr><th>File Name</th><th>Type</th><th>Verdict</th><th>Date</th><th>Status</th></tr></thead>
                     <tbody id="dash-recent-verifications-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Grid: Recent Findings + Quick Actions -->
+          <div class="row g-3 mb-3">
+            <div class="col-lg-7">
+              <div class="suite-card h-100">
+                <div class="suite-card-header">
+                  <h3 class="suite-card-title"><i class="ti ti-alert-triangle text-amber"></i> Recent Findings</h3>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" onclick="switchSuiteView('view-alerts')">View All <i class="ti ti-arrow-right ms-1"></i></button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-vcenter mb-0">
+                    <thead><tr><th>Description</th><th>Severity</th><th>Time</th></tr></thead>
+                    <tbody id="dash-ai-insights"></tbody>
                   </table>
                 </div>
               </div>
             </div>
             <div class="col-lg-5">
               <div class="suite-card h-100">
-                <div class="suite-card-header"><h3 class="suite-card-title">Recent Findings (Live Database)</h3></div>
-                <div class="suite-card-body" id="dash-ai-insights"></div>
+                <div class="suite-card-header">
+                  <h3 class="suite-card-title"><i class="ti ti-bolt text-blue"></i> Quick Actions</h3>
+                </div>
+                <div class="suite-card-body d-flex flex-column justify-content-center">
+                  <div class="quick-actions-grid">
+                    <button type="button" class="quick-action-tile" onclick="switchSuiteView('view-qc-studio')">
+                      <span class="quick-action-icon bg-blue-lt text-blue"><i class="ti ti-cloud-upload"></i></span>
+                      <span>Upload Documents</span>
+                    </button>
+                    <button type="button" class="quick-action-tile" onclick="switchSuiteView('view-batch-mgmt')">
+                      <span class="quick-action-icon bg-green-lt text-green"><i class="ti ti-circle-plus"></i></span>
+                      <span>Create Batch</span>
+                    </button>
+                    <button type="button" class="quick-action-tile" onclick="switchSuiteView('view-cross-doc')">
+                      <span class="quick-action-icon bg-indigo-lt text-indigo"><i class="ti ti-chart-bar"></i></span>
+                      <span>View Analytics</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Connected Batch Workspace -->
+          <div class="suite-card">
+            <div class="suite-card-header flex-wrap gap-2">
+              <div>
+                <h3 class="suite-card-title"><i class="ti ti-layers-intersect text-blue"></i> Connected Batch Workspace</h3>
+                <div class="text-secondary" style="font-size:11.5px;" id="batch-workspace-subtitle">Select or upload a document to populate Files, Extracted Parameters, and Findings</div>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <select id="active-batch-select" class="form-select form-select-sm" style="max-width:220px;" onchange="onBatchWorkspaceChange(this.value)" title="Active Batch Workspace">
+                  <option value="">New Batch Workspace (Auto)</option>
+                </select>
+                <button class="btn btn-sm btn-outline-secondary" onclick="loadBatchWorkspace()"><i class="ti ti-refresh"></i> Refresh</button>
+              </div>
+            </div>
+            <div class="suite-card-body">
+              <div class="batch-3col-grid" id="batch-3col-container">
+                <div class="kpi-tile flex-column align-items-stretch"><div class="fw-semibold mb-2">Files</div><div id="bw-col-files" class="text-secondary" style="font-size:12px;">No batch selected.</div></div>
+                <div class="kpi-tile flex-column align-items-stretch"><div class="fw-semibold mb-2">Extracted</div><div id="bw-col-extracted" class="text-secondary" style="font-size:12px;">No parameters extracted yet.</div></div>
+                <div class="kpi-tile flex-column align-items-stretch"><div class="fw-semibold mb-2">Findings</div><div id="bw-col-findings" class="text-secondary" style="font-size:12px;">No findings yet.</div></div>
               </div>
             </div>
           </div>
