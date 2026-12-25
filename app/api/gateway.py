@@ -112,6 +112,7 @@ async def execute_ai_operation(
     case_id = None
     document_type = "AUTO"
     jurisdiction = "CDSCO"
+    module_domain = None
     async_mode = True
     filename = "uploaded_document.pdf"
     contents = b""
@@ -125,7 +126,9 @@ async def execute_ai_operation(
         elif field_name == "document_type":
             document_type = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip() or "AUTO"
         elif field_name == "jurisdiction":
-            jurisdiction = "CDSCO"
+            jurisdiction = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip().upper() or "CDSCO"
+        elif field_name == "module_domain":
+            module_domain = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip().upper() or None
         elif field_name == "async_mode":
             val = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip().lower()
             async_mode = val in ("true", "1", "yes")
@@ -144,7 +147,10 @@ async def execute_ai_operation(
             from app.database import SessionLocal
             job_db = SessionLocal()
             try:
-                return await ingest_file_bytes_async(filename, contents, document_type, case_id, job_db, jurisdiction=jurisdiction)
+                return await ingest_file_bytes_async(
+                    filename, contents, document_type, case_id, job_db,
+                    jurisdiction=jurisdiction, module_domain=module_domain
+                )
             finally:
                 job_db.close()
 
@@ -152,7 +158,10 @@ async def execute_ai_operation(
         return JSONResponse(status_code=status.HTTP_202_ACCEPTED, content=meta)
 
     return await run_serialized(
-        lambda: ingest_file_bytes_async(filename, contents, document_type, case_id, db, jurisdiction=jurisdiction)
+        lambda: ingest_file_bytes_async(
+            filename, contents, document_type, case_id, db,
+            jurisdiction=jurisdiction, module_domain=module_domain
+        )
     )
 
 

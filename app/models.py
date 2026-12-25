@@ -16,6 +16,7 @@ class VerificationCase(Base):
     case_number = Column(String(100), unique=True, nullable=False, index=True)
     product_name = Column(String(255), nullable=False)
     batch_number = Column(String(100), nullable=False)
+    module_domain = Column(String(30), default="REGULATORY", nullable=False, index=True)  # REGULATORY | BATCHING
     status = Column(String(50), default="OPEN") # OPEN, PROCESSING, COMPLETED, REVIEWED
     description = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -33,6 +34,7 @@ class Document(Base):
     file_hash_sha256 = Column(String(64), nullable=False, index=True)
     file_format = Column(String(20), nullable=False) # PDF, XLSX, CSV, DOCX
     document_type = Column(String(50), nullable=False) # COA, HPLC_REPORT, TLC_REPORT, PRODUCT_SPEC, SOP, OTHER
+    module_domain = Column(String(30), default="REGULATORY", nullable=False, index=True)  # REGULATORY | BATCHING
     version_number = Column(Integer, default=1)
     processing_status = Column(String(50), default="QUEUED") # QUEUED, EXTRACTED, VERIFIED, FAILED
     page_count = Column(Integer, default=1)
@@ -111,6 +113,7 @@ class Finding(Base):
     id = Column(String, primary_key=True, default=generate_uuid)
     case_id = Column(String, ForeignKey("verification_cases.id", ondelete="CASCADE"), nullable=False)
     rule_id = Column(String(100), nullable=False)
+    module_domain = Column(String(30), default="REGULATORY", nullable=False, index=True)  # REGULATORY | BATCHING
     category = Column(String(100), nullable=False) # CROSS_DOC_MISMATCH, CALCULATION_ERROR, SYSTEM_SUITABILITY, REGULATORY_MISSING_FIELD
     severity = Column(String(50), nullable=False)  # CRITICAL, MAJOR, MINOR, INFORMATIONAL
     status = Column(String(50), default="NEW")     # NEW, UNDER_REVIEW, ACCEPTED, REJECTED, RESOLVED, FALSE_POSITIVE
@@ -193,6 +196,7 @@ class AuditLog(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     user_email = Column(String(255), default="qa_analyst@adversiq.local")
+    module_domain = Column(String(30), default="REGULATORY", nullable=False, index=True)  # REGULATORY | BATCHING
     action = Column(String(100), nullable=False)
     entity_name = Column(String(100), nullable=False)
     entity_id = Column(String, nullable=False)

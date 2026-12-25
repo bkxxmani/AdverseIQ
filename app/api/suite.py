@@ -63,23 +63,40 @@ class QualityEventRequest(BaseModel):
     severity: str = "MAJOR"
     owner: str = "QA Lead"
     description: str = ""
+    module_domain: str = "BATCHING"
+
+
+def _norm_domain(module_domain: Optional[str]) -> Optional[str]:
+    if not module_domain:
+        return None
+    md = module_domain.strip().upper()
+    if md in ("BATCH", "BATCHING"):
+        return "BATCHING"
+    if md in ("REGULATORY", "CDSCO", "ANDA"):
+        return "REGULATORY"
+    return None
 
 
 @router.get("/overview")
-def suite_overview(db: Session = Depends(get_db)):
-    cases_count = db.query(VerificationCase).count()
-    docs_count = db.query(Document).count()
-    total_findings = db.query(Finding).count()
-    critical_findings = db.query(Finding).filter(Finding.severity == "CRITICAL").count()
+def suite_overview(module_domain: Optional[str] = None, db: Session = Depends(get_db)):
+    dom = _norm_domain(module_domain)
+    q_cases = db.query(VerificationCase)
+    q_docs = db.query(Document)
+    q_findings = db.query(Finding)
+    q_logs = db.query(AuditLog).filter(AuditLog.action == "AI_DOCUMENT_VERIFICATION")
+    if dom:
+        q_cases = q_cases.filter(VerificationCase.module_domain == dom)
+        q_docs = q_docs.filter(Document.module_domain == dom)
+        q_findings = q_findings.filter(Finding.module_domain == dom)
+        q_logs = q_logs.filter(AuditLog.module_domain == dom)
+
+    cases_count = q_cases.count()
+    docs_count = q_docs.count()
+    total_findings = q_findings.count()
+    critical_findings = q_findings.filter(Finding.severity == "CRITICAL").count()
 
     # Pull real verification runs logged in AuditLog (zero static/dummy data)
-    recent_logs = (
-        db.query(AuditLog)
-        .filter(AuditLog.action == "AI_DOCUMENT_VERIFICATION")
-        .order_by(AuditLog.timestamp.desc())
-        .limit(15)
-        .all()
-    )
+    recent_logs = q_logs.order_by(AuditLog.timestamp.desc()).limit(15).all()
     recent_docs = []
     for l in recent_logs:
         nv = l.new_value or {}
@@ -92,7 +109,7 @@ def suite_overview(db: Session = Depends(get_db)):
             "timestamp": l.timestamp.isoformat(),
         })
 
-    recent_findings_rows = db.query(Finding).order_by(Finding.created_at.desc()).limit(8).all()
+    recent_findings_rows = q_findings.order_by(Finding.created_at.desc()).limit(8).all()
     recent_findings = [
         {"severity": f.severity, "text": f.description, "time": f.created_at.strftime("%Y-%m-%d %H:%M")}
         for f in recent_findings_rows
@@ -159,9 +176,15 @@ def update_gmp_item(item: GMPUpdateItem, db: Session = Depends(get_db), user: di
 
 
 @router.get("/integrity/versions")
-def get_integrity_versions(db: Session = Depends(get_db)):
-    docs = db.query(Document).order_by(Document.created_at.desc()).limit(25).all()
-    logs = db.query(AuditLog).order_by(AuditLog.timestamp.desc()).limit(25).all()
+def get_integrity_versions(module_domain: Optional[str] = None, db: Session = Depends(get_db)):
+    dom = _norm_domain(module_domain)
+    q_docs = db.query(Document)
+    q_logs = db.query(AuditLog)
+    if dom:
+        q_docs = q_docs.filter(Document.module_domain == dom)
+        q_logs = q_logs.filter(AuditLog.module_domain == dom)
+    docs = q_docs.order_by(Document.created_at.desc()).limit(50).all()
+    logs = q_logs.order_by(AuditLog.timestamp.desc()).limit(50).all()
     return {
         "documents": [
             {
@@ -248,8 +271,12 @@ def review_rule_endpoint(rule_id: str, req: RuleReviewRequest, db: Session = Dep
 
 
 @router.get("/batches")
-def list_batch_workspaces(db: Session = Depends(get_db)):
-    cases = db.query(VerificationCase).order_by(VerificationCase.created_at.desc()).limit(50).all()
+def list_batch_workspaces(module_domain: Optional[str] = None, db: Session = Depends(get_db)):
+    dom = _norm_domain(module_domain)
+    q_cases = db.query(VerificationCase)
+    if dom:
+        q_cases = q_cases.filter(VerificationCase.module_domain == dom)
+    cases = q_cases.order_by(VerificationCase.created_at.desc()).limit(50).all()
     out = []
     for c in cases:
         doc_cnt = db.query(Document).filter(Document.case_id == c.id).count()
@@ -423,8 +450,12 @@ async def validation_upload_compare(request: Request, user: dict = Depends(requi
 
 
 @router.get("/quality/events")
-def list_quality_events(event_type: str = "", db: Session = Depends(get_db)):
-    logs = db.query(AuditLog).filter(AuditLog.entity_name == "QualityEvent").order_by(AuditLog.timestamp.desc()).limit(50).all()
+def list_quality_events(event_type: str = "", module_domain: Optional[str] = None, db: Session = Depends(get_db)):
+    dom = _norm_domain(module_domain)
+    q = db.query(AuditLog).filter(AuditLog.entity_name == "QualityEvent")
+    if dom:
+        q = q.filter(AuditLog.module_domain == dom)
+    logs = q.order_by(AuditLog.timestamp.desc()).limit(50).all()
     items = []
     for l in logs:
         nv = l.new_value or {}
@@ -457,8 +488,10 @@ def create_quality_event(req: QualityEventRequest, db: Session = Depends(get_db)
         "status": "OPEN",
         "description": req.description,
     }
+    dom = _norm_domain(req.module_domain) or "BATCHING"
     db.add(AuditLog(
         user_email=user.get("sub", "qa_analyst@adversiq.local"),
+        module_domain=dom,
         action=f"QUALITY_{req.event_type.upper()}_CREATED",
         entity_name="QualityEvent",
         entity_id=eid,

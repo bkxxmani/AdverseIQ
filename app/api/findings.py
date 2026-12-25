@@ -8,12 +8,16 @@ from app.schemas import FindingResponse, FindingReviewRequest
 router = APIRouter(prefix="/findings", tags=["findings"])
 
 @router.get("", response_model=List[FindingResponse])
-def list_findings(case_id: str = None, severity: str = None, db: Session = Depends(get_db)):
+def list_findings(case_id: str = None, severity: str = None, module_domain: str = None, db: Session = Depends(get_db)):
     q = db.query(Finding)
     if case_id:
         q = q.filter(Finding.case_id == case_id)
     if severity:
         q = q.filter(Finding.severity == severity)
+    if module_domain:
+        md = module_domain.strip().upper()
+        md = "BATCHING" if md in ("BATCH", "BATCHING") else "REGULATORY"
+        q = q.filter(Finding.module_domain == md)
     return q.order_by(Finding.created_at.desc()).all()
 
 @router.put("/{finding_id}/review")
@@ -29,6 +33,7 @@ def review_finding(finding_id: str, review_in: FindingReviewRequest, db: Session
 
     db.add(AuditLog(
         action="REVIEW_FINDING_DISPOSITION",
+        module_domain=finding.module_domain or "REGULATORY",
         entity_name="Finding",
         entity_id=finding.id,
         previous_value={"status": old_status},

@@ -6,10 +6,14 @@ const API_BASE = `${API_HOST}/api/v1`;
 let ACTIVE_JURISDICTION = sessionStorage.getItem("adversiq_mode") || "";
 let activeBatchId = "";
 
-let currentTheme = localStorage.getItem("adversiq_theme") || "dark";
+let currentTheme = localStorage.getItem("adversiq_theme") || "light";
 let lastUploadedFile = null;
 let lastUploadedDocType = "AUTO";
 let cachedCompilerRawOutput = "";
+
+function getActiveModuleDomain() {
+  return (ACTIVE_JURISDICTION || "").toUpperCase() === "BATCH" ? "BATCHING" : "REGULATORY";
+}
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return "";
@@ -61,17 +65,49 @@ function showModeGate() {
 }
 
 function applyModeBadge(mode) {
+  const m = (mode || "CDSCO").toUpperCase();
+  const domain = m === "BATCH" ? "BATCHING" : "REGULATORY";
+  const shell = document.getElementById("app-main-shell");
+  if (shell) shell.setAttribute("data-module", domain);
+
+  const regNav = document.getElementById("sidebar-nav-regulatory");
+  const batchNav = document.getElementById("sidebar-nav-batching");
+  if (regNav) regNav.classList.toggle("hidden", domain === "BATCHING");
+  if (batchNav) batchNav.classList.toggle("hidden", domain !== "BATCHING");
+
+  // Segregate CDSCO vs ANDA inside Regulatory
+  const isAnda = m === "ANDA";
+  document.getElementById("nav-reg-cdsco")?.classList.toggle("hidden", isAnda);
+  document.getElementById("nav-reg-anda")?.classList.toggle("hidden", !isAnda);
+  document.getElementById("qa-reg-cdsco")?.classList.toggle("hidden", isAnda);
+  document.getElementById("qa-reg-anda")?.classList.toggle("hidden", !isAnda);
+
+  const modName = document.getElementById("sidebar-module-name");
+  if (modName) {
+    modName.textContent = m === "BATCH" ? "Batching Module" : (m === "ANDA" ? "Regulatory (ANDA)" : "Regulatory (CDSCO)");
+  }
+
+  const searchInput = document.getElementById("global-search-input");
+  if (searchInput) {
+    searchInput.placeholder = domain === "BATCHING"
+      ? "Search batch documents, projects, or findings... (Ctrl + K)"
+      : "Search regulatory dossiers, rules, or findings... (Ctrl + K)";
+  }
+
   const badge = document.getElementById("active-track-badge");
+  const regDashBadge = document.getElementById("reg-dash-track-badge");
   const uploadTitle = document.getElementById("upload-box-title");
   const uploadBtn = document.getElementById("btn-upload-text");
-  if (mode === "ANDA") {
+
+  if (m === "ANDA") {
     if (badge) {
       badge.className = "badge bg-indigo-lt text-indigo px-2 py-1";
       badge.innerHTML = `<i class="ti ti-file-certificate me-1"></i> ANDA &bull; RLD &bull; eCTD`;
     }
+    if (regDashBadge) regDashBadge.innerHTML = `<i class="ti ti-file-certificate me-1"></i> Regulatory Module &bull; ANDA (US FDA)`;
     if (uploadTitle) uploadTitle.innerHTML = `<i class="ti ti-cloud-upload text-indigo"></i> Upload Document for ANDA Verification`;
     if (uploadBtn) uploadBtn.textContent = "Upload & Run ANDA Verification";
-  } else if (mode === "BATCH") {
+  } else if (m === "BATCH") {
     if (badge) {
       badge.className = "badge bg-teal-lt text-teal px-2 py-1";
       badge.innerHTML = `<i class="ti ti-box me-1"></i> BATCHING &bull; Market Gate`;
@@ -80,9 +116,10 @@ function applyModeBadge(mode) {
     if (uploadBtn) uploadBtn.textContent = "Upload & Run Batch Verification";
   } else {
     if (badge) {
-      badge.className = "badge bg-amber-lt text-amber px-2 py-1";
+      badge.className = "badge bg-indigo-lt text-indigo px-2 py-1";
       badge.innerHTML = `<i class="ti ti-shield-check me-1"></i> CDSCO &bull; Schedule M &bull; IP`;
     }
+    if (regDashBadge) regDashBadge.innerHTML = `<i class="ti ti-certificate me-1"></i> Regulatory Module &bull; CDSCO (India)`;
     if (uploadTitle) uploadTitle.innerHTML = `<i class="ti ti-cloud-upload text-indigo"></i> Upload Document for CDSCO / GMP Verification`;
     if (uploadBtn) uploadBtn.textContent = "Upload & Run CDSCO Verification";
   }
@@ -91,6 +128,7 @@ function applyModeBadge(mode) {
 function selectAppMode(mode) {
   ACTIVE_JURISDICTION = (mode || "CDSCO").toUpperCase();
   sessionStorage.setItem("adversiq_mode", ACTIVE_JURISDICTION);
+  activeBatchId = "";
   const modeGate = document.getElementById("mode-gate-screen");
   const shell = document.getElementById("app-main-shell");
   if (modeGate) modeGate.classList.add("hidden");
@@ -98,13 +136,12 @@ function selectAppMode(mode) {
   applyModeBadge(ACTIVE_JURISDICTION);
 
   if (ACTIVE_JURISDICTION === "BATCH") {
-    switchSuiteView("view-batch-mgmt");
+    switchSuiteView("view-batch-dashboard");
+    loadBatchesList().then(() => loadBatchWorkspace());
     loadBatchProjects();
-  } else if (ACTIVE_JURISDICTION === "ANDA") {
-    switchSuiteView("view-anda-suite");
-    loadANDAProjects();
   } else {
     switchSuiteView("view-dashboard");
+    if (ACTIVE_JURISDICTION === "ANDA") loadANDAProjects();
   }
 }
 
@@ -119,13 +156,13 @@ function showAuthenticatedApp() {
   if (pill) pill.textContent = user;
   const avatar = document.getElementById("auth-user-avatar");
   if (avatar) avatar.textContent = (user.slice(0, 2) || "AN").toUpperCase();
-  const welcomeUser = document.getElementById("dash-welcome-user");
-  if (welcomeUser) welcomeUser.textContent = user.charAt(0).toUpperCase() + user.slice(1);
+  ["dash-welcome-user", "batch-dash-welcome-user"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = user.charAt(0).toUpperCase() + user.slice(1);
+  });
   updateDashboardClock();
 
   checkBackendHealth();
-  loadBatchesList().then(() => loadBatchWorkspace());
-  loadSuiteOverview();
 
   if (!ACTIVE_JURISDICTION) {
     showModeGate();
@@ -133,6 +170,12 @@ function showAuthenticatedApp() {
     if (modeGate) modeGate.classList.add("hidden");
     if (shell) shell.classList.remove("hidden");
     applyModeBadge(ACTIVE_JURISDICTION);
+    if (ACTIVE_JURISDICTION === "BATCH") {
+      switchSuiteView("view-batch-dashboard");
+      loadBatchesList().then(() => loadBatchWorkspace());
+    } else {
+      switchSuiteView("view-dashboard");
+    }
   }
 }
 
@@ -250,15 +293,19 @@ function switchSuiteView(viewId, navEl = null) {
   const target = document.getElementById(viewId);
   if (target) target.classList.remove("hidden");
 
+  const activeSidebarId = getActiveModuleDomain() === "BATCHING" ? "sidebar-nav-batching" : "sidebar-nav-regulatory";
+  const activeSidebar = document.getElementById(activeSidebarId);
   document.querySelectorAll(".suite-nav-item").forEach(n => n.classList.remove("active"));
-  const activeNav = navEl || document.querySelector(`.suite-nav-item[data-view="${viewId}"]`);
+  const activeNav = navEl || activeSidebar?.querySelector(`.suite-nav-item[data-view="${viewId}"]`);
   if (activeNav) activeNav.classList.add("active");
 
   toggleMobileDrawer(false);
 
-  if (viewId === "view-dashboard") {
+  if (viewId === "view-dashboard" || viewId === "view-batch-dashboard") {
     loadSuiteOverview();
-    loadBatchWorkspace();
+    if (viewId === "view-batch-dashboard") {
+      loadBatchesList().then(() => loadBatchWorkspace());
+    }
   }
   if (viewId === "view-batch-mgmt") loadBatchMgmt();
   if (viewId === "view-gmp") loadGmpMatrix();
@@ -284,7 +331,8 @@ async function loadQualityEvents() {
   const tbody = document.getElementById("quality-events-tbody");
   if (!tbody) return;
   try {
-    const res = await apiFetch(`${API_BASE}/suite/quality/events?event_type=${encodeURIComponent(activeQualityType)}`, {}, 10000);
+    const dom = getActiveModuleDomain();
+    const res = await apiFetch(`${API_BASE}/suite/quality/events?event_type=${encodeURIComponent(activeQualityType)}&module_domain=${encodeURIComponent(dom)}`, {}, 10000);
     const d = await res.json();
     const items = d.items || [];
     tbody.innerHTML = items.length === 0
@@ -317,6 +365,7 @@ async function createQualityEvent() {
       severity: document.getElementById("qe-sev")?.value || "MAJOR",
       owner: (document.getElementById("qe-owner")?.value || "QA Lead").trim(),
       description: title,
+      module_domain: getActiveModuleDomain(),
     })
   });
   document.getElementById("qe-title").value = "";
@@ -327,11 +376,11 @@ async function loadBatchMgmt() {
   const tbody = document.getElementById("batch-mgmt-tbody");
   if (!tbody) return;
   try {
-    const res = await apiFetch(`${API_BASE}/suite/batches`, {}, 10000);
+    const res = await apiFetch(`${API_BASE}/suite/batches?module_domain=BATCHING`, {}, 10000);
     const d = await res.json();
     const batches = d.batches || [];
     tbody.innerHTML = batches.length === 0
-      ? `<tr><td colspan="7" class="text-center text-secondary py-4">No batches created yet. Upload a document in QC / Lab to initialize a batch workspace.</td></tr>`
+      ? `<tr><td colspan="7" class="text-center text-secondary py-4">No batches created yet. Upload a document in Batch QC / Lab to initialize a batch workspace.</td></tr>`
       : batches.map(b => `
           <tr style="font-size:12px;">
             <td class="font-mono fw-semibold">${escapeHtml(b.batch_number)}</td>
@@ -340,7 +389,7 @@ async function loadBatchMgmt() {
             <td>${b.doc_count}</td>
             <td>${b.finding_count}</td>
             <td class="text-secondary">${escapeHtml(b.created_at)}</td>
-            <td class="text-end"><button class="btn btn-sm btn-outline-indigo" onclick="activeBatchId='${escapeHtml(b.id)}'; switchSuiteView('view-dashboard')">Open Workspace</button></td>
+            <td class="text-end"><button class="btn btn-sm btn-outline-indigo" onclick="activeBatchId='${escapeHtml(b.id)}'; switchSuiteView('view-batch-dashboard')">Open Workspace</button></td>
           </tr>
         `).join("");
   } catch {}
@@ -350,7 +399,7 @@ async function loadSubmissionsView() {
   const tbody = document.getElementById("submissions-tbody");
   if (!tbody) return;
   try {
-    const res = await apiFetch(`${API_BASE}/suite/batches`, {}, 10000);
+    const res = await apiFetch(`${API_BASE}/suite/batches?module_domain=REGULATORY`, {}, 10000);
     const d = await res.json();
     const batches = d.batches || [];
     tbody.innerHTML = batches.length === 0
@@ -370,8 +419,40 @@ async function loadSubmissionsView() {
 async function loadReportsView() {
   const body = document.getElementById("reports-summary-body");
   if (!body) return;
+  const dom = getActiveModuleDomain();
+  if (dom === "REGULATORY") {
+    try {
+      const res = await apiFetch(`${API_BASE}/suite/batches?module_domain=REGULATORY`, {}, 10000);
+      const d = await res.json();
+      const cases = d.batches || [];
+      if (cases.length === 0) {
+        body.innerHTML = `<div class="text-secondary">No Regulatory verification reports yet. Verify a regulatory document or CDSCO/ANDA dossier to generate reports.</div>`;
+        return;
+      }
+      body.innerHTML = `
+        <div class="mb-3 fw-semibold">Regulatory Verification Reports (${cases.length} Dossiers)</div>
+        <div class="table-responsive">
+          <table class="table table-vcenter mb-0">
+            <thead><tr><th>Dossier Ref</th><th>Product</th><th>Documents</th><th>Findings</th><th>Status</th></tr></thead>
+            <tbody>
+              ${cases.map(c => `
+                <tr>
+                  <td class="font-mono fw-semibold">${escapeHtml(c.case_number)}</td>
+                  <td>${escapeHtml(c.product_name)}</td>
+                  <td>${c.doc_count}</td>
+                  <td>${c.finding_count}</td>
+                  <td><span class="badge ${c.finding_count === 0 ? 'bg-green-lt text-green' : 'bg-amber-lt text-amber'}">${escapeHtml(c.status)}</span></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    } catch {}
+    return;
+  }
   if (!activeBatchId) {
-    body.innerHTML = `<div class="text-secondary">Select a Batch Workspace from the top bar to generate a consolidated report.</div>`;
+    body.innerHTML = `<div class="text-secondary">Select a Batch Workspace on the Batching Dashboard to view its consolidated release report.</div>`;
     return;
   }
   try {
@@ -388,9 +469,9 @@ async function loadReportsView() {
 
 async function loadAlertsView() {
   const body = document.getElementById("alerts-list-body");
-  const badge = document.getElementById("sidebar-alerts-badge");
   try {
-    const res = await apiFetch(`${API_BASE}/suite/overview`, {}, 10000);
+    const dom = getActiveModuleDomain();
+    const res = await apiFetch(`${API_BASE}/suite/overview?module_domain=${encodeURIComponent(dom)}`, {}, 10000);
     const d = await res.json();
     const alerts = d.ai_insights || [];
     if (badge) badge.textContent = String(d.kpis?.critical_findings || alerts.length || 0);
@@ -421,7 +502,7 @@ async function loadBatchesList(selectId = null) {
   const sel = document.getElementById("active-batch-select");
   if (!sel) return;
   try {
-    const res = await apiFetch(`${API_BASE}/suite/batches`, {}, 10000);
+    const res = await apiFetch(`${API_BASE}/suite/batches?module_domain=BATCHING`, {}, 10000);
     if (!res.ok) return;
     const d = await res.json();
     const batches = d.batches || [];
@@ -471,6 +552,10 @@ async function loadBatchWorkspace() {
 function handleGlobalSearch() {
   const q = (document.getElementById("global-search-input")?.value || "").trim();
   if (!q) return;
+  if (getActiveModuleDomain() === "BATCHING") {
+    switchSuiteView("view-integrity");
+    return;
+  }
   const rulesInput = document.getElementById("rules-search-input");
   if (rulesInput) rulesInput.value = q;
   switchSuiteView("view-ip-rules");
@@ -486,11 +571,17 @@ function formatShortDateTime(isoOrStr) {
 
 function updateDashboardClock() {
   const now = new Date();
-  const dEl = document.getElementById("dash-date-str");
-  const tEl = document.getElementById("dash-time-str");
-  if (dEl) dEl.textContent = now.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-  if (tEl) tEl.textContent = now.toLocaleDateString("en-US", { weekday: "short" }) + ", " +
+  const dStr = now.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  const tStr = now.toLocaleDateString("en-US", { weekday: "short" }) + ", " +
     now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+  ["dash-date-str", "batch-dash-date-str"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = dStr;
+  });
+  ["dash-time-str", "batch-dash-time-str"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = tStr;
+  });
 }
 
 document.addEventListener("keydown", (e) => {
@@ -511,8 +602,10 @@ function buildSparklineSvg(strokeColor) {
 // -------------------------------------------------------------
 async function loadSuiteOverview() {
   updateDashboardClock();
+  const dom = getActiveModuleDomain();
+  const isBatch = dom === "BATCHING";
   try {
-    const res = await apiFetch(`${API_BASE}/suite/overview`, {}, 10000);
+    const res = await apiFetch(`${API_BASE}/suite/overview?module_domain=${encodeURIComponent(dom)}`, {}, 10000);
     if (!res.ok) return;
     const data = await res.json();
     const k = data.kpis || {};
@@ -524,19 +617,20 @@ async function loadSuiteOverview() {
     const critCount = k.critical_findings || 0;
     const totalFindings = k.total_findings || 0;
 
-    ["sidebar-alerts-badge", "topbar-alerts-badge"].forEach(id => {
+    ["topbar-alerts-badge", isBatch ? "sidebar-alerts-badge-batch" : "sidebar-alerts-badge-reg"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.textContent = String(totalFindings);
     });
 
-    const grid = document.getElementById("dashboard-kpi-grid");
+    const grid = document.getElementById(isBatch ? "batch-dashboard-kpi-grid" : "dashboard-kpi-grid");
     if (grid) {
+      const totalEval = passCount + failCount;
+      const compRate = totalEval > 0 ? Math.round((passCount / totalEval) * 100) + "%" : "—";
       const cards = [
-        { lbl: "Batches / Cases", val: totalBatches, icon: "ti-box", bg: "bg-blue-lt text-blue", spark: "#3B82F6" },
-        { lbl: "Documents Verified", val: docsVerified, icon: "ti-file-check", bg: "bg-indigo-lt text-indigo", spark: "#6366F1" },
-        { lbl: "Compliant (PASS)", val: passCount, icon: "ti-circle-check", bg: "bg-green-lt text-green", spark: "#10B981" },
-        { lbl: "Non-Compliant (FAIL)", val: failCount, icon: "ti-alert-circle", bg: "bg-red-lt text-red", spark: "#EF4444" },
-        { lbl: "Critical Findings", val: critCount, icon: "ti-alert-triangle", bg: "bg-amber-lt text-amber", spark: "#F59E0B" },
+        { lbl: isBatch ? "Batch Documents" : "Regulatory Documents", val: docsVerified, icon: "ti-file-text", bg: "bg-blue-lt text-blue", spark: "#4F46E5" },
+        { lbl: isBatch ? "Active Batches" : "Active Dossiers", val: totalBatches, icon: isBatch ? "ti-building-factory-2" : "ti-certificate", bg: "bg-teal-lt text-teal", spark: "#0D9488" },
+        { lbl: "Open Findings", val: totalFindings, icon: "ti-alert-triangle", bg: "bg-amber-lt text-amber", spark: "#F59E0B" },
+        { lbl: "Compliance Score", val: compRate, icon: "ti-circle-check", bg: "bg-green-lt text-green", spark: "#10B981" },
       ];
       grid.innerHTML = cards.map(c => `
         <div class="dash-kpi-card">
@@ -552,7 +646,7 @@ async function loadSuiteOverview() {
       `).join("");
     }
 
-    const donutHost = document.getElementById("dash-compliance-overview");
+    const donutHost = document.getElementById(isBatch ? "batch-dash-compliance-overview" : "dash-compliance-overview");
     if (donutHost) {
       const totalEval = passCount + failCount;
       const passPct = totalEval > 0 ? Math.round((passCount / totalEval) * 100) : 0;
@@ -576,7 +670,7 @@ async function loadSuiteOverview() {
             </svg>
             <div class="position-absolute text-center">
               <div style="font-size:22px;font-weight:700;line-height:1.1;">${passPct}%</div>
-              <div class="text-secondary" style="font-size:10.5px;">Overall<br>Compliance</div>
+              <div class="text-secondary" style="font-size:10.5px;">${isBatch ? "Batch<br>Readiness" : "Regulatory<br>Readiness"}</div>
             </div>
           </div>
           <div style="min-width:170px;flex:1;max-width:220px;">
@@ -591,17 +685,17 @@ async function loadSuiteOverview() {
           </div>
         </div>
         <div class="compliance-insight-bar">
-          <span><i class="ti ti-shield-check text-green me-2"></i>${totalEval > 0 ? `${passCount} of ${totalEval} verified documents passed compliance checks.` : "Upload and verify documents to compute compliance rate."}</span>
+          <span><i class="ti ti-shield-check text-green me-2"></i>${totalEval > 0 ? `${passCount} of ${totalEval} ${isBatch ? "batch" : "regulatory"} documents passed checks.` : `Upload and verify ${isBatch ? "batch" : "regulatory"} documents to compute rate.`}</span>
           <a href="#" class="text-blue text-decoration-none" onclick="switchSuiteView('view-qc-studio');return false;"><i class="ti ti-arrow-up-right"></i></a>
         </div>
       `;
     }
 
-    const tbody = document.getElementById("dash-recent-verifications-tbody");
+    const tbody = document.getElementById(isBatch ? "batch-dash-recent-verifications-tbody" : "dash-recent-verifications-tbody");
     if (tbody) {
       const rows = (data.recent_verifications || []).slice(0, 6);
       tbody.innerHTML = rows.length === 0
-        ? `<tr><td colspan="5" class="text-center text-secondary py-4">No documents verified yet. Upload a document in QC / Lab to begin.</td></tr>`
+        ? `<tr><td colspan="5" class="text-center text-secondary py-4">No ${isBatch ? "batch" : "regulatory"} documents verified yet.</td></tr>`
         : rows.map(r => `
             <tr>
               <td class="fw-semibold">${escapeHtml(r.file_name)}</td>
@@ -613,7 +707,7 @@ async function loadSuiteOverview() {
           `).join("");
     }
 
-    const ins = document.getElementById("dash-ai-insights");
+    const ins = document.getElementById(isBatch ? "batch-dash-ai-insights" : "dash-ai-insights");
     if (ins) {
       const fList = (data.ai_insights || []).slice(0, 6);
       ins.innerHTML = fList.length === 0
@@ -663,7 +757,8 @@ function setProcessingUIState(filename) {
 async function executeVerificationOperation(formData) {
   formData.set("async_mode", "true");
   formData.set("jurisdiction", ACTIVE_JURISDICTION);
-  if (activeBatchId) formData.set("case_id", activeBatchId);
+  formData.set("module_domain", getActiveModuleDomain());
+  if (activeBatchId && getActiveModuleDomain() === "BATCHING") formData.set("case_id", activeBatchId);
   const res = await apiFetch(`${API_HOST}/operations`, { method: "POST", body: formData }, 120000);
   if (!res.ok) {
     const errData = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
@@ -939,19 +1034,47 @@ async function renderVisualPdfPage(pageNum, highlightIdx = -1) {
   await page.render({ canvasContext: ctx, viewport }).promise;
 
   overlays.innerHTML = "";
+  let fallbackSlot = 0;
+  let activeBox = null;
   _visualDiags.forEach((d, idx) => {
-    if ((d.page_a || 1) !== _visualPdfPage || !Array.isArray(d.bbox) || d.bbox.length < 4) return;
-    const [x0, y0, x1, y1] = d.bbox;
+    const targetPage = Number(d.page_a || 1);
+    if (targetPage !== _visualPdfPage) return;
+
+    let [x0, y0, x1, y1] = Array.isArray(d.bbox) && d.bbox.length >= 4
+      ? d.bbox.map(Number)
+      : [0, 0, 0, 0];
+
+    if (!isFinite(x0) || !isFinite(y0) || !isFinite(x1) || !isFinite(y1) || x1 <= x0 || y1 <= y0) {
+      const top = Math.min(0.86, 0.04 + fallbackSlot * 0.055);
+      x0 = 0.04;
+      y0 = top;
+      x1 = 0.96;
+      y1 = top + 0.04;
+      fallbackSlot += 1;
+    }
+
     const box = document.createElement("div");
-    box.className = "pdf-red-box" + (idx === highlightIdx ? " active-pulse" : "");
-    box.style.left = `${(x0 * 100).toFixed(2)}%`;
-    box.style.top = `${(y0 * 100).toFixed(2)}%`;
-    box.style.width = `${Math.max(4, (x1 - x0) * 100).toFixed(2)}%`;
-    box.style.height = `${Math.max(2.2, (y1 - y0) * 100).toFixed(2)}%`;
-    box.title = `${d.title}: ${d.reason || d.description || ""}`;
+    const isActive = idx === highlightIdx;
+    box.className = "pdf-red-box" + (isActive ? " active-pulse" : "");
+    box.style.left = `${(Math.max(0, x0) * 100).toFixed(2)}%`;
+    box.style.top = `${(Math.max(0, y0) * 100).toFixed(2)}%`;
+    box.style.width = `${Math.max(6, (x1 - x0) * 100).toFixed(2)}%`;
+    box.style.height = `${Math.max(2.6, (y1 - y0) * 100).toFixed(2)}%`;
+    box.title = `#${idx + 1} ${d.title || ""}: ${d.reason || d.description || ""}`;
     box.onclick = () => focusVisualFinding(idx);
+
+    const tag = document.createElement("span");
+    tag.className = "pdf-error-tag";
+    tag.textContent = `#${idx + 1} ${d.code || "ERR"}`;
+    box.appendChild(tag);
+
     overlays.appendChild(box);
+    if (isActive) activeBox = box;
   });
+
+  if (activeBox) {
+    activeBox.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 }
 
 function changeVisualPdfPage(delta) {
@@ -961,6 +1084,9 @@ function changeVisualPdfPage(delta) {
 function focusVisualFinding(idx) {
   const d = _visualDiags[idx];
   if (!d) return;
+  document.querySelectorAll("#visual-error-sidebar .visual-error-card").forEach((el, i) => {
+    el.classList.toggle("active", i === idx);
+  });
   if (_visualPdfDoc) {
     renderVisualPdfPage(d.page_a || 1, idx);
   }
@@ -992,9 +1118,9 @@ async function renderVisualEvidenceViewer(data) {
   sidebar.innerHTML = _visualDiags.length === 0
     ? `<div class="alert alert-success mb-0">0 errors to highlight. Document passed visual inspection.</div>`
     : _visualDiags.map((d, idx) => `
-        <div class="visual-error-card" onclick="focusVisualFinding(${idx})">
+        <div class="visual-error-card ${idx === 0 ? "active" : ""}" onclick="focusVisualFinding(${idx})">
           <div class="d-flex justify-content-between align-items-center mb-1">
-            <span class="badge bg-red-lt text-red font-mono">${escapeHtml(d.code)} &bull; P.${d.page_a || 1}</span>
+            <span class="badge bg-red-lt text-red font-mono">#${idx + 1} &bull; ${escapeHtml(d.code)} &bull; P.${d.page_a || 1}</span>
             <span class="badge bg-secondary-lt" style="font-size:10px;">${escapeHtml(d.source_type || "RULE")}</span>
           </div>
           <div class="fw-bold mb-1" style="font-size:13px;">${escapeHtml(d.title)}</div>
@@ -1195,7 +1321,8 @@ async function runCrossDocCompare() {
 
 async function loadIntegrityVersions() {
   try {
-    const res = await apiFetch(`${API_BASE}/suite/integrity/versions`, {}, 10000);
+    const dom = getActiveModuleDomain();
+    const res = await apiFetch(`${API_BASE}/suite/integrity/versions?module_domain=${encodeURIComponent(dom)}`, {}, 10000);
     if (!res.ok) return;
     const data = await res.json();
     const docTbody = document.getElementById("integrity-docs-tbody");
@@ -1515,6 +1642,50 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const uploadForm = document.getElementById("upload-form");
+  const dropzone = document.getElementById("upload-dropzone");
+  const fileInputEl = document.getElementById("upload-file-input");
+  const selectedPill = document.getElementById("upload-selected-file-pill");
+
+  function updateSelectedFilePill(file) {
+    if (!selectedPill) return;
+    if (!file) {
+      selectedPill.classList.add("hidden");
+      selectedPill.innerHTML = "";
+      return;
+    }
+    const kb = Math.max(1, Math.round(file.size / 1024));
+    selectedPill.classList.remove("hidden");
+    selectedPill.innerHTML = `<i class="ti ti-file-check"></i> ${escapeHtml(file.name)} (${kb} KB)`;
+  }
+
+  if (fileInputEl) {
+    fileInputEl.addEventListener("change", () => {
+      updateSelectedFilePill(fileInputEl.files?.[0]);
+    });
+  }
+
+  if (dropzone && fileInputEl) {
+    ["dragenter", "dragover"].forEach(ev => {
+      dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzone.classList.add("drag-over");
+      });
+    });
+    ["dragleave", "drop"].forEach(ev => {
+      dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("drag-over");
+      });
+    });
+    dropzone.addEventListener("drop", (e) => {
+      const files = e.dataTransfer?.files;
+      if (files && files.length > 0) {
+        fileInputEl.files = files;
+        updateSelectedFilePill(files[0]);
+      }
+    });
+  }
+
   if (uploadForm) {
     uploadForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1539,6 +1710,7 @@ document.addEventListener("DOMContentLoaded", () => {
         lastUploadedFile = file;
         lastUploadedDocType = docTypeSelect.value;
         fileInput.value = "";
+        updateSelectedFilePill(null);
         renderStatelessUploadResult(data);
       } catch (err) {
         const box = document.getElementById("consistency-results-container");

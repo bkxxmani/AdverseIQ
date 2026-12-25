@@ -1,57 +1,75 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AdversIQ Pro — CDSCO Manufacturing &amp; Regulatory Intelligence</title>
+  <title>AdversIQ Pro — Regulatory &amp; Batching Intelligence</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.5/dist/css/tabler.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
-  <link rel="stylesheet" href="/static/style.css?v=19.0">
+  <link rel="stylesheet" href="/static/style.css?v=26.0">
 </head>
 <body>
   <!-- ========================================================= -->
   <!-- 1. LOGIN GATE SCREEN (SHOWN FIRST UNTIL AUTHENTICATED)    -->
   <!-- ========================================================= -->
-  <div id="auth-gate-screen" class="min-vh-100 d-flex flex-column align-items-center justify-content-center p-3">
-    <div class="position-absolute top-0 end-0 p-3">
+  <div id="auth-gate-screen" class="min-vh-100 d-flex flex-column align-items-center justify-content-center p-3 position-relative overflow-hidden">
+    <div class="auth-bg-orb orb-1"></div>
+    <div class="auth-bg-orb orb-2"></div>
+    <div class="position-absolute top-0 end-0 p-3" style="z-index:2;">
       <div class="theme-pill">
-        <button type="button" id="gate-btn-dark" class="active" onclick="setTheme('dark')"><i class="ti ti-moon"></i> Dark</button>
-        <button type="button" id="gate-btn-light" onclick="setTheme('light')"><i class="ti ti-sun"></i> Light</button>
+        <button type="button" id="gate-btn-dark" onclick="setTheme('dark')"><i class="ti ti-moon"></i> Dark</button>
+        <button type="button" id="gate-btn-light" class="active" onclick="setTheme('light')"><i class="ti ti-sun"></i> Light</button>
       </div>
     </div>
 
-    <div class="suite-card" style="width:100%; max-width:400px;">
-      <div class="suite-card-header">
+    <div class="auth-hero-card" style="z-index:2;">
+      <div class="auth-hero-brand">
         <div>
-          <img src="/static/img/logo-dark.png" alt="AdversIQ Pro" class="brand-logo-img brand-logo-dark">
-          <img src="/static/img/logo-light.png" alt="AdversIQ Pro" class="brand-logo-img brand-logo-light">
+          <div class="mb-3">
+            <img src="/static/img/logo-dark.png" alt="AdversIQ Pro" class="brand-logo-img brand-logo-dark" style="height:36px;">
+            <img src="/static/img/logo-light.png" alt="AdversIQ Pro" class="brand-logo-img brand-logo-light" style="height:36px;">
+          </div>
+          <span class="auth-eyebrow"><span class="auth-pulse-dot"></span> ENTERPRISE PHARMA INTELLIGENCE</span>
+          <h1 class="auth-headline">Quality. Compliant.<br>Assured.</h1>
+          <p class="auth-lead">
+            Segregated workspaces for CDSCO Regulatory Dossier Audits and Modular Batch Release Verification.
+          </p>
+        </div>
+        <div class="auth-feature-list">
+          <div class="auth-feature-item"><i class="ti ti-shield-check"></i><span>Independent Regulatory &amp; Batching Workflows</span></div>
+          <div class="auth-feature-item"><i class="ti ti-file-analytics"></i><span>HPLC, TLC &amp; Cross-Document Reconciliation</span></div>
+          <div class="auth-feature-item"><i class="ti ti-history"></i><span>ALCOA+ Immutable Audit Trail &amp; E-Sign</span></div>
         </div>
       </div>
 
-      <form id="login-gate-form" class="suite-card-body">
+      <form id="login-gate-form" class="auth-hero-form">
         <div class="mb-3">
-          <div class="fw-bold mb-1" style="font-size:15px;">Sign In</div>
-          <div class="text-secondary" style="font-size:12px;">Access Regulatory Verification &amp; Batch Intelligence.</div>
+          <h2 class="auth-form-title">Welcome back</h2>
+          <div class="text-secondary" style="font-size:13.5px;">Sign in to access your segregated compliance workspace.</div>
         </div>
 
         <div id="auth-error-alert" class="alert alert-danger hidden mb-3"></div>
 
         <div class="mb-3">
-          <label class="form-label" style="font-size:12px;">Username</label>
-          <input id="auth-username" type="text" class="form-control" placeholder="analyst or admin" required>
+          <label class="form-label auth-label">Username</label>
+          <input id="auth-username" type="text" class="form-control auth-input" placeholder="analyst or admin" required>
         </div>
         <div class="mb-3">
-          <label class="form-label" style="font-size:12px;">Password</label>
-          <input id="auth-password" type="password" class="form-control" placeholder="Enter password" required>
+          <label class="form-label auth-label">Password</label>
+          <input id="auth-password" type="password" class="form-control auth-input" placeholder="Enter your password" required>
         </div>
 
-        <button type="submit" id="btn-auth-submit" class="btn btn-indigo w-100">
-          <i class="ti ti-shield-lock me-1"></i> Sign In
+        <button type="submit" id="btn-auth-submit" class="btn btn-indigo w-100 auth-submit-btn mt-1">
+          <i class="ti ti-shield-lock me-2"></i> Sign In to Workspace
         </button>
+
+        <div class="mt-3 pt-3 border-top text-center text-secondary" style="font-size:12px;">
+          21 CFR Part 11 &bull; CDSCO Schedule M &bull; ALCOA+ Ready
+        </div>
       </form>
     </div>
   </div>
@@ -68,45 +86,51 @@
     <div style="width:100%; max-width:920px;">
       <div class="text-center mb-4">
         <h2 class="fw-bold mb-1">Select Operational Workspace</h2>
-        <div class="text-secondary" style="font-size:13px;">Choose Regulatory Dossier Verification (CDSCO / ANDA) or Modular Product Batching.</div>
+        <div class="text-secondary" style="font-size:13px;">Choose Regulatory Dossier Verification (CDSCO / ANDA FDA) or Modular Product Batching.</div>
       </div>
 
       <div class="row g-4">
         <div class="col-md-6">
-          <div class="suite-card mode-gate-card h-100">
-            <div class="suite-card-header">
-              <h3 class="suite-card-title"><i class="ti ti-certificate me-2"></i>Regulatory Compliance</h3>
+          <div class="module-hero-card module-reg h-100 d-flex flex-column justify-content-between gap-4">
+            <div class="d-flex align-items-start gap-3">
+              <div class="kpi-icon bg-indigo-lt text-indigo" style="width:52px;height:52px;border-radius:14px;font-size:24px;">
+                <i class="ti ti-shield-check"></i>
+              </div>
+              <div>
+                <h3 class="fw-bold mb-1" style="font-size:19px;">Regulatory Management</h3>
+                <div class="text-secondary" style="font-size:13.5px;">
+                  Manage regulatory dossiers, CDSCO / ANDA FDA audits, compliance checks, and regulatory findings.
+                </div>
+              </div>
             </div>
-            <div class="suite-card-body d-flex flex-column justify-content-between gap-3">
-              <div class="text-secondary" style="font-size:13px;">
-                Clause-wise regulatory audits, visual document error highlighting, and readiness reports.
-              </div>
-              <div class="d-grid gap-2">
-                <button type="button" class="btn btn-indigo" onclick="selectAppMode('CDSCO')">
-                  <i class="ti ti-shield-check me-2"></i>CDSCO (India &bull; Schedule M &bull; IP)
-                </button>
-                <button type="button" class="btn btn-outline-indigo" onclick="selectAppMode('ANDA')">
-                  <i class="ti ti-file-certificate me-2"></i>ANDA (RLD &bull; eCTD &bull; CMC &bull; BE)
-                </button>
-              </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-indigo px-4" style="border-radius:999px !important;" onclick="selectAppMode('CDSCO')">
+                Go to CDSCO <i class="ti ti-arrow-right ms-1"></i>
+              </button>
+              <button type="button" class="btn btn-outline-indigo px-4" style="border-radius:999px !important;" onclick="selectAppMode('ANDA')">
+                ANDA (US FDA) <i class="ti ti-arrow-right ms-1"></i>
+              </button>
             </div>
           </div>
         </div>
 
         <div class="col-md-6">
-          <div class="suite-card mode-gate-card h-100">
-            <div class="suite-card-header">
-              <h3 class="suite-card-title"><i class="ti ti-box me-2"></i>Batching &amp; Market Release</h3>
+          <div class="module-hero-card module-batch h-100 d-flex flex-column justify-content-between gap-4">
+            <div class="d-flex align-items-start gap-3">
+              <div class="kpi-icon bg-teal-lt text-teal" style="width:52px;height:52px;border-radius:14px;font-size:24px;">
+                <i class="ti ti-building-factory-2"></i>
+              </div>
+              <div>
+                <h3 class="fw-bold mb-1" style="font-size:19px;">Batching Management</h3>
+                <div class="text-secondary" style="font-size:13.5px;">
+                  Track product batches, analyze QC results, reconcile yields, and approve market release.
+                </div>
+              </div>
             </div>
-            <div class="suite-card-body d-flex flex-column justify-content-between gap-3">
-              <div class="text-secondary" style="font-size:13px;">
-                Modular product projects, batch testing, yield reconciliation, and market release decisions.
-              </div>
-              <div class="d-grid gap-2">
-                <button type="button" class="btn btn-teal" onclick="selectAppMode('BATCH')">
-                  <i class="ti ti-flask me-2"></i>Launch Batching Workspace
-                </button>
-              </div>
+            <div>
+              <button type="button" class="btn btn-teal px-4" style="border-radius:999px !important;" onclick="selectAppMode('BATCH')">
+                Go to Batching <i class="ti ti-arrow-right ms-1"></i>
+              </button>
             </div>
           </div>
         </div>
@@ -126,76 +150,117 @@
         <img src="/static/img/logo-light.png" alt="AdversIQ Pro" class="brand-logo-img brand-logo-sidebar brand-logo-light">
       </div>
 
-      <a class="suite-nav-item active" data-view="view-dashboard" onclick="switchSuiteView('view-dashboard', this)">
-        <span><i class="ti ti-home me-2"></i>Dashboard</span>
-      </a>
+      <div class="sidebar-module-pill">
+        <span class="sidebar-module-label">
+          <span class="sidebar-module-dot"></span>
+          <span id="sidebar-module-name">Regulatory Module</span>
+        </span>
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:11px;" onclick="showModeGate()" title="Switch Module">Switch</button>
+      </div>
 
-      <div class="suite-nav-section">OPERATIONS</div>
-      <a class="suite-nav-item" data-view="view-batch-mgmt" onclick="switchSuiteView('view-batch-mgmt', this)">
-        <span><i class="ti ti-box me-2"></i>Batch Management</span>
-      </a>
-      <a class="suite-nav-item" data-view="view-gmp" onclick="switchSuiteView('view-gmp', this)">
-        <span><i class="ti ti-building-factory-2 me-2"></i>Manufacturing</span>
-      </a>
-      <a class="suite-nav-item" data-view="view-qc-studio" onclick="switchSuiteView('view-qc-studio', this)">
-        <span><i class="ti ti-flask me-2"></i>QC / Lab</span>
-      </a>
-      <a class="suite-nav-item" data-view="view-cross-doc" onclick="switchSuiteView('view-cross-doc', this)">
-        <span><i class="ti ti-chart-bar me-2"></i>Comparative Analytics</span>
-      </a>
-      <a class="suite-nav-item" data-view="view-ip-rules" onclick="switchSuiteView('view-ip-rules', this)">
-        <span><i class="ti ti-book-2 me-2"></i>IP Intelligence</span>
-      </a>
-      <a class="suite-nav-item" data-view="view-integrity" onclick="switchSuiteView('view-integrity', this)">
-        <span><i class="ti ti-files me-2"></i>Documents</span>
-      </a>
+      <!-- SEPARATE SIDEBAR 1: REGULATORY MODULE -->
+      <nav id="sidebar-nav-regulatory" class="d-flex flex-column flex-grow-1">
+        <a class="suite-nav-item active" data-view="view-dashboard" onclick="switchSuiteView('view-dashboard', this)">
+          <span><i class="ti ti-layout-dashboard me-2"></i>Regulatory Dashboard</span>
+        </a>
 
-      <div class="suite-nav-section">QUALITY</div>
-      <a class="suite-nav-item" data-view="view-quality-ops" data-qtab="CAPA" onclick="switchQualityView('CAPA', this)">
-        <span><i class="ti ti-shield-check me-2"></i>CAPA</span>
-      </a>
-      <a class="suite-nav-item" data-view="view-quality-ops" data-qtab="CHANGE_CONTROL" onclick="switchQualityView('CHANGE_CONTROL', this)">
-        <span><i class="ti ti-git-pull-request me-2"></i>Change Control</span>
-      </a>
-      <a class="suite-nav-item" data-view="view-quality-ops" data-qtab="DEVIATION" onclick="switchQualityView('DEVIATION', this)">
-        <span><i class="ti ti-alert-triangle me-2"></i>Deviations</span>
-      </a>
-      <a class="suite-nav-item" data-view="view-stability" onclick="switchSuiteView('view-stability', this)">
-        <span><i class="ti ti-chart-line me-2"></i>OOS / OOT</span>
-      </a>
+        <div class="suite-nav-section">REGULATORY DOSSIERS</div>
+        <a id="nav-reg-cdsco" class="suite-nav-item" data-view="view-cdsco-suite" onclick="switchSuiteView('view-cdsco-suite', this); loadCDSCOAssessments();">
+          <span><i class="ti ti-certificate me-2"></i>CDSCO (India)</span>
+        </a>
+        <a id="nav-reg-anda" class="suite-nav-item hidden" data-view="view-anda-suite" onclick="switchSuiteView('view-anda-suite', this); loadANDAProjects();">
+          <span><i class="ti ti-file-certificate me-2"></i>ANDA (US FDA)</span>
+        </a>
+        <a class="suite-nav-item" data-view="view-submissions" onclick="switchSuiteView('view-submissions', this)">
+          <span><i class="ti ti-file-export me-2"></i>Regulatory Submissions</span>
+        </a>
 
-      <div class="suite-nav-section">REGULATORY</div>
-      <a class="suite-nav-item" data-view="view-cdsco-suite" onclick="switchSuiteView('view-cdsco-suite', this); loadCDSCOAssessments();">
-        <span><i class="ti ti-certificate me-2"></i>CDSCO (India)</span>
-      </a>
-      <a class="suite-nav-item" data-view="view-anda-suite" onclick="switchSuiteView('view-anda-suite', this); loadANDAProjects();">
-        <span><i class="ti ti-file-certificate me-2"></i>ANDA (US FDA)</span>
-      </a>
-      <a class="suite-nav-item" data-view="view-validation" onclick="switchSuiteView('view-validation', this)">
-        <span><i class="ti ti-clipboard-check me-2"></i>Compliance Dashboard</span>
-      </a>
-      <a class="suite-nav-item" data-view="view-submissions" onclick="switchSuiteView('view-submissions', this)">
-        <span><i class="ti ti-file-export me-2"></i>Regulatory Submissions</span>
-      </a>
+        <div class="suite-nav-section">DOCUMENTS &amp; VERIFICATION</div>
+        <a class="suite-nav-item" data-view="view-qc-studio" onclick="switchSuiteView('view-qc-studio', this)">
+          <span><i class="ti ti-cloud-upload me-2"></i>Document Verification</span>
+        </a>
+        <a class="suite-nav-item" data-view="view-integrity" onclick="switchSuiteView('view-integrity', this)">
+          <span><i class="ti ti-files me-2"></i>Regulatory Documents</span>
+        </a>
+        <a class="suite-nav-item" data-view="view-validation" onclick="switchSuiteView('view-validation', this)">
+          <span><i class="ti ti-clipboard-check me-2"></i>Compliance Validation</span>
+        </a>
+        <a class="suite-nav-item" data-view="view-ip-rules" onclick="switchSuiteView('view-ip-rules', this)">
+          <span><i class="ti ti-book-2 me-2"></i>IP &amp; Rule Intelligence</span>
+        </a>
 
-      <div class="suite-nav-section">SYSTEM</div>
-      <a class="suite-nav-item" data-view="view-reports" onclick="switchSuiteView('view-reports', this)">
-        <span><i class="ti ti-file-analytics me-2"></i>Reports</span>
-      </a>
-      <a class="suite-nav-item" data-view="view-alerts" onclick="switchSuiteView('view-alerts', this)">
-        <span><i class="ti ti-bell me-2"></i>Alerts &amp; Notifications</span>
-        <span id="sidebar-alerts-badge" class="badge bg-indigo-lt" style="font-size:10px;">0</span>
-      </a>
-      <a class="suite-nav-item" data-view="view-audit" onclick="switchSuiteView('view-audit', this)">
-        <span><i class="ti ti-history me-2"></i>Audit Trail</span>
-      </a>
-      <a class="suite-nav-item" data-view="view-settings" onclick="switchSuiteView('view-settings', this)">
-        <span><i class="ti ti-settings me-2"></i>Settings</span>
-      </a>
+        <div class="suite-nav-section">REPORTS &amp; HISTORY</div>
+        <a class="suite-nav-item" data-view="view-reports" onclick="switchSuiteView('view-reports', this)">
+          <span><i class="ti ti-file-analytics me-2"></i>Regulatory Reports</span>
+        </a>
+        <a class="suite-nav-item" data-view="view-alerts" onclick="switchSuiteView('view-alerts', this)">
+          <span><i class="ti ti-bell me-2"></i>Regulatory Findings</span>
+          <span id="sidebar-alerts-badge-reg" class="badge bg-indigo-lt" style="font-size:10px;">0</span>
+        </a>
+        <a class="suite-nav-item" data-view="view-audit" onclick="switchSuiteView('view-audit', this)">
+          <span><i class="ti ti-history me-2"></i>Activity History</span>
+        </a>
+        <a class="suite-nav-item" data-view="view-settings" onclick="switchSuiteView('view-settings', this)">
+          <span><i class="ti ti-settings me-2"></i>Settings</span>
+        </a>
+      </nav>
+
+      <!-- SEPARATE SIDEBAR 2: BATCHING MODULE -->
+      <nav id="sidebar-nav-batching" class="d-flex flex-column flex-grow-1 hidden">
+        <a class="suite-nav-item active" data-view="view-batch-dashboard" onclick="switchSuiteView('view-batch-dashboard', this)">
+          <span><i class="ti ti-layout-dashboard me-2"></i>Batching Dashboard</span>
+        </a>
+
+        <div class="suite-nav-section">BATCH OPERATIONS</div>
+        <a class="suite-nav-item" data-view="view-batch-mgmt" onclick="switchSuiteView('view-batch-mgmt', this)">
+          <span><i class="ti ti-box me-2"></i>Projects &amp; Batches</span>
+        </a>
+        <a class="suite-nav-item" data-view="view-qc-studio" onclick="switchSuiteView('view-qc-studio', this)">
+          <span><i class="ti ti-flask me-2"></i>Batch QC / Lab</span>
+        </a>
+        <a class="suite-nav-item" data-view="view-gmp" onclick="switchSuiteView('view-gmp', this)">
+          <span><i class="ti ti-building-factory-2 me-2"></i>Manufacturing &amp; GMP</span>
+        </a>
+        <a class="suite-nav-item" data-view="view-cross-doc" onclick="switchSuiteView('view-cross-doc', this)">
+          <span><i class="ti ti-chart-bar me-2"></i>Comparative Analytics</span>
+        </a>
+
+        <div class="suite-nav-section">QUALITY &amp; DOCUMENTS</div>
+        <a class="suite-nav-item" data-view="view-integrity" onclick="switchSuiteView('view-integrity', this)">
+          <span><i class="ti ti-files me-2"></i>Batch Documents</span>
+        </a>
+        <a class="suite-nav-item" data-view="view-quality-ops" data-qtab="CAPA" onclick="switchQualityView('CAPA', this)">
+          <span><i class="ti ti-shield-check me-2"></i>CAPA</span>
+        </a>
+        <a class="suite-nav-item" data-view="view-quality-ops" data-qtab="CHANGE_CONTROL" onclick="switchQualityView('CHANGE_CONTROL', this)">
+          <span><i class="ti ti-git-pull-request me-2"></i>Change Control</span>
+        </a>
+        <a class="suite-nav-item" data-view="view-quality-ops" data-qtab="DEVIATION" onclick="switchQualityView('DEVIATION', this)">
+          <span><i class="ti ti-alert-triangle me-2"></i>Deviations</span>
+        </a>
+        <a class="suite-nav-item" data-view="view-stability" onclick="switchSuiteView('view-stability', this)">
+          <span><i class="ti ti-chart-line me-2"></i>OOS / OOT</span>
+        </a>
+
+        <div class="suite-nav-section">REPORTS &amp; HISTORY</div>
+        <a class="suite-nav-item" data-view="view-reports" onclick="switchSuiteView('view-reports', this)">
+          <span><i class="ti ti-file-analytics me-2"></i>Batch Reports</span>
+        </a>
+        <a class="suite-nav-item" data-view="view-alerts" onclick="switchSuiteView('view-alerts', this)">
+          <span><i class="ti ti-bell me-2"></i>Batch Findings</span>
+          <span id="sidebar-alerts-badge-batch" class="badge bg-teal-lt" style="font-size:10px;">0</span>
+        </a>
+        <a class="suite-nav-item" data-view="view-audit" onclick="switchSuiteView('view-audit', this)">
+          <span><i class="ti ti-history me-2"></i>Activity History</span>
+        </a>
+        <a class="suite-nav-item" data-view="view-settings" onclick="switchSuiteView('view-settings', this)">
+          <span><i class="ti ti-settings me-2"></i>Settings</span>
+        </a>
+      </nav>
 
       <div class="suite-sidebar-footer">
         <span class="d-flex align-items-center"><span class="status-dot-online"></span>System Online</span>
-        <span class="font-mono text-secondary">v2.5</span>
+        <span class="font-mono text-secondary">v3.0</span>
       </div>
     </aside>
 
@@ -217,7 +282,7 @@
             <i class="ti ti-arrows-exchange"></i> Switch Mode
           </button>
           <button type="button" id="btn-topbar-theme" onclick="toggleTheme()" class="topbar-icon-btn" title="Toggle Dark / Light Mode">
-            <i class="ti ti-sun" id="topbar-theme-icon"></i>
+            <i class="ti ti-moon" id="topbar-theme-icon"></i>
           </button>
           <button type="button" onclick="switchSuiteView('view-alerts')" class="topbar-icon-btn" title="Alerts & Notifications">
             <i class="ti ti-bell"></i>
@@ -252,31 +317,43 @@
               </button>
             </div>
             <div class="suite-card-body">
-              <form id="upload-form" class="row g-3 align-items-end">
-                <div class="col-md-4">
-                  <label class="form-label" style="font-size:12px;">Document Category</label>
-                  <select id="upload-doc-type" class="form-select">
-                    <option value="AUTO">Auto-Detect Document Type</option>
-                    <option value="COA">Certificate of Analysis (CoA)</option>
-                    <option value="HPLC_REPORT">HPLC Analytical Report</option>
-                    <option value="TLC_REPORT">TLC / HPTLC Report</option>
-                    <option value="BMR">Batch Manufacturing Record (BMR)</option>
-                    <option value="BPR">Batch Packaging Record (BPR)</option>
-                    <option value="STABILITY">Stability Study Record</option>
-                    <option value="VALIDATION_PROTOCOL">Validation Protocol</option>
-                    <option value="VALIDATION_REPORT">Validation Report</option>
-                    <option value="PRODUCT_SPEC">Product Specification</option>
-                    <option value="SOP">SOP / GMP Qualification Record</option>
-                  </select>
+              <form id="upload-form" class="d-flex flex-column gap-3">
+                <div id="upload-dropzone" class="upload-dropzone" onclick="document.getElementById('upload-file-input')?.click()">
+                  <input type="file" id="upload-file-input" class="d-none" accept=".pdf,.xlsx,.xls,.csv,.docx">
+                  <div class="upload-zone-icon"><i class="ti ti-cloud-upload"></i></div>
+                  <div class="fw-semibold" style="font-size:15px;">Drag &amp; drop your document here, or <span class="text-indigo">browse files</span></div>
+                  <div class="text-secondary" style="font-size:12.5px;">Supports Certificate of Analysis, HPLC/TLC Reports, BMR, BPR &amp; Stability Records</div>
+                  <div class="d-flex flex-wrap justify-content-center gap-2 mt-1">
+                    <span class="badge bg-indigo-lt font-mono">PDF</span>
+                    <span class="badge bg-teal-lt font-mono">XLSX</span>
+                    <span class="badge bg-azure-lt font-mono">CSV</span>
+                    <span class="badge bg-secondary-lt font-mono">DOCX</span>
+                  </div>
+                  <div id="upload-selected-file-pill" class="upload-selected-pill hidden"></div>
                 </div>
-                <div class="col-md-5">
-                  <label class="form-label" style="font-size:12px;">Select File (PDF, XLSX, CSV, DOCX)</label>
-                  <input type="file" id="upload-file-input" class="form-control" accept=".pdf,.xlsx,.xls,.csv,.docx">
-                </div>
-                <div class="col-md-3">
-                  <button type="submit" id="btn-upload-submit" class="btn btn-indigo w-100">
-                    <i class="ti ti-bolt me-1"></i> <span id="btn-upload-text">Upload &amp; Run CDSCO Verification</span>
-                  </button>
+
+                <div class="row g-3 align-items-end">
+                  <div class="col-md-8">
+                    <label class="form-label" style="font-size:12px;">Document Category</label>
+                    <select id="upload-doc-type" class="form-select">
+                      <option value="AUTO">Auto-Detect Document Type</option>
+                      <option value="COA">Certificate of Analysis (CoA)</option>
+                      <option value="HPLC_REPORT">HPLC Analytical Report</option>
+                      <option value="TLC_REPORT">TLC / HPTLC Report</option>
+                      <option value="BMR">Batch Manufacturing Record (BMR)</option>
+                      <option value="BPR">Batch Packaging Record (BPR)</option>
+                      <option value="STABILITY">Stability Study Record</option>
+                      <option value="VALIDATION_PROTOCOL">Validation Protocol</option>
+                      <option value="VALIDATION_REPORT">Validation Report</option>
+                      <option value="PRODUCT_SPEC">Product Specification</option>
+                      <option value="SOP">SOP / GMP Qualification Record</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <button type="submit" id="btn-upload-submit" class="btn btn-indigo w-100" style="height:40px;">
+                      <i class="ti ti-bolt me-1"></i> <span id="btn-upload-text">Upload &amp; Run CDSCO Verification</span>
+                    </button>
+                  </div>
                 </div>
               </form>
             </div>
@@ -430,12 +507,17 @@
         <!-- ========================================================= -->
         <!-- VIEW 2: REAL SESSION OVERVIEW (ZERO STATIC DATA)          -->
         <!-- ========================================================= -->
+        <!-- ========================================================= -->
+        <!-- VIEW 2A: REGULATORY DASHBOARD (REGULATORY MODULE ONLY)    -->
+        <!-- ========================================================= -->
         <section id="view-dashboard" class="suite-view">
-          <!-- Welcome Hero -->
           <div class="dash-hero">
             <div>
-              <h1 class="dash-welcome-title">Welcome back, <span id="dash-welcome-user" class="text-blue">Analyst</span>!</h1>
-              <div class="dash-welcome-sub">Here's your compliance overview for today.</div>
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-indigo-lt" id="reg-dash-track-badge"><i class="ti ti-certificate me-1"></i> Regulatory Module</span>
+              </div>
+              <h1 class="dash-welcome-title">Welcome back, <span id="dash-welcome-user" class="text-blue">Analyst</span></h1>
+              <div class="dash-welcome-sub">CDSCO regulatory dossier readiness, Schedule M audits, and compliance verification.</div>
             </div>
             <div class="dash-date-pill">
               <i class="ti ti-calendar text-blue" style="font-size:18px;"></i>
@@ -446,26 +528,24 @@
             </div>
           </div>
 
-          <!-- 5-Card KPI Strip -->
           <div class="dash-kpi-row" id="dashboard-kpi-grid"></div>
 
-          <!-- Middle Grid: Compliance Overview Donut + Recent Documents -->
           <div class="row g-3 mb-3">
             <div class="col-lg-5">
               <div class="suite-card h-100">
                 <div class="suite-card-header">
-                  <h3 class="suite-card-title"><i class="ti ti-chart-donut text-blue"></i> Compliance Overview</h3>
-                  <span class="badge bg-secondary-lt" style="font-size:11px;">Live Session</span>
+                  <h3 class="suite-card-title"><i class="ti ti-chart-donut text-blue"></i> Regulatory Compliance Overview</h3>
+                  <span class="badge bg-secondary-lt" style="font-size:11px;">Regulatory Only</span>
                 </div>
                 <div class="suite-card-body d-flex flex-column justify-content-between" id="dash-compliance-overview">
-                  <div class="text-secondary" style="font-size:13px;">Loading compliance metrics...</div>
+                  <div class="text-secondary" style="font-size:13px;">Loading regulatory metrics...</div>
                 </div>
               </div>
             </div>
             <div class="col-lg-7">
               <div class="suite-card h-100">
                 <div class="suite-card-header">
-                  <h3 class="suite-card-title"><i class="ti ti-file-text text-blue"></i> Recent Documents</h3>
+                  <h3 class="suite-card-title"><i class="ti ti-file-text text-blue"></i> Recent Regulatory Documents</h3>
                   <button type="button" class="btn btn-sm btn-outline-secondary" onclick="switchSuiteView('view-integrity')">View All <i class="ti ti-arrow-right ms-1"></i></button>
                 </div>
                 <div class="table-responsive">
@@ -478,12 +558,11 @@
             </div>
           </div>
 
-          <!-- Bottom Grid: Recent Findings + Quick Actions -->
-          <div class="row g-3 mb-3">
+          <div class="row g-3">
             <div class="col-lg-7">
               <div class="suite-card h-100">
                 <div class="suite-card-header">
-                  <h3 class="suite-card-title"><i class="ti ti-alert-triangle text-amber"></i> Recent Findings</h3>
+                  <h3 class="suite-card-title"><i class="ti ti-alert-triangle text-amber"></i> Recent Regulatory Findings</h3>
                   <button type="button" class="btn btn-sm btn-outline-secondary" onclick="switchSuiteView('view-alerts')">View All <i class="ti ti-arrow-right ms-1"></i></button>
                 </div>
                 <div class="table-responsive">
@@ -497,21 +576,125 @@
             <div class="col-lg-5">
               <div class="suite-card h-100">
                 <div class="suite-card-header">
-                  <h3 class="suite-card-title"><i class="ti ti-bolt text-blue"></i> Quick Actions</h3>
+                  <h3 class="suite-card-title"><i class="ti ti-bolt text-blue"></i> Regulatory Quick Actions</h3>
                 </div>
                 <div class="suite-card-body d-flex flex-column justify-content-center">
-                  <div class="quick-actions-grid">
-                    <button type="button" class="quick-action-tile" onclick="switchSuiteView('view-qc-studio')">
-                      <span class="quick-action-icon bg-blue-lt text-blue"><i class="ti ti-cloud-upload"></i></span>
-                      <span>Upload Documents</span>
+                  <div class="quick-action-list">
+                    <button type="button" class="quick-action-row" onclick="switchSuiteView('view-qc-studio')">
+                      <span><i class="ti ti-cloud-upload text-indigo me-2"></i>Upload Regulatory Document</span>
+                      <i class="ti ti-arrow-right text-muted"></i>
                     </button>
-                    <button type="button" class="quick-action-tile" onclick="switchSuiteView('view-batch-mgmt')">
-                      <span class="quick-action-icon bg-green-lt text-green"><i class="ti ti-circle-plus"></i></span>
-                      <span>Create Batch</span>
+                    <button id="qa-reg-cdsco" type="button" class="quick-action-row" onclick="switchSuiteView('view-cdsco-suite'); loadCDSCOAssessments();">
+                      <span><i class="ti ti-certificate text-indigo me-2"></i>Open CDSCO Assessment</span>
+                      <i class="ti ti-arrow-right text-muted"></i>
                     </button>
-                    <button type="button" class="quick-action-tile" onclick="switchSuiteView('view-cross-doc')">
-                      <span class="quick-action-icon bg-indigo-lt text-indigo"><i class="ti ti-chart-bar"></i></span>
-                      <span>View Analytics</span>
+                    <button id="qa-reg-anda" type="button" class="quick-action-row hidden" onclick="switchSuiteView('view-anda-suite'); loadANDAProjects();">
+                      <span><i class="ti ti-file-certificate text-indigo me-2"></i>Open ANDA Project</span>
+                      <i class="ti ti-arrow-right text-muted"></i>
+                    </button>
+                    <button type="button" class="quick-action-row" onclick="switchSuiteView('view-submissions')">
+                      <span><i class="ti ti-file-export text-indigo me-2"></i>Regulatory Submissions</span>
+                      <i class="ti ti-arrow-right text-muted"></i>
+                    </button>
+                    <button type="button" class="quick-action-row" onclick="switchSuiteView('view-reports')">
+                      <span><i class="ti ti-file-analytics text-indigo me-2"></i>Generate Regulatory Report</span>
+                      <i class="ti ti-arrow-right text-muted"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2B: BATCHING DASHBOARD (BATCHING MODULE ONLY)        -->
+        <!-- ========================================================= -->
+        <section id="view-batch-dashboard" class="suite-view hidden">
+          <div class="dash-hero">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-teal-lt"><i class="ti ti-box me-1"></i> Batching &amp; Market Release</span>
+              </div>
+              <h1 class="dash-welcome-title">Batching Overview, <span id="batch-dash-welcome-user" class="text-teal">Analyst</span></h1>
+              <div class="dash-welcome-sub">Modular product projects, batch QC records, yield reconciliation, and release gates.</div>
+            </div>
+            <div class="dash-date-pill">
+              <i class="ti ti-calendar text-teal" style="font-size:18px;"></i>
+              <div>
+                <div id="batch-dash-date-str" class="fw-semibold" style="font-size:12.5px; line-height:1.2;">--</div>
+                <div id="batch-dash-time-str" class="text-secondary font-mono" style="font-size:11px;">--</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-kpi-row" id="batch-dashboard-kpi-grid"></div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-lg-5">
+              <div class="suite-card h-100">
+                <div class="suite-card-header">
+                  <h3 class="suite-card-title"><i class="ti ti-chart-donut text-teal"></i> Batch Release Readiness</h3>
+                  <span class="badge bg-secondary-lt" style="font-size:11px;">Batching Only</span>
+                </div>
+                <div class="suite-card-body d-flex flex-column justify-content-between" id="batch-dash-compliance-overview">
+                  <div class="text-secondary" style="font-size:13px;">Loading batching metrics...</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <div class="suite-card h-100">
+                <div class="suite-card-header">
+                  <h3 class="suite-card-title"><i class="ti ti-file-text text-teal"></i> Recent Batch Documents</h3>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" onclick="switchSuiteView('view-integrity')">View All <i class="ti ti-arrow-right ms-1"></i></button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-vcenter mb-0">
+                    <thead><tr><th>File Name</th><th>Type</th><th>Verdict</th><th>Date</th><th>Status</th></tr></thead>
+                    <tbody id="batch-dash-recent-verifications-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-lg-7">
+              <div class="suite-card h-100">
+                <div class="suite-card-header">
+                  <h3 class="suite-card-title"><i class="ti ti-alert-triangle text-amber"></i> Recent Batch Findings</h3>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" onclick="switchSuiteView('view-alerts')">View All <i class="ti ti-arrow-right ms-1"></i></button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-vcenter mb-0">
+                    <thead><tr><th>Description</th><th>Severity</th><th>Time</th></tr></thead>
+                    <tbody id="batch-dash-ai-insights"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-5">
+              <div class="suite-card h-100">
+                <div class="suite-card-header">
+                  <h3 class="suite-card-title"><i class="ti ti-bolt text-teal"></i> Batching Quick Actions</h3>
+                </div>
+                <div class="suite-card-body d-flex flex-column justify-content-center">
+                  <div class="quick-action-list">
+                    <button type="button" class="quick-action-row" onclick="switchSuiteView('view-qc-studio')">
+                      <span><i class="ti ti-flask text-teal me-2"></i>Upload Batch QC Record</span>
+                      <i class="ti ti-arrow-right text-muted"></i>
+                    </button>
+                    <button type="button" class="quick-action-row" onclick="switchSuiteView('view-batch-mgmt'); loadBatchProjects();">
+                      <span><i class="ti ti-circle-plus text-teal me-2"></i>Create / Manage Batches</span>
+                      <i class="ti ti-arrow-right text-muted"></i>
+                    </button>
+                    <button type="button" class="quick-action-row" onclick="switchSuiteView('view-cross-doc')">
+                      <span><i class="ti ti-chart-bar text-teal me-2"></i>Run Cross-Doc Analysis</span>
+                      <i class="ti ti-arrow-right text-muted"></i>
+                    </button>
+                    <button type="button" class="quick-action-row" onclick="switchSuiteView('view-reports')">
+                      <span><i class="ti ti-file-analytics text-teal me-2"></i>Generate Batch Report</span>
+                      <i class="ti ti-arrow-right text-muted"></i>
                     </button>
                   </div>
                 </div>
@@ -519,12 +702,12 @@
             </div>
           </div>
 
-          <!-- Connected Batch Workspace -->
+          <!-- Connected Batch Workspace (Batching Module Only) -->
           <div class="suite-card">
             <div class="suite-card-header flex-wrap gap-2">
               <div>
-                <h3 class="suite-card-title"><i class="ti ti-layers-intersect text-blue"></i> Connected Batch Workspace</h3>
-                <div class="text-secondary" style="font-size:11.5px;" id="batch-workspace-subtitle">Select or upload a document to populate Files, Extracted Parameters, and Findings</div>
+                <h3 class="suite-card-title"><i class="ti ti-layers-intersect text-teal"></i> Connected Batch Workspace</h3>
+                <div class="text-secondary" style="font-size:11.5px;" id="batch-workspace-subtitle">Select or upload a batch document to populate Files, Extracted Parameters, and Findings</div>
               </div>
               <div class="d-flex align-items-center gap-2">
                 <select id="active-batch-select" class="form-select form-select-sm" style="max-width:220px;" onchange="onBatchWorkspaceChange(this.value)" title="Active Batch Workspace">
@@ -1152,6 +1335,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.5/dist/js/tabler.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="/config.js"></script>
-  <script src="/static/app.js?v=13.0"></script>
+  <script src="/static/app.js?v=17.0"></script>
 </body>
 </html>

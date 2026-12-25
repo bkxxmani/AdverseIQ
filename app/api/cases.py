@@ -36,8 +36,13 @@ def create_case(case_in: VerificationCaseCreate, db: Session = Depends(get_db)):
     return case
 
 @router.get("", response_model=List[VerificationCaseResponse])
-def list_cases(db: Session = Depends(get_db)):
-    cases = db.query(VerificationCase).order_by(VerificationCase.created_at.desc()).all()
+def list_cases(module_domain: str = None, db: Session = Depends(get_db)):
+    q = db.query(VerificationCase)
+    if module_domain:
+        md = module_domain.strip().upper()
+        md = "BATCHING" if md in ("BATCH", "BATCHING") else "REGULATORY"
+        q = q.filter(VerificationCase.module_domain == md)
+    cases = q.order_by(VerificationCase.created_at.desc()).all()
     results = []
     for c in cases:
         doc_count = db.query(Document).filter(Document.case_id == c.id).count()

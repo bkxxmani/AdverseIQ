@@ -52,13 +52,26 @@ def _auto_classify_document_type(filename: str, extracted: dict, requested_type:
     return "COA"
 
 
+def _normalize_domain(module_domain: str = None, jurisdiction: str = None) -> str:
+    md = (module_domain or "").strip().upper()
+    if md in ("BATCH", "BATCHING"):
+        return "BATCHING"
+    if md in ("REGULATORY", "CDSCO", "ANDA"):
+        return "REGULATORY"
+    jur = (jurisdiction or "").strip().upper()
+    if jur in ("BATCH", "BATCHING"):
+        return "BATCHING"
+    return "REGULATORY"
+
+
 async def ingest_file_bytes_async(
     filename: str,
     contents: bytes,
     document_type: str = "COA",
     case_id: str = None,
     db: Session = None,
-    jurisdiction: str = "CDSCO"
+    jurisdiction: str = "CDSCO",
+    module_domain: str = None,
 ) -> dict:
     """
     Stateless AI-powered extraction & RAG-grounded verification with deterministic math.
@@ -390,18 +403,25 @@ async def ingest_file_bytes_async(
                 elif np_item["canonical_key"] == "product_name" and not prod_val:
                     prod_val = str(np_item["raw_value"])[:180]
 
+            domain = _normalize_domain(module_domain, jurisdiction)
             case_obj = None
             if persisted_case_id:
                 case_obj = db.query(VerificationCase).filter(VerificationCase.id == persisted_case_id).first()
             if case_obj is None and batch_val:
-                case_obj = db.query(VerificationCase).filter(VerificationCase.batch_number == batch_val).first()
+                case_obj = db.query(VerificationCase).filter(
+                    VerificationCase.batch_number == batch_val,
+                    VerificationCase.module_domain == domain,
+                ).first()
             if case_obj is None:
+                prefix = "BATCH" if domain == "BATCHING" else "REG"
+                desc_prefix = "Batching Workspace" if domain == "BATCHING" else f"{jur_upper} Regulatory Workspace"
                 case_obj = VerificationCase(
-                    case_number=f"BATCH-{(batch_val or batch_title)[:20]}-{file_hash[:6].upper()}",
+                    case_number=f"{prefix}-{(batch_val or batch_title)[:20]}-{file_hash[:6].upper()}",
                     product_name=prod_val or filename.rsplit(".", 1)[0],
                     batch_number=batch_val or f"LOT-{file_hash[:6].upper()}",
+                    module_domain=domain,
                     status="COMPLETED" if diag_report["verdict"] == "PASS" else "OPEN",
-                    description=f"CDSCO Batch Workspace initialized from {filename}",
+                    description=f"{desc_prefix} initialized from {filename}",
                 )
                 db.add(case_obj)
                 db.flush()
@@ -417,6 +437,7 @@ async def ingest_file_bytes_async(
                 file_hash_sha256=file_hash,
                 file_format=file_ext,
                 document_type=document_type,
+                module_domain=domain,
                 processing_status="VERIFIED",
                 page_count=extracted.get("page_count", 1),
             )
@@ -471,6 +492,7 @@ async def ingest_file_bytes_async(
                 f_obj = Finding(
                     case_id=persisted_case_id,
                     rule_id=str(f_dict.get("rule_id", "CDSCO_RULE"))[:100],
+                    module_domain=domain,
                     category=str(f_dict.get("category", "REGULATORY_COMPLIANCE"))[:100],
                     severity=str(f_dict.get("severity", "MAJOR"))[:50],
                     status="NEW",
@@ -489,6 +511,7 @@ async def ingest_file_bytes_async(
 
             db.add(AuditLog(
                 user_email="qa_analyst@adversiq.local",
+                module_domain=domain,
                 action="AI_DOCUMENT_VERIFICATION",
                 entity_name="Document",
                 entity_id=persisted_doc_id or file_hash[:16],
@@ -574,8 +597,12 @@ async def upload_document(
         document_type = payload.get("document_type", "COA")
         case_id = payload.get("case_id")
         jurisdiction = (payload.get("jurisdiction") or "CDSCO").strip().upper()
+        module_domain = payload.get("module_domain")
         return await run_serialized(
-            lambda: ingest_file_bytes_async(filename, contents, document_type, case_id, db, jurisdiction=jurisdiction)
+            lambda: ingest_file_bytes_async(
+                filename, contents, document_type, case_id, db,
+                jurisdiction=jurisdiction, module_domain=module_domain
+            )
         )
 
     # Support multipart/form-data
@@ -588,6 +615,7 @@ async def upload_document(
     case_id = None
     document_type = "AUTO"
     jurisdiction = "CDSCO"
+    module_domain = None
     filename = "uploaded_document.pdf"
     contents = b""
 
@@ -601,25 +629,33 @@ async def upload_document(
             document_type = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip() or "AUTO"
         elif field_name == "jurisdiction":
             jurisdiction = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip().upper() or "CDSCO"
+        elif field_name == "module_domain":
+            module_domain = (part.get_payload(decode=True) or b"").decode("utf-8", errors="ignore").strip().upper() or None
         elif field_name == "file":
             filename = part.get_filename() or "uploaded_document.pdf"
             contents = part.get_payload(decode=True) or b""
 
     return await run_serialized(
-        lambda: ingest_file_bytes_async(filename, contents, document_type, case_id, db, jurisdiction=jurisdiction)
+        lambda: ingest_file_bytes_async(
+            filename, contents, document_type, case_id, db,
+            jurisdiction=jurisdiction, module_domain=module_domain
+        )
     )
 
 @router.get("")
-def list_documents(case_id: str = None, db: Session = Depends(get_db)):
+def list_documents(case_id: str = None, module_domain: str = None, db: Session = Depends(get_db)):
     q = db.query(Document)
     if case_id:
         q = q.filter(Document.case_id == case_id)
+    if module_domain:
+        q = q.filter(Document.module_domain == _normalize_domain(module_domain))
     docs = q.order_by(Document.created_at.desc()).all()
     return [{
         "id": d.id,
         "case_id": d.case_id,
         "file_name": d.file_name,
         "document_type": d.document_type,
+        "module_domain": d.module_domain,
         "file_format": d.file_format,
         "sha256": d.file_hash_sha256,
         "processing_status": d.processing_status,

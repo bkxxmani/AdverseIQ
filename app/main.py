@@ -16,6 +16,31 @@ from app.api import cases, documents, regulatory, findings, audit, reports, anal
 # Initialize Database Schema
 Base.metadata.create_all(bind=engine)
 
+
+def ensure_module_domain_columns():
+    """Safely add module_domain column to existing SQLite tables if missing."""
+    from sqlalchemy import text
+    tables = ["verification_cases", "documents", "findings", "audit_logs"]
+    with engine.begin() as conn:
+        for tbl in tables:
+            cols = [row[1] for row in conn.execute(text(f"PRAGMA table_info({tbl})")).fetchall()]
+            if "module_domain" not in cols:
+                conn.execute(text(f"ALTER TABLE {tbl} ADD COLUMN module_domain VARCHAR(30) NOT NULL DEFAULT 'REGULATORY'"))
+                conn.execute(text(f"CREATE INDEX IF NOT EXISTS ix_{tbl}_module_domain ON {tbl}(module_domain)"))
+        # Backfill any existing batching documents & logs
+        conn.execute(text(
+            "UPDATE documents SET module_domain = 'BATCHING' "
+            "WHERE id IN (SELECT document_id FROM batch_module_documents)"
+        ))
+        conn.execute(text(
+            "UPDATE audit_logs SET module_domain = 'BATCHING' "
+            "WHERE entity_name IN ('BatchProductProject', 'BatchRegistration', 'BatchModuleDocument') "
+            "OR action LIKE 'BATCH_%'"
+        ))
+
+
+ensure_module_domain_columns()
+
 # Seed Regulatory Rules if table is empty
 def seed_regulatory_rules():
     db = SessionLocal()

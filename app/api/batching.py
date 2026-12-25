@@ -305,6 +305,7 @@ def create_project(req: BatchProjectCreate, db: Session = Depends(get_db), user:
     db.refresh(proj)
     db.add(AuditLog(
         user_email=user.get("email", "qa_analyst@adversiq.local"),
+        module_domain="BATCHING",
         action="CREATE_BATCH_PROJECT",
         entity_name="BatchProductProject",
         entity_id=proj.id,
@@ -334,6 +335,7 @@ def update_project_rules(project_id: str, req: BatchProjectRulesUpdate, db: Sess
     proj.custom_rules = new_rules
     db.add(AuditLog(
         user_email=user.get("email", "qa_analyst@adversiq.local"),
+        module_domain="BATCHING",
         action="UPDATE_BATCH_PROJECT_RULES",
         entity_name="BatchProductProject",
         entity_id=proj.id,
@@ -408,6 +410,7 @@ def register_batch(project_id: str, req: BatchRegistrationCreate, db: Session = 
 
     db.add(AuditLog(
         user_email=user.get("email", "qa_analyst@adversiq.local"),
+        module_domain="BATCHING",
         action="REGISTER_BATCH",
         entity_name="BatchRegistration",
         entity_id=batch.id,
@@ -454,6 +457,7 @@ async def upload_batch_module_document(
         case_id=None,
         db=db,
         jurisdiction="BATCH",
+        module_domain="BATCHING",
     )
 
     doc_id = ingest_res.get("document_id")
@@ -499,6 +503,7 @@ def update_batch_reconciliation(
     batch.reconciliation_data = new_rec
     db.add(AuditLog(
         user_email=user.get("email", "qa_analyst@adversiq.local"),
+        module_domain="BATCHING",
         action="UPDATE_BATCH_RECONCILIATION",
         entity_name="BatchRegistration",
         entity_id=batch.id,
@@ -571,6 +576,7 @@ def verify_batch_all_modules(batch_id: str, db: Session = Depends(get_db), user:
     batch.overall_status = result["overall_status"]
     db.add(AuditLog(
         user_email=user.get("email", "qa_analyst@adversiq.local"),
+        module_domain="BATCHING",
         action="RUN_TEN_MODULE_BATCH_VERIFICATION",
         entity_name="BatchRegistration",
         entity_id=batch.id,
@@ -634,6 +640,7 @@ def qa_dispose_batch(
     }
     db.add(AuditLog(
         user_email=user.get("email", "admin_regulatory_lead@adversiq.local"),
+        module_domain="BATCHING",
         action="QA_BATCH_DISPOSITION_ESIGN",
         entity_name="BatchRegistration",
         entity_id=batch.id,
