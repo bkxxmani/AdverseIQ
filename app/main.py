@@ -187,7 +187,10 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 @app.get("/config.js")
 def frontend_runtime_config():
     """Serves runtime API endpoint configuration without exposing any secrets."""
-    cfg = {"API_URL": PUBLIC_AI_API_URL.rstrip("/")}
+    api_url = PUBLIC_AI_API_URL.rstrip("/")
+    if os.environ.get("VERCEL") and "trycloudflare.com" in api_url and os.environ.get("FORCE_EXTERNAL_API_URL") != "true":
+        api_url = ""
+    cfg = {"API_URL": api_url}
     js = f"window.__ADVERSEIQ_CONFIG__ = {json.dumps(cfg)};"
     return Response(content=js, media_type="application/javascript")
 
