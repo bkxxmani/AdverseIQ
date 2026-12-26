@@ -9,8 +9,9 @@ from fastapi.responses import FileResponse, Response
 
 from app.config import ALLOWED_ORIGINS, PUBLIC_AI_API_URL
 from app.database import engine, Base, SessionLocal
-from app.models import RegulatoryRule
+from app.models import RegulatoryRule, UserAccount
 from app.engines.regulatory_engine import FDA_CDSCO_RULES
+from app.security import create_salted_password
 from app.api import cases, documents, regulatory, findings, audit, reports, analytical, admin_rules, gateway, suite, batching, cdsco, anda
 
 # Initialize Database Schema
@@ -37,6 +38,11 @@ def ensure_module_domain_columns():
             "WHERE entity_name IN ('BatchProductProject', 'BatchRegistration', 'BatchModuleDocument') "
             "OR action LIKE 'BATCH_%'"
         ))
+        audit_cols = [row[1] for row in conn.execute(text("PRAGMA table_info(audit_logs)")).fetchall()]
+        if "prev_hash" not in audit_cols:
+            conn.execute(text("ALTER TABLE audit_logs ADD COLUMN prev_hash VARCHAR(64)"))
+        if "row_hash" not in audit_cols:
+            conn.execute(text("ALTER TABLE audit_logs ADD COLUMN row_hash VARCHAR(64)"))
 
 
 ensure_module_domain_columns()
@@ -63,7 +69,70 @@ def seed_regulatory_rules():
     finally:
         db.close()
 
+
 seed_regulatory_rules()
+
+
+def seed_default_users():
+    db = SessionLocal()
+    try:
+        if db.query(UserAccount).count() == 0:
+            admin_pw = os.environ.get("ADVERSEIQ_ADMIN_PASSWORD", "admin123")
+            analyst_pw = os.environ.get("ADVERSEIQ_USER_PASSWORD", "analyst123")
+            s1, h1 = create_salted_password(admin_pw)
+            s2, h2 = create_salted_password(analyst_pw)
+            db.add(UserAccount(
+                username="admin",
+                email="admin_regulatory_lead@adversiq.local",
+                role="admin",
+                salt=s1,
+                password_hash=h1,
+            ))
+            db.add(UserAccount(
+                username="analyst",
+                email="qa_analyst@adversiq.local",
+                role="user",
+                salt=s2,
+                password_hash=h2,
+            ))
+            db.commit()
+    finally:
+        db.close()
+
+
+seed_default_users()
+
+seed_regulatory_rules()
+
+
+def seed_default_users():
+    db = SessionLocal()
+    try:
+        if db.query(UserAccount).count() == 0:
+            admin_pw = os.environ.get("ADVERSEIQ_ADMIN_PASSWORD", "admin123")
+            analyst_pw = os.environ.get("ADVERSEIQ_USER_PASSWORD", "analyst123")
+            s1, h1 = create_salted_password(admin_pw)
+            s2, h2 = create_salted_password(analyst_pw)
+            db.add(UserAccount(
+                username="admin",
+                email="admin_regulatory_lead@adversiq.local",
+                role="admin",
+                salt=s1,
+                password_hash=h1,
+            ))
+            db.add(UserAccount(
+                username="analyst",
+                email="qa_analyst@adversiq.local",
+                role="user",
+                salt=s2,
+                password_hash=h2,
+            ))
+            db.commit()
+    finally:
+        db.close()
+
+
+seed_default_users()
 
 app = FastAPI(
     title="AdversIQ Pro - Pharmaceutical Verification Platform",

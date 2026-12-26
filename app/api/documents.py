@@ -7,9 +7,10 @@ import hashlib
 import email
 import base64
 from fastapi import APIRouter, Request, Depends, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from sqlalchemy.orm import Session
 from app.config import UPLOAD_DIR, AI_MODEL, MAX_UPLOAD_BYTES
+from app.crypto import encrypt_bytes, decrypt_bytes
 from app.database import get_db
 from app.security import require_auth, check_rate_limit
 from app.engines.job_queue import run_serialized
@@ -84,11 +85,11 @@ async def ingest_file_bytes_async(
     file_hash = hashlib.sha256(contents).hexdigest()
     file_ext = filename.split(".")[-1].upper() if "." in filename else "PDF"
 
-    # Preserve original uploaded file in UPLOAD_DIR for ALCOA+ & Visual PDF/DOCX Viewer
+    # Preserve original uploaded file encrypted at rest (AES-256-GCM) in UPLOAD_DIR
     safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", os.path.basename(filename or "document.pdf"))
     preserved_path = UPLOAD_DIR / f"{file_hash[:12]}_{safe_name}"
     if not preserved_path.exists():
-        preserved_path.write_bytes(contents)
+        preserved_path.write_bytes(encrypt_bytes(contents))
 
     # Temporary file processing for extraction
     suffix = f".{file_ext.lower()}"
@@ -167,18 +168,8 @@ async def ingest_file_bytes_async(
     extraction_engine = extracted.get("extraction_engine", "deterministic")
     findings = []
 
-    # 1. AI RAG-Grounded Compliance Evaluation (when local/cloud LLM is active)
-    if extraction_engine == "ai_local_or_cloud":
-        ai_findings = await evaluate_compliance_with_ai(
-            filename=filename,
-            document_type=document_type,
-            jurisdiction=jur_upper,
-            extracted_data=extracted,
-            db=db
-        )
-        findings.extend(ai_findings)
-    else:
-        # Fallback: Deterministic Regulatory Rules
+    # 1. ALWAYS run 100% of Deterministic Regulatory Rules (never skipped when AI is online)
+    if True:
         active_rules = db.query(RegulatoryRule).filter(RegulatoryRule.is_active == True).all() if db else []
         if jur_upper == "CDSCO":
             scoped_rules = [
@@ -225,6 +216,17 @@ async def ingest_file_bytes_async(
                 "value_a": f"Missing: {', '.join(missing_list)}" if missing_list else "Requirement Not Met",
                 "value_b": f"Required by: {rf['authority']} {rf['regulation_code']}"
             })
+
+    # 2. Additive AI Proposal Audit (when local/cloud LLM is active)
+    if extraction_engine == "ai_local_or_cloud":
+        ai_findings = await evaluate_compliance_with_ai(
+            filename=filename,
+            document_type=document_type,
+            jurisdiction=jur_upper,
+            extracted_data=extracted,
+            db=db
+        )
+        findings.extend(ai_findings)
 
     # Deterministic HPLC assay & peak calculation breakdown (for HPLC reports & dossiers with HPLC data)
     calculation_breakdown = {"has_hplc": False, "has_tlc": False}
@@ -730,25 +732,40 @@ def download_document(document_id: str, db: Session = Depends(get_db)):
     doc = db.query(Document).filter(Document.id == document_id).first()
     if not doc or not os.path.exists(doc.file_path):
         raise HTTPException(status_code=404, detail="File not found")
-    return FileResponse(doc.file_path, filename=doc.file_name)
+    raw = decrypt_bytes(open(doc.file_path, "rb").read())
+    return Response(
+        content=raw,
+        media_type="application/octet-stream",
+        headers={"Content-Disposition": f'attachment; filename="{doc.file_name}"'},
+    )
 
 
 @router.get("/{document_id}/file")
 def view_document_inline(document_id: str, db: Session = Depends(get_db)):
-    """Serves the preserved PDF/document inline for the PDF.js visual red-box viewer."""
+    """Serves the decrypted PDF/document inline for the PDF.js visual red-box viewer."""
     doc = db.query(Document).filter(Document.id == document_id).first()
     if not doc or not doc.file_path or not os.path.exists(doc.file_path):
         raise HTTPException(status_code=404, detail="Preserved document file not found")
+    raw = decrypt_bytes(open(doc.file_path, "rb").read())
     media_type = "application/pdf" if doc.file_format.upper() == "PDF" else "application/octet-stream"
-    return FileResponse(doc.file_path, media_type=media_type, headers={"Content-Disposition": f'inline; filename="{doc.file_name}"'})
+    return Response(content=raw, media_type=media_type, headers={"Content-Disposition": f'inline; filename="{doc.file_name}"'})
 
 
 @router.get("/{document_id}/preview-html")
 def preview_document_html(document_id: str, db: Session = Depends(get_db)):
-    """Returns block-indexed HTML for Word (.docx) documents so errors highlight in red."""
+    """Decrypts preserved DOCX in memory and returns block-indexed HTML so errors highlight in red."""
     doc = db.query(Document).filter(Document.id == document_id).first()
     if not doc or not doc.file_path or not os.path.exists(doc.file_path):
         raise HTTPException(status_code=404, detail="Preserved document file not found")
     if doc.file_format.upper() != "DOCX":
         raise HTTPException(status_code=400, detail="HTML block preview is only supported for DOCX files.")
-    return {"document_id": doc.id, "file_name": doc.file_name, "html": render_docx_preview_html(doc.file_path)}
+    raw = decrypt_bytes(open(doc.file_path, "rb").read())
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".docx") as tmp:
+        tmp.write(raw)
+        tmp_path = tmp.name
+    try:
+        html_out = render_docx_preview_html(tmp_path)
+    finally:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+    return {"document_id": doc.id, "file_name": doc.file_name, "html": html_out}

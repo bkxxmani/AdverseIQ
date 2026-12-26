@@ -203,7 +203,37 @@ class AuditLog(Base):
     previous_value = Column(JSON, nullable=True)
     new_value = Column(JSON, nullable=True)
     justification_reason = Column(Text, nullable=True)
+    prev_hash = Column(String(64), nullable=True)
+    row_hash = Column(String(64), nullable=True)
     timestamp = Column(DateTime, default=datetime.utcnow)
+
+
+class UserAccount(Base):
+    __tablename__ = "user_accounts"
+
+    id = Column(String, primary_key=True, default=generate_uuid)
+    username = Column(String(100), unique=True, nullable=False, index=True)
+    email = Column(String(255), nullable=False)
+    role = Column(String(50), default="user")  # admin | user
+    salt = Column(String(64), nullable=False)
+    password_hash = Column(String(128), nullable=False)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class GMPMatrixItem(Base):
+    __tablename__ = "gmp_matrix_items"
+
+    id = Column(String, primary_key=True, default=generate_uuid)
+    requirement = Column(String(255), unique=True, nullable=False)
+    site = Column(String(150), default="Plant A")
+    sop = Column(String(150), default="-")
+    records = Column(String(255), default="-")
+    owner = Column(String(120), default="QA Lead")
+    due_date = Column(String(50), default="-")
+    evidence_ref = Column(String(255), nullable=True)
+    document_id = Column(String, nullable=True)
+    updated_at = Column(DateTime, default=datetime.utcnow)
 
 
 class BatchProductProject(Base):

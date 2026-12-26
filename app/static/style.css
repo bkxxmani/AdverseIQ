@@ -1573,3 +1573,16 @@ h1, h2, h3, h4, h5, h6 {
 .visual-error-card:hover {
   border-color: var(--accent-danger);
 }
+
+/* Enterprise Pharma Typography & Tabular Numeric Alignment */
+body {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+.font-mono, code, pre, .kpi-val {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace !important;
+  font-variant-numeric: tabular-nums;
+}
+.table td, .table th {
+  font-variant-numeric: tabular-nums;
+}

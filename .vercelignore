@@ -8,5 +8,11 @@ adversiq.db
 uploads/
 scratch/
 tests/
-*.jpg
+*.zip
+Rules/
+regulatory_library/
+scripts/
+.env
 .pytest_cache
+adversiq_platform_slide.jpg
+tunnel_url.txt

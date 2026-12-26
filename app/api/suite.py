@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import AuditLog, Document, ExtractedParameter, ChromatogramPeak, TLCRecord, Finding, VerificationCase
+from app.models import AuditLog, Document, ExtractedParameter, ChromatogramPeak, TLCRecord, Finding, VerificationCase, GMPMatrixItem
 from app.engines.suite_engines import (
     analyze_stability_oot,
     compare_validation_protocol_report,
@@ -142,37 +142,54 @@ def validation_compare(req: ValidationCompareRequest):
 
 
 @router.get("/gmp/matrix")
-def get_gmp_matrix():
-    return {"items": _gmp_matrix_state}
+def get_gmp_matrix(db: Session = Depends(get_db)):
+    rows = db.query(GMPMatrixItem).order_by(GMPMatrixItem.requirement.asc()).all()
+    if not rows:
+        for item in get_default_gmp_matrix():
+            db.add(GMPMatrixItem(**item))
+        db.commit()
+        rows = db.query(GMPMatrixItem).order_by(GMPMatrixItem.requirement.asc()).all()
+    return {
+        "items": [
+            {
+                "requirement": r.requirement,
+                "site": r.site,
+                "sop": r.sop,
+                "records": r.records,
+                "owner": r.owner,
+                "due_date": r.due_date,
+                "evidence_ref": r.evidence_ref,
+                "document_id": r.document_id,
+            }
+            for r in rows
+        ]
+    }
 
 
 @router.post("/gmp/matrix")
 def update_gmp_item(item: GMPUpdateItem, db: Session = Depends(get_db), user: dict = Depends(require_auth)):
     payload = item.model_dump()
-    for existing in _gmp_matrix_state:
-        if existing["requirement"].lower() == item.requirement.lower():
-            existing.update(payload)
-            db.add(AuditLog(
-                user_email=user.get("sub", "qa_analyst@adversiq.local"),
-                action="GMP_MATRIX_UPDATE",
-                entity_name="GMPMatrix",
-                entity_id=item.requirement[:64],
-                new_value=payload,
-                justification_reason=item.evidence_ref or "Evidence-linked GMP matrix update",
-            ))
-            db.commit()
-            return {"status": "updated", "items": _gmp_matrix_state}
-    _gmp_matrix_state.append(payload)
+    existing = db.query(GMPMatrixItem).filter(GMPMatrixItem.requirement.ilike(item.requirement)).first()
+    if existing:
+        for k, v in payload.items():
+            setattr(existing, k, v)
+        action = "GMP_MATRIX_UPDATE"
+        reason = item.evidence_ref or "Evidence-linked GMP matrix update"
+    else:
+        db.add(GMPMatrixItem(**payload))
+        action = "GMP_MATRIX_ADD"
+        reason = item.evidence_ref or "Evidence-linked GMP matrix item added"
+
     db.add(AuditLog(
         user_email=user.get("sub", "qa_analyst@adversiq.local"),
-        action="GMP_MATRIX_ADD",
+        action=action,
         entity_name="GMPMatrix",
         entity_id=item.requirement[:64],
         new_value=payload,
-        justification_reason=item.evidence_ref or "Evidence-linked GMP matrix item added",
+        justification_reason=reason,
     ))
     db.commit()
-    return {"status": "added", "items": _gmp_matrix_state}
+    return {"status": "updated" if existing else "added", "items": get_gmp_matrix(db)["items"]}
 
 
 @router.get("/integrity/versions")
