@@ -262,10 +262,16 @@ def attach_visual_locations(
 def _default_rectification(finding: Dict[str, Any]) -> str:
     cat = str(finding.get("category", "")).upper()
     desc = str(finding.get("description", "")).lower()
-    if "missing" in cat or "missing" in desc:
-        return "Locate or obtain the missing mandatory record/signature, re-issue the controlled document, and re-verify."
-    if "calculation" in cat or "assay" in desc or "rf" in desc:
-        return "Recalculate analytical values from raw instrument integration data and initiate an OOS/laboratory investigation if out of specification."
-    if "suitability" in cat or "tailing" in desc or "plates" in desc:
-        return "Re-equilibrate the chromatographic column, perform fresh system suitability injections, and verify USP/IP limits before sample analysis."
-    return "Review the flagged discrepancy with QA/QC, attach supporting raw evidence, and document CAPA/justification before disposition."
+    val_a = str(finding.get("value_a", "")).strip()
+    title = str(finding.get("title", "")).strip()
+
+    if "missing" in cat.lower() or "missing" in desc or val_a.lower().startswith("missing:"):
+        fields = val_a.replace("Missing:", "").strip() or title.replace("Missing", "").strip() or "required information"
+        return f"Add the missing {fields} to your document, save the updated file, and upload it again."
+    if "out of specification" in desc or "monograph" in cat.lower() or "boundary" in cat.lower():
+        return "This test result is outside the allowed limit. Double-check the lab calculation and sample data, and hold the batch for QA review."
+    if "calculation" in cat.lower() or "assay" in desc or "rf" in desc:
+        return "The reported number does not match the recalculated formula. Re-check the input weights/areas or distances and correct the report."
+    if "suitability" in cat.lower() or "tailing" in desc or "plates" in desc:
+        return "The instrument check failed quality limits. Re-run the standard injections on a properly equilibrated column and attach the new report."
+    return "Check the highlighted item in your document, correct the value or attach the missing page, and re-upload."
