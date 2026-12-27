@@ -130,8 +130,8 @@ def test_ai_explainer_grounding():
         explanations=[
             FindingExplanationItem(
                 index=0,
+                clean_title="HPLC Assay Calculation Mismatch",
                 why_error_occurred="Reported 99.0% does not match recalculated 94.5% from peak areas.",
-                regulatory_impact="Blocks batch release under Schedule M Sec 15.",
                 step_by_step_rectification="Verify standard/sample weights and initiate OOS investigation.",
             )
         ],
@@ -139,5 +139,6 @@ def test_ai_explainer_grounding():
     out, summary = _apply_explanations(raw, batch)
     assert summary == "Assay calculation deviated by 4.5%."
     assert out[0]["ai_explained"] is True
+    assert out[0]["title"] == "HPLC Assay Calculation Mismatch"
     assert "94.5%" in out[0]["reason"]
     assert "OOS investigation" in out[0]["rectification"]

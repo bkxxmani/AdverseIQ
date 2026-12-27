@@ -191,31 +191,40 @@ async def ingest_file_bytes_async(
             jurisdiction=jur_upper
         )
 
-        seen_keys = set()
+        seen_missing_fields = set()
+        seen_rule_sigs = set()
         for rf in raw_findings:
-            dedup_sig = (rf["rule_id"], tuple(sorted(rf.get("missing_fields", []))))
-            if dedup_sig in seen_keys:
-                continue
-            seen_keys.add(dedup_sig)
-
             missing_list = rf.get("missing_fields", [])
+            if missing_list:
+                new_missing = [m for m in missing_list if m not in seen_missing_fields]
+                if not new_missing:
+                    continue
+                seen_missing_fields.update(new_missing)
+                missing_list = new_missing
+            else:
+                dedup_sig = (rf["rule_id"], rf.get("description", "")[:80])
+                if dedup_sig in seen_rule_sigs:
+                    continue
+                seen_rule_sigs.add(dedup_sig)
+
+            clean_fields = ", ".join(m.replace("_", " ").title() for m in missing_list)
             reason_text = (
-                f"Fields [{', '.join(missing_list)}] were NOT detected in {filename}. "
-                f"These are mandatory under {rf['authority']} {rf['regulation_code']}."
+                f"Required {clean_fields} not found in {filename}."
             ) if missing_list else rf.get("description", "")
 
             findings.append({
                 "rule_id": rf["rule_id"],
                 "category": rf.get("category", "REGULATORY_COMPLIANCE"),
                 "severity": rf["severity"],
-                "description": rf["description"],
+                "title": f"Missing {clean_fields}" if missing_list else rf.get("sub_index", "Compliance Issue"),
+                "description": reason_text,
                 "reason": reason_text,
-                "decision_impact": f"Non-conformance to {rf['authority']} regulatory guideline ({rf['regulation_code']}). Audit observation risk.",
+                "decision_impact": "",
                 "doc_a_name": filename,
                 "doc_a_page": 1,
                 "sub_index": rf.get("sub_index", "Mandatory Records Section"),
-                "value_a": f"Missing: {', '.join(missing_list)}" if missing_list else "Requirement Not Met",
-                "value_b": f"Required by: {rf['authority']} {rf['regulation_code']}"
+                "value_a": f"Missing: {clean_fields}" if missing_list else "Requirement Not Met",
+                "value_b": f"{rf['authority']} {rf['regulation_code']}"
             })
 
     # 2. Additive AI Proposal Audit (when local/cloud LLM is active)

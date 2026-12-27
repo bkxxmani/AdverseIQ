@@ -215,7 +215,7 @@ def format_single_diagnostic(finding: Any) -> Dict[str, Any]:
         "code": meta["code"],
         "level": meta["level"],
         "category": meta["category"],
-        "title": meta["title"],
+        "title": f_dict.get("title") or meta["title"],
         "location": loc_str,
         "location_detail": f_dict.get("location_detail") or f"Page {page_a}",
         "matched_text": f_dict.get("matched_text") or "",

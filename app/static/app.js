@@ -880,6 +880,8 @@ function renderCompilerDiagnostics(diagData) {
     } else {
       cards.innerHTML = list.map(d => {
         const isErr = d.level === "error";
+        const issueText = d.reason || d.description || "";
+        const fixText = d.rectification || d.impact || "";
         return `
           <div class="col-md-6">
             <div class="flash-error-card p-3 h-100" style="border-left: 4px solid ${isErr ? '#ef4444' : '#f59e0b'};">
@@ -887,10 +889,9 @@ function renderCompilerDiagnostics(diagData) {
                 <span class="badge ${isErr ? 'bg-red-lt text-red' : 'bg-yellow-lt text-yellow'} font-mono">${escapeHtml(d.code)} &bull; ${escapeHtml(d.category)}</span>
                 <span class="text-secondary font-mono" style="font-size:11px;">${escapeHtml(d.doc_a)} P.${d.page_a || 1}</span>
               </div>
-              <div class="fw-bold mb-1" style="font-size:14px;">${escapeHtml(d.title)}</div>
-              <div class="text-secondary mb-2" style="font-size:12px;">${escapeHtml(d.description)}</div>
-              ${d.reason ? `<div class="p-2 rounded mb-2" style="background:var(--bg-card-alt);font-size:12px;"><strong>Reason:</strong> ${escapeHtml(d.reason)}</div>` : ""}
-              <div class="text-secondary" style="font-size:11px;"><strong>Clause:</strong> ${escapeHtml(d.clause || "")}</div>
+              <div class="fw-bold mb-2" style="font-size:14px;">${escapeHtml(d.title)}</div>
+              ${issueText ? `<div class="p-2 rounded mb-2" style="background:var(--bg-card-alt);font-size:12px;"><strong>Error:</strong> ${escapeHtml(issueText)}</div>` : ""}
+              ${fixText ? `<div class="p-2 rounded" style="background:var(--accent-success-soft);color:var(--accent-success-text);font-size:12px;"><strong>How to Correct:</strong> ${escapeHtml(fixText)}</div>` : ""}
             </div>
           </div>
         `;
