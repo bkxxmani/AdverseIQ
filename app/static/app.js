@@ -906,7 +906,10 @@ function renderCalculationBreakdown(data) {
   if (!panel || !body) return;
 
   const cb = data.calculation_breakdown || {};
-  if (!cb.has_hplc && !cb.has_tlc) {
+  const paramsList = data.parameters || [];
+  const numericParams = paramsList.filter(p => p.normalized_numeric_value !== null && p.normalized_numeric_value !== undefined);
+
+  if (!cb.has_hplc && !cb.has_tlc && numericParams.length === 0) {
     panel.classList.add("hidden");
     return;
   }
@@ -989,22 +992,114 @@ function renderCalculationBreakdown(data) {
       </div>
     ` : "";
 
+    const suitTableHtml = peaks.length > 0 ? `
+      <div class="table-responsive mt-3">
+        <table class="table table-vcenter mb-0" style="font-size:12px;">
+          <thead><tr><th>Peak</th><th>RT (min)</th><th>Area</th><th>Plates (N &ge; 2000)</th><th>Tailing (T &le; 2.0)</th><th>Resolution (Rs &ge; 1.5)</th></tr></thead>
+          <tbody>
+            ${peaks.map(pk => {
+              const nOk = !pk.theoretical_plates || pk.theoretical_plates >= 2000;
+              const tOk = !pk.tailing_factor || pk.tailing_factor <= 2.0;
+              const rOk = !pk.resolution || pk.resolution === 0 || pk.resolution >= 1.5;
+              return `
+                <tr>
+                  <td class="fw-semibold">${escapeHtml(pk.peak_name || `Peak ${pk.peak_number}`)}</td>
+                  <td class="font-mono">${pk.retention_time ?? "-"}</td>
+                  <td class="font-mono">${(pk.peak_area || 0).toLocaleString()}</td>
+                  <td class="font-mono ${nOk ? 'text-success' : 'text-danger fw-bold'}">${pk.theoretical_plates ?? "-"} ${nOk ? "" : "(FAIL)"}</td>
+                  <td class="font-mono ${tOk ? 'text-success' : 'text-danger fw-bold'}">${pk.tailing_factor ?? "-"} ${tOk ? "" : "(FAIL)"}</td>
+                  <td class="font-mono ${rOk ? 'text-success' : 'text-danger fw-bold'}">${pk.resolution ?? "-"} ${rOk ? "" : "(FAIL)"}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    ` : "";
+
     html += `
       <div class="p-3 rounded mb-2" style="background:var(--bg-card-alt);border:1px solid var(--border-color);">
         ${stepsHtml || '<span class="text-secondary">Peak integration rows extracted.</span>'}
       </div>
       ${compareHtml}
       ${svgHtml}
+      ${suitTableHtml}
       ${inferenceHtml}
     `;
   }
 
   if (cb.has_tlc && Array.isArray(cb.tlc)) {
-    html += cb.tlc.map(t => `
-      <div class="p-2 rounded mt-2" style="background:var(--bg-card-alt);border:1px solid var(--border-color);font-size:12px;">
-        <strong>${escapeHtml(t.sample_id)}</strong>: <code>${escapeHtml(t.formula)}</code>
+    html += cb.tlc.map(t => {
+      const calcRf = Number(t.calculated_rf || 0);
+      const repRf = t.reported_rf !== null && t.reported_rf !== undefined ? Number(t.reported_rf) : null;
+      const deltaRf = repRf !== null ? Math.abs(calcRf - repRf).toFixed(4) : "0.0000";
+      const rfOk = repRf === null || Math.abs(calcRf - repRf) <= 0.01;
+      const frontY = 25;
+      const baseY = 175;
+      const plateH = baseY - frontY;
+      const spotY = Math.max(frontY, Math.min(baseY, baseY - calcRf * plateH));
+      const specTopY = baseY - 0.60 * plateH;
+      const specBotY = baseY - 0.50 * plateH;
+
+      return `
+        <div class="p-3 rounded mt-3" style="background:var(--bg-card-alt);border:1px solid var(--border-color);">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-bold text-uppercase" style="font-size:11px;">TLC Retardation Factor (Rf) &amp; Virtual Plate</span>
+            <span class="badge ${rfOk ? 'bg-green-lt text-green' : 'bg-red-lt text-red'} font-mono">Delta Rf: ${deltaRf}</span>
+          </div>
+          <div class="row g-3 align-items-center">
+            <div class="col-md-5 text-center">
+              <svg viewBox="0 0 220 200" style="max-height:190px;width:100%;">
+                <rect x="45" y="15" width="130" height="175" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+                <rect x="47" y="${specTopY}" width="126" height="${specBotY - specTopY}" fill="rgba(16,185,129,0.14)" />
+                <line x1="50" y1="${frontY}" x2="170" y2="${frontY}" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <text x="176" y="${frontY + 4}" font-size="9" fill="#0284c7" font-family="monospace">Front (${t.solvent_front_mm}mm)</text>
+                <line x1="50" y1="${baseY}" x2="170" y2="${baseY}" stroke="#64748b" stroke-width="1.5"/>
+                <text x="176" y="${baseY + 3}" font-size="9" fill="#64748b" font-family="monospace">Origin (0mm)</text>
+                <circle cx="110" cy="${spotY}" r="9" fill="${rfOk ? '#0f766e' : '#dc2626'}" fill-opacity="0.85"/>
+                <text x="110" y="${spotY - 13}" text-anchor="middle" font-size="10" font-family="monospace" fill="currentColor">Rf ${calcRf.toFixed(4)}</text>
+              </svg>
+            </div>
+            <div class="col-md-7">
+              <div class="p-2 rounded mb-2" style="background:var(--bg-card);border:1px solid var(--border-color);font-size:12px;">
+                <strong>${escapeHtml(t.sample_id || "TLC Sample")}</strong><br/>
+                <code style="font-size:12px;">${escapeHtml(t.formula)}</code>
+              </div>
+              <div class="row g-2">
+                <div class="col-4"><div class="p-2 rounded" style="background:var(--bg-card);border:1px solid var(--border-color);"><div class="text-secondary" style="font-size:10px;">Calculated Rf</div><div class="fw-bold font-mono text-indigo">${calcRf.toFixed(4)}</div></div></div>
+                <div class="col-4"><div class="p-2 rounded" style="background:var(--bg-card);border:1px solid var(--border-color);"><div class="text-secondary" style="font-size:10px;">Reported Rf</div><div class="fw-bold font-mono">${repRf !== null ? repRf.toFixed(4) : "N/A"}</div></div></div>
+                <div class="col-4"><div class="p-2 rounded" style="background:var(--bg-card);border:1px solid var(--border-color);"><div class="text-secondary" style="font-size:10px;">Delta</div><div class="fw-bold font-mono ${rfOk ? 'text-success' : 'text-danger'}">${deltaRf}</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  if (!cb.has_hplc && !cb.has_tlc && numericParams.length > 0) {
+    if (badge) {
+      badge.className = "badge bg-indigo-lt font-mono";
+      badge.textContent = `${numericParams.length} Numeric Fields`;
+    }
+    html += `
+      <div class="table-responsive">
+        <table class="table table-vcenter mb-0" style="font-size:12px;">
+          <thead><tr><th>Parameter</th><th>Raw Value</th><th>Normalized Numeric</th><th>Unit</th><th>Page</th></tr></thead>
+          <tbody>
+            ${numericParams.slice(0, 12).map(p => `
+              <tr>
+                <td class="fw-semibold">${escapeHtml(p.canonical_key)}</td>
+                <td>${escapeHtml(p.raw_value)}</td>
+                <td class="font-mono fw-bold text-indigo">${p.normalized_numeric_value}</td>
+                <td class="font-mono">${escapeHtml(p.unit || "-")}</td>
+                <td class="font-mono">P.${p.page_number || 1}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
       </div>
-    `).join("");
+    `;
   }
 
   body.innerHTML = html;
@@ -1937,6 +2032,74 @@ function renderBatchDossier(dash) {
   document.getElementById("rec-loss").value = rec.recorded_losses || "";
   document.getElementById("rec-summary-text").textContent = `Yield: ${rec.percentage_yield || 0}% | Unexplained: ${rec.unexplained_discrepancies || 0}`;
 
+  const yChart = document.getElementById("bd-yield-chart");
+  if (yChart) {
+    const theo = Number(rec.theoretical_yield || 0);
+    const act = Number(rec.actual_yield || 0);
+    const rej = Number(rec.rejected_quantity || 0);
+    const los = Number(rec.recorded_losses || 0);
+    const maxV = Math.max(theo, act, rej, los, 1);
+    const bars = [
+      { label: "Theoretical", val: theo, color: "#1d4ed8" },
+      { label: "Actual", val: act, color: "#059669" },
+      { label: "Rejected", val: rej, color: "#dc2626" },
+      { label: "Losses", val: los, color: "#d97706" },
+    ];
+    yChart.innerHTML = theo <= 0 ? "" : `
+      <svg viewBox="0 0 360 110" class="w-100 mt-2" style="max-height:110px;">
+        ${bars.map((b, i) => {
+          const bw = 54, gap = 28, x = 22 + i * (bw + gap);
+          const bh = Math.max(4, (b.val / maxV) * 65);
+          const y = 85 - bh;
+          return `
+            <rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="${b.color}" fill-opacity="0.85"/>
+            <text x="${x + bw / 2}" y="${y - 4}" text-anchor="middle" font-size="9" font-family="monospace" fill="currentColor">${b.val}</text>
+            <text x="${x + bw / 2}" y="100" text-anchor="middle" font-size="9" fill="#64748b">${b.label}</text>
+          `;
+        }).join("")}
+      </svg>
+    `;
+  }
+
+  const qaBox = document.getElementById("bd-qa-summary-body");
+  if (qaBox) {
+    const qa = dash.qa_assessment || {};
+    qaBox.innerHTML = `
+      <div><strong>Critical Unresolved:</strong> ${qa.critical_unresolved_findings ?? 0} &bull; <strong>Open Investigations:</strong> ${qa.open_investigations ?? 0} &bull; <strong>Missing Modules:</strong> ${(qa.missing_mandatory_documents || []).length}</div>
+      ${qa.authorized_qa_signatory ? `<div class="text-success mt-1">Signed by <strong>${escapeHtml(qa.authorized_qa_signatory)}</strong> (${escapeHtml(qa.signed_at || "")})</div>` : ""}
+    `;
+  }
+
+  const anaTbody = document.getElementById("bd-analytical-tbody");
+  if (anaTbody) {
+    const aList = dash.analytical_results || [];
+    anaTbody.innerHTML = aList.length === 0
+      ? `<tr><td colspan="4" class="text-center text-secondary py-2">No HPLC/TLC analytical results extracted yet.</td></tr>`
+      : aList.map(a => `
+          <tr>
+            <td><div class="fw-semibold">${escapeHtml(a.sample_id)}</div><div class="text-secondary" style="font-size:11px;">${escapeHtml(a.test_name)}</div></td>
+            <td class="font-mono">${escapeHtml(a.actual_result)}</td>
+            <td class="font-mono">${escapeHtml(a.system_suitability)}</td>
+            <td><span class="badge ${a.final_test_status === 'Passed' ? 'bg-green-lt text-green' : 'bg-red-lt text-red'}">${escapeHtml(a.final_test_status)}</span></td>
+          </tr>
+        `).join("");
+  }
+
+  const invTbody = document.getElementById("bd-investigations-tbody");
+  if (invTbody) {
+    const iList = dash.investigations || [];
+    invTbody.innerHTML = iList.length === 0
+      ? `<tr><td colspan="4" class="text-center text-secondary py-2">No open OOS/OOT/Deviations or CAPAs for this batch.</td></tr>`
+      : iList.map(i => `
+          <tr>
+            <td class="font-mono">${escapeHtml(i.event_type)}</td>
+            <td>${escapeHtml(i.title)}</td>
+            <td>${escapeHtml(i.responsible_person)}</td>
+            <td><span class="badge bg-amber-lt text-amber">${escapeHtml(i.investigation_status)}</span></td>
+          </tr>
+        `).join("");
+  }
+
   const fTbody = document.getElementById("bd-findings-tbody");
   if (fTbody) {
     const flist = dash.detailed_findings || [];
@@ -2116,6 +2279,35 @@ function renderCDSCODetail(d) {
       </tr>
     `).join("");
   }
+
+  const defTbody = document.getElementById("cd-deficiencies-tbody");
+  if (defTbody) {
+    const defs = d.deficiencies || [];
+    defTbody.innerHTML = defs.length === 0
+      ? `<tr><td colspan="4" class="text-center text-secondary py-2">0 deficiencies logged.</td></tr>`
+      : defs.map(x => `
+          <tr>
+            <td class="font-mono">${escapeHtml(x.module_code)}</td>
+            <td>${escapeHtml(x.deficiency_description)}</td>
+            <td><span class="badge bg-red-lt text-red">${escapeHtml(x.severity)}</span></td>
+            <td>${escapeHtml(x.recommended_action)}</td>
+          </tr>
+        `).join("");
+  }
+
+  const missTbody = document.getElementById("cd-missing-tbody");
+  if (missTbody) {
+    const miss = d.missing_register || [];
+    missTbody.innerHTML = miss.length === 0
+      ? `<tr><td colspan="3" class="text-center text-green py-2">All mandatory modules have evidence.</td></tr>`
+      : miss.map(m => `
+          <tr>
+            <td class="font-mono">${escapeHtml(m.module_code)}</td>
+            <td>${escapeHtml(m.missing_item)}</td>
+            <td class="text-secondary">${escapeHtml(m.regulation_ref)}</td>
+          </tr>
+        `).join("");
+  }
 }
 
 async function uploadCDSCOEvidence() {
@@ -2227,6 +2419,47 @@ function renderANDADetail(d) {
       </tr>
     `).join("");
   }
+
+  const defTbody = document.getElementById("an-deficiencies-tbody");
+  if (defTbody) {
+    const defs = d.deficiencies || [];
+    defTbody.innerHTML = defs.length === 0
+      ? `<tr><td colspan="4" class="text-center text-secondary py-2">0 ANDA deficiencies logged.</td></tr>`
+      : defs.map(x => `
+          <tr>
+            <td class="font-mono">${escapeHtml(x.module_code)}</td>
+            <td>${escapeHtml(x.description)}</td>
+            <td><span class="badge bg-red-lt text-red">${escapeHtml(x.severity)}</span></td>
+            <td>${escapeHtml(x.recommended_action)}</td>
+          </tr>
+        `).join("");
+  }
+
+  const missTbody = document.getElementById("an-missing-tbody");
+  if (missTbody) {
+    const miss = d.missing_register || [];
+    missTbody.innerHTML = miss.length === 0
+      ? `<tr><td colspan="3" class="text-center text-green py-2">All ANDA modules covered.</td></tr>`
+      : miss.map(m => `
+          <tr>
+            <td class="font-mono">${escapeHtml(m.module_code)}</td>
+            <td>${escapeHtml(m.missing_item)}</td>
+            <td class="text-secondary">${escapeHtml(m.binding_regulation)}</td>
+          </tr>
+        `).join("");
+  }
+}
+
+async function approveANDALegalReview() {
+  if (!_activeAndaId) return;
+  const note = prompt("Enter legal counsel review note for A03 Patent Certification:", "Patent certification verified by legal counsel.");
+  if (!note) return;
+  const res = await apiFetch(`${API_BASE}/anda/projects/${_activeAndaId}/legal-review`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ legal_review_status: "Legal Approved", counsel_note: note })
+  });
+  if (res.ok) renderANDADetail(await res.json());
 }
 
 async function uploadANDAModuleDoc() {
