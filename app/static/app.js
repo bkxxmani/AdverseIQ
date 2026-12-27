@@ -1269,10 +1269,6 @@ async function renderVisualEvidenceViewer(data) {
 
 function renderStatelessUploadResult(data) {
   if (!data) return;
-  const box = document.getElementById("consistency-results-container");
-  if (box && data.ai_summary) {
-    box.innerHTML = `<div class="alert alert-indigo mb-0"><strong>AI QA Narrative:</strong> ${escapeHtml(data.ai_summary)}</div>`;
-  }
   renderCompilerDiagnostics(data.compiler_diagnostics || data);
   renderVisualEvidenceViewer(data);
   renderCalculationBreakdown(data);
@@ -1332,9 +1328,10 @@ function renderStatelessUploadResult(data) {
 
   const box = document.getElementById("consistency-results-container");
   if (box) {
+    const aiNote = data.ai_summary ? `<div class="mt-2 pt-2 border-top"><strong>AI QA Narrative:</strong> ${escapeHtml(data.ai_summary)}</div>` : "";
     box.innerHTML = diags.length === 0
-      ? `<div class="alert alert-success mb-0">Compliant: 0 discrepancies detected in <strong>${escapeHtml(data.file_name)}</strong> under CDSCO / IP rules.</div>`
-      : `<div class="alert alert-danger mb-0"><strong>${diags.length}</strong> issue(s) flagged in <strong>${escapeHtml(data.file_name)}</strong>. See Error Cards below.</div>`;
+      ? `<div class="alert alert-success mb-0">Compliant: 0 discrepancies detected in <strong>${escapeHtml(data.file_name)}</strong> under CDSCO / IP rules.${aiNote}</div>`
+      : `<div class="alert alert-danger mb-0"><strong>${diags.length}</strong> issue(s) flagged in <strong>${escapeHtml(data.file_name)}</strong>. See Error Cards below.${aiNote}</div>`;
   }
 }
 
