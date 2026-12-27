@@ -40,7 +40,7 @@ def list_cases(module_domain: str = None, db: Session = Depends(get_db)):
     q = db.query(VerificationCase)
     if module_domain:
         md = module_domain.strip().upper()
-        md = "BATCHING" if md in ("BATCH", "BATCHING") else "REGULATORY"
+        md = "BATCHING" if md in ("BATCH", "BATCHING") else ("ANDA" if md == "ANDA" else "CDSCO")
         q = q.filter(VerificationCase.module_domain == md)
     cases = q.order_by(VerificationCase.created_at.desc()).all()
     results = []

@@ -28,16 +28,27 @@ def ensure_module_domain_columns():
             if "module_domain" not in cols:
                 conn.execute(text(f"ALTER TABLE {tbl} ADD COLUMN module_domain VARCHAR(30) NOT NULL DEFAULT 'REGULATORY'"))
                 conn.execute(text(f"CREATE INDEX IF NOT EXISTS ix_{tbl}_module_domain ON {tbl}(module_domain)"))
-        # Backfill any existing batching documents & logs
+        # Backfill strict 3-way domain split: BATCHING, ANDA, CDSCO
         conn.execute(text(
             "UPDATE documents SET module_domain = 'BATCHING' "
             "WHERE id IN (SELECT document_id FROM batch_module_documents)"
+        ))
+        conn.execute(text(
+            "UPDATE documents SET module_domain = 'ANDA' "
+            "WHERE id IN (SELECT document_id FROM anda_module_documents)"
         ))
         conn.execute(text(
             "UPDATE audit_logs SET module_domain = 'BATCHING' "
             "WHERE entity_name IN ('BatchProductProject', 'BatchRegistration', 'BatchModuleDocument') "
             "OR action LIKE 'BATCH_%'"
         ))
+        conn.execute(text(
+            "UPDATE audit_logs SET module_domain = 'ANDA' "
+            "WHERE entity_name IN ('ANDAProject', 'ANDAModuleDocument') "
+            "OR action LIKE '%ANDA%'"
+        ))
+        for tbl in tables:
+            conn.execute(text(f"UPDATE {tbl} SET module_domain = 'CDSCO' WHERE module_domain = 'REGULATORY'"))
         audit_cols = [row[1] for row in conn.execute(text("PRAGMA table_info(audit_logs)")).fetchall()]
         if "prev_hash" not in audit_cols:
             conn.execute(text("ALTER TABLE audit_logs ADD COLUMN prev_hash VARCHAR(64)"))

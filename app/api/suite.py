@@ -72,8 +72,10 @@ def _norm_domain(module_domain: Optional[str]) -> Optional[str]:
     md = module_domain.strip().upper()
     if md in ("BATCH", "BATCHING"):
         return "BATCHING"
-    if md in ("REGULATORY", "CDSCO", "ANDA"):
-        return "REGULATORY"
+    if md == "ANDA":
+        return "ANDA"
+    if md in ("REGULATORY", "CDSCO"):
+        return "CDSCO"
     return None
 
 

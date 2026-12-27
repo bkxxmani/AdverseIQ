@@ -58,12 +58,16 @@ def _normalize_domain(module_domain: str = None, jurisdiction: str = None) -> st
     md = (module_domain or "").strip().upper()
     if md in ("BATCH", "BATCHING"):
         return "BATCHING"
-    if md in ("REGULATORY", "CDSCO", "ANDA"):
-        return "REGULATORY"
+    if md == "ANDA":
+        return "ANDA"
+    if md in ("REGULATORY", "CDSCO"):
+        return "CDSCO"
     jur = (jurisdiction or "").strip().upper()
     if jur in ("BATCH", "BATCHING"):
         return "BATCHING"
-    return "REGULATORY"
+    if jur == "ANDA":
+        return "ANDA"
+    return "CDSCO"
 
 
 async def ingest_file_bytes_async(

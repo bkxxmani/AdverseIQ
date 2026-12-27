@@ -12,7 +12,10 @@ let lastUploadedDocType = "AUTO";
 let cachedCompilerRawOutput = "";
 
 function getActiveModuleDomain() {
-  return (ACTIVE_JURISDICTION || "").toUpperCase() === "BATCH" ? "BATCHING" : "REGULATORY";
+  const m = (ACTIVE_JURISDICTION || "").toUpperCase();
+  if (m === "BATCH" || m === "BATCHING") return "BATCHING";
+  if (m === "ANDA") return "ANDA";
+  return "CDSCO";
 }
 
 function escapeHtml(str) {
@@ -79,8 +82,11 @@ function applyModeBadge(mode) {
   const isAnda = m === "ANDA";
   document.getElementById("nav-reg-cdsco")?.classList.toggle("hidden", isAnda);
   document.getElementById("nav-reg-anda")?.classList.toggle("hidden", !isAnda);
+  document.getElementById("nav-reg-submissions")?.classList.toggle("hidden", isAnda);
+  document.getElementById("nav-reg-ip-rules")?.classList.toggle("hidden", isAnda);
   document.getElementById("qa-reg-cdsco")?.classList.toggle("hidden", isAnda);
   document.getElementById("qa-reg-anda")?.classList.toggle("hidden", !isAnda);
+  document.getElementById("active-batch-select")?.classList.toggle("hidden", domain !== "BATCHING");
 
   const modName = document.getElementById("sidebar-module-name");
   if (modName) {
@@ -136,12 +142,15 @@ function selectAppMode(mode) {
   applyModeBadge(ACTIVE_JURISDICTION);
 
   if (ACTIVE_JURISDICTION === "BATCH") {
-    switchSuiteView("view-batch-dashboard");
+    switchSuiteView("view-batch-mgmt");
     loadBatchesList().then(() => loadBatchWorkspace());
     loadBatchProjects();
+  } else if (ACTIVE_JURISDICTION === "ANDA") {
+    switchSuiteView("view-anda-suite");
+    loadANDAProjects();
   } else {
-    switchSuiteView("view-dashboard");
-    if (ACTIVE_JURISDICTION === "ANDA") loadANDAProjects();
+    switchSuiteView("view-cdsco-suite");
+    loadCDSCOAssessments();
   }
 }
 

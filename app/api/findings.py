@@ -16,7 +16,7 @@ def list_findings(case_id: str = None, severity: str = None, module_domain: str 
         q = q.filter(Finding.severity == severity)
     if module_domain:
         md = module_domain.strip().upper()
-        md = "BATCHING" if md in ("BATCH", "BATCHING") else "REGULATORY"
+        md = "BATCHING" if md in ("BATCH", "BATCHING") else ("ANDA" if md == "ANDA" else "CDSCO")
         q = q.filter(Finding.module_domain == md)
     return q.order_by(Finding.created_at.desc()).all()
 
@@ -33,7 +33,7 @@ def review_finding(finding_id: str, review_in: FindingReviewRequest, db: Session
 
     db.add(AuditLog(
         action="REVIEW_FINDING_DISPOSITION",
-        module_domain=finding.module_domain or "REGULATORY",
+        module_domain=finding.module_domain or "CDSCO",
         entity_name="Finding",
         entity_id=finding.id,
         previous_value={"status": old_status},

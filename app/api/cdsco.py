@@ -151,6 +151,7 @@ def create_cdsco_assessment(req: CDSCOAssessmentCreate, db: Session = Depends(ge
     db.refresh(a)
     db.add(AuditLog(
         user_email=user.get("email", "qa_analyst@adversiq.local"),
+        module_domain="CDSCO",
         action="CREATE_CDSCO_ASSESSMENT",
         entity_name="CDSCOAssessment",
         entity_id=a.id,
@@ -281,6 +282,7 @@ def verify_cdsco_all_modules(assessment_id: str, db: Session = Depends(get_db), 
     a.overall_status = eval_res["overall_status"]
     db.add(AuditLog(
         user_email=user.get("email", "qa_analyst@adversiq.local"),
+        module_domain="CDSCO",
         action="RUN_CDSCO_TEN_MODULE_VERIFY",
         entity_name="CDSCOAssessment",
         entity_id=a.id,

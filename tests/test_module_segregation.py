@@ -78,3 +78,36 @@ def test_regulatory_and_batching_complete_segregation():
     assert 'id="sidebar-nav-batching"' in html
     assert 'id="view-dashboard"' in html
     assert 'id="view-batch-dashboard"' in html
+
+
+def test_cdsco_and_anda_strict_segregation():
+    client = TestClient(app)
+    tok = create_access_token({"username": "analyst", "email": "qa_analyst@adversiq.local", "role": "user"})
+    headers = {"Authorization": f"Bearer {tok}"}
+
+    lot = f"LOT-CA-{uuid.uuid4().hex[:6].upper()}"
+    cdsco_csv = f"Product Name,Amoxicillin\nBatch Number,{lot}\nAssay,99.0%\n".encode("utf-8")
+    anda_csv = f"Product Name,Metformin\nBatch Number,{lot}\nAssay,99.5%\n".encode("utf-8")
+
+    r_cdsco = client.post(
+        "/api/v1/documents/upload",
+        headers=headers,
+        files={"file": (f"cdsco_{lot}.csv", cdsco_csv, "text/csv")},
+        data={"document_type": "COA", "jurisdiction": "CDSCO", "module_domain": "CDSCO"},
+    )
+    assert r_cdsco.status_code == 200
+    cdsco_doc_id = r_cdsco.json()["document_id"]
+
+    r_anda = client.post(
+        "/api/v1/documents/upload",
+        headers=headers,
+        files={"file": (f"anda_{lot}.csv", anda_csv, "text/csv")},
+        data={"document_type": "COA", "jurisdiction": "ANDA", "module_domain": "ANDA"},
+    )
+    assert r_anda.status_code == 200
+    anda_doc_id = r_anda.json()["document_id"]
+
+    cdsco_ids = {d["id"] for d in client.get("/api/v1/documents?module_domain=CDSCO", headers=headers).json()}
+    anda_ids = {d["id"] for d in client.get("/api/v1/documents?module_domain=ANDA", headers=headers).json()}
+    assert cdsco_doc_id in cdsco_ids and anda_doc_id not in cdsco_ids
+    assert anda_doc_id in anda_ids and cdsco_doc_id not in anda_ids

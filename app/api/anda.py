@@ -158,6 +158,7 @@ def create_anda_project(req: ANDAProjectCreate, db: Session = Depends(get_db), u
     db.refresh(p)
     db.add(AuditLog(
         user_email=user.get("email", "qa_analyst@adversiq.local"),
+        module_domain="ANDA",
         action="CREATE_ANDA_PROJECT",
         entity_name="ANDAProject",
         entity_id=p.id,
@@ -283,6 +284,7 @@ def verify_anda_all_modules(project_id: str, db: Session = Depends(get_db), user
     p.overall_status = eval_res["overall_status"]
     db.add(AuditLog(
         user_email=user.get("email", "qa_analyst@adversiq.local"),
+        module_domain="ANDA",
         action="RUN_ANDA_TEN_MODULE_VERIFY",
         entity_name="ANDAProject",
         entity_id=p.id,
