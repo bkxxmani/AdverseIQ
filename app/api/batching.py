@@ -20,6 +20,7 @@ from app.engines.batch_verification_engine import (
     compute_yield_reconciliation,
     run_ten_module_batch_evaluation,
 )
+from app.engines.ai_explainer import explain_findings_sync
 from app.models import (
     AuditLog,
     BatchModuleDocument,
@@ -572,6 +573,12 @@ def verify_batch_all_modules(batch_id: str, db: Session = Depends(get_db), user:
         reviewer_name=user.get("sub", "analyst"),
     )
 
+    explained_findings, ai_exec_summary = explain_findings_sync(
+        result["detailed_findings"],
+        domain="BATCHING",
+        context_snippet=f"Product: {batch.product_name}, Batch: {batch.batch_number}, Site: {batch.mfg_site or '-'}",
+    )
+
     batch.module_states = result["module_states"]
     batch.overall_status = result["overall_status"]
     db.add(AuditLog(
@@ -580,13 +587,14 @@ def verify_batch_all_modules(batch_id: str, db: Session = Depends(get_db), user:
         action="RUN_TEN_MODULE_BATCH_VERIFICATION",
         entity_name="BatchRegistration",
         entity_id=batch.id,
-        new_value={"overall_status": batch.overall_status, "findings": len(result["detailed_findings"])},
+        new_value={"overall_status": batch.overall_status, "findings": len(explained_findings)},
         justification_reason="Executed 10-module deterministic batch verification",
     ))
     db.commit()
 
     dashboard = _assemble_batch_dashboard(batch, db)
-    dashboard["detailed_findings"] = result["detailed_findings"] + dashboard["detailed_findings"]
+    dashboard["detailed_findings"] = explained_findings + dashboard["detailed_findings"]
+    dashboard["ai_summary"] = ai_exec_summary
     return dashboard
 
 

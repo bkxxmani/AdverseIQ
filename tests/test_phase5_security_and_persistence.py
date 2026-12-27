@@ -113,3 +113,31 @@ def test_db_users_gmp_persistence_and_hash_chained_audit():
     r = client.get("/api/v1/suite/gmp/matrix", headers=headers)
     assert r.status_code == 200
     assert any(i["requirement"] == "Schedule M Sec 11 Documentation Control" for i in r.json()["items"])
+
+
+def test_ai_explainer_grounding():
+    from app.engines.ai_explainer import FindingExplanationBatch, FindingExplanationItem, _apply_explanations
+
+    raw = [{
+        "rule_id": "RULE_HPLC_ASSAY_CALCULATION_DISCREPANCY",
+        "severity": "CRITICAL",
+        "description": "Assay mismatch",
+        "reason": "Static",
+        "rectification": "Static rect",
+    }]
+    batch = FindingExplanationBatch(
+        executive_summary="Assay calculation deviated by 4.5%.",
+        explanations=[
+            FindingExplanationItem(
+                index=0,
+                why_error_occurred="Reported 99.0% does not match recalculated 94.5% from peak areas.",
+                regulatory_impact="Blocks batch release under Schedule M Sec 15.",
+                step_by_step_rectification="Verify standard/sample weights and initiate OOS investigation.",
+            )
+        ],
+    )
+    out, summary = _apply_explanations(raw, batch)
+    assert summary == "Assay calculation deviated by 4.5%."
+    assert out[0]["ai_explained"] is True
+    assert "94.5%" in out[0]["reason"]
+    assert "OOS investigation" in out[0]["rectification"]

@@ -15,6 +15,7 @@ from app.engines.cdsco_engine import (
     evaluate_cdsco_ten_modules,
     init_cdsco_module_states,
 )
+from app.engines.ai_explainer import explain_findings_sync
 from app.models import AuditLog, CDSCOAssessment, CDSCOModuleEvidence
 from app.security import authenticate_user, require_admin, require_auth
 
@@ -270,6 +271,11 @@ def verify_cdsco_all_modules(assessment_id: str, db: Session = Depends(get_db), 
         not_applicable_justifications=a.not_applicable_justifications or {},
         open_quality_events=open_events,
     )
+    explained_defs, ai_exec_summary = explain_findings_sync(
+        eval_res["deficiencies"],
+        domain="CDSCO",
+        context_snippet=f"Application: {a.application_ref}, Company: {a.company_name}, Licence: {a.licence_number or '-'}",
+    )
     a.module_states = eval_res["module_states"]
     a.schedule_m_matrix = eval_res["schedule_m_matrix"]
     a.overall_status = eval_res["overall_status"]
@@ -278,11 +284,15 @@ def verify_cdsco_all_modules(assessment_id: str, db: Session = Depends(get_db), 
         action="RUN_CDSCO_TEN_MODULE_VERIFY",
         entity_name="CDSCOAssessment",
         entity_id=a.id,
-        new_value={"overall_status": a.overall_status, "deficiencies": len(eval_res["deficiencies"])},
+        new_value={"overall_status": a.overall_status, "deficiencies": len(explained_defs)},
         justification_reason="Executed 10-module CDSCO Schedule M & IP verification",
     ))
     db.commit()
-    return _assemble_cdsco_dashboard(a, db)
+    out = _assemble_cdsco_dashboard(a, db)
+    if explained_defs:
+        out["deficiencies"] = explained_defs
+    out["ai_summary"] = ai_exec_summary
+    return out
 
 
 @router.post("/assessments/{assessment_id}/approve")

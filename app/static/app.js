@@ -1269,6 +1269,10 @@ async function renderVisualEvidenceViewer(data) {
 
 function renderStatelessUploadResult(data) {
   if (!data) return;
+  const box = document.getElementById("consistency-results-container");
+  if (box && data.ai_summary) {
+    box.innerHTML = `<div class="alert alert-indigo mb-0"><strong>AI QA Narrative:</strong> ${escapeHtml(data.ai_summary)}</div>`;
+  }
   renderCompilerDiagnostics(data.compiler_diagnostics || data);
   renderVisualEvidenceViewer(data);
   renderCalculationBreakdown(data);
@@ -2066,6 +2070,7 @@ function renderBatchDossier(dash) {
     const qa = dash.qa_assessment || {};
     qaBox.innerHTML = `
       <div><strong>Critical Unresolved:</strong> ${qa.critical_unresolved_findings ?? 0} &bull; <strong>Open Investigations:</strong> ${qa.open_investigations ?? 0} &bull; <strong>Missing Modules:</strong> ${(qa.missing_mandatory_documents || []).length}</div>
+      ${dash.ai_summary ? `<div class="mt-1 text-indigo"><strong>AI QA Summary:</strong> ${escapeHtml(dash.ai_summary)}</div>` : ""}
       ${qa.authorized_qa_signatory ? `<div class="text-success mt-1">Signed by <strong>${escapeHtml(qa.authorized_qa_signatory)}</strong> (${escapeHtml(qa.signed_at || "")})</div>` : ""}
     `;
   }

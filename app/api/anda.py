@@ -15,6 +15,7 @@ from app.engines.anda_engine import (
     evaluate_anda_ten_modules,
     init_anda_module_states,
 )
+from app.engines.ai_explainer import explain_findings_sync
 from app.models import ANDAModuleDocument, ANDAProject, AuditLog
 from app.security import authenticate_user, require_admin, require_auth
 
@@ -273,6 +274,11 @@ def verify_anda_all_modules(project_id: str, db: Session = Depends(get_db), user
         raise HTTPException(status_code=404, detail="ANDA project not found")
     dash = _assemble_anda_dashboard(p, db)
     eval_res = evaluate_anda_ten_modules(dash["project"], dash["documents"])
+    explained_defs, ai_exec_summary = explain_findings_sync(
+        eval_res["deficiencies"],
+        domain="ANDA",
+        context_snippet=f"ANDA: {p.application_number}, Generic: {p.generic_product_name}, RLD: {p.rld_name or '-'}",
+    )
     p.module_states = eval_res["module_states"]
     p.overall_status = eval_res["overall_status"]
     db.add(AuditLog(
@@ -280,11 +286,15 @@ def verify_anda_all_modules(project_id: str, db: Session = Depends(get_db), user
         action="RUN_ANDA_TEN_MODULE_VERIFY",
         entity_name="ANDAProject",
         entity_id=p.id,
-        new_value={"overall_status": p.overall_status, "deficiencies": len(eval_res["deficiencies"])},
+        new_value={"overall_status": p.overall_status, "deficiencies": len(explained_defs)},
         justification_reason="Executed 10-module ANDA dossier readiness verification",
     ))
     db.commit()
-    return _assemble_anda_dashboard(p, db)
+    out = _assemble_anda_dashboard(p, db)
+    if explained_defs:
+        out["deficiencies"] = explained_defs
+    out["ai_summary"] = ai_exec_summary
+    return out
 
 
 @router.post("/projects/{project_id}/approve")

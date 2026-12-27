@@ -22,6 +22,7 @@ from app.engines.normalizer import normalize_field
 from app.engines.regulatory_engine import verify_document_against_regulatory_rules
 from app.engines.compiler_diagnostics import format_compiler_diagnostics
 from app.engines.rule_evaluator import attach_visual_locations
+from app.engines.ai_explainer import async_explain_findings
 from app.engines.ai_extractor import extract_pdf_with_ai_async
 from app.engines.ai_compliance_engine import evaluate_compliance_with_ai
 from app.engines.knowledge_base import get_knowledge_stats
@@ -388,6 +389,14 @@ async def ingest_file_bytes_async(
         raw_pages=extracted.get("raw_pages", []),
     )
 
+    # Enrich findings with grounded AI QA explanation & rectification when local/cloud LLM is online
+    raw_ctx = " ".join((pg.get("text") or "")[:300] for pg in (extracted.get("raw_pages") or [])[:3])
+    findings, ai_exec_summary = await async_explain_findings(
+        findings,
+        domain=jur_upper,
+        context_snippet=f"File: {filename} ({document_type}). {raw_ctx}",
+    )
+
     # Format into compiler diagnostics
     batch_title = filename.split(".")[0].upper()
     diag_report = format_compiler_diagnostics(findings, batch_id=batch_title)
@@ -554,6 +563,7 @@ async def ingest_file_bytes_async(
             "model": AI_MODEL if extraction_engine == "ai_local_or_cloud" else "deterministic",
             "knowledge_base": get_knowledge_stats()
         },
+        "ai_summary": ai_exec_summary,
         "compiler_diagnostics": diag_report,
         # Direct pass of diagnostic report fields
         "verdict": diag_report["verdict"],
