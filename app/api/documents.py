@@ -565,7 +565,6 @@ async def ingest_file_bytes_async(
         "jurisdiction": jur_upper,
         "sha256": file_hash,
         "page_count": extracted.get("page_count", 1),
-        "preview_html": extracted.get("preview_html"),
         "parameters": normalized_params_list,
         "peaks": peaks_list,
         "tlc_records": tlc_list,
@@ -752,43 +751,26 @@ def get_document_details(document_id: str, db: Session = Depends(get_db)):
 
 @router.get("/{document_id}/download")
 def download_document(document_id: str, db: Session = Depends(get_db)):
-    doc = db.query(Document).filter(Document.id == document_id).first()
-    if not doc or not os.path.exists(doc.file_path):
-        raise HTTPException(status_code=404, detail="File not found")
-    raw = decrypt_bytes(open(doc.file_path, "rb").read())
-    return Response(
-        content=raw,
-        media_type="application/octet-stream",
-        headers={"Content-Disposition": f'attachment; filename="{doc.file_name}"'},
+    """Source documents used for classification and findings are private and never downloadable."""
+    raise HTTPException(
+        status_code=403,
+        detail="Document download is disabled. Source documents are private.",
     )
 
 
 @router.get("/{document_id}/file")
 def view_document_inline(document_id: str, db: Session = Depends(get_db)):
-    """Serves the decrypted PDF/document inline for the PDF.js visual red-box viewer."""
-    doc = db.query(Document).filter(Document.id == document_id).first()
-    if not doc or not doc.file_path or not os.path.exists(doc.file_path):
-        raise HTTPException(status_code=404, detail="Preserved document file not found")
-    raw = decrypt_bytes(open(doc.file_path, "rb").read())
-    media_type = "application/pdf" if doc.file_format.upper() == "PDF" else "application/octet-stream"
-    return Response(content=raw, media_type=media_type, headers={"Content-Disposition": f'inline; filename="{doc.file_name}"'})
+    """Source documents used for classification and findings are private and never displayed."""
+    raise HTTPException(
+        status_code=403,
+        detail="Document display is disabled. Source documents are private.",
+    )
 
 
 @router.get("/{document_id}/preview-html")
 def preview_document_html(document_id: str, db: Session = Depends(get_db)):
-    """Decrypts preserved DOCX in memory and returns block-indexed HTML so errors highlight in red."""
-    doc = db.query(Document).filter(Document.id == document_id).first()
-    if not doc or not doc.file_path or not os.path.exists(doc.file_path):
-        raise HTTPException(status_code=404, detail="Preserved document file not found")
-    if doc.file_format.upper() != "DOCX":
-        raise HTTPException(status_code=400, detail="HTML block preview is only supported for DOCX files.")
-    raw = decrypt_bytes(open(doc.file_path, "rb").read())
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".docx") as tmp:
-        tmp.write(raw)
-        tmp_path = tmp.name
-    try:
-        html_out = render_docx_preview_html(tmp_path)
-    finally:
-        if os.path.exists(tmp_path):
-            os.remove(tmp_path)
-    return {"document_id": doc.id, "file_name": doc.file_name, "html": html_out}
+    """Source documents used for classification and findings are private and never previewed."""
+    raise HTTPException(
+        status_code=403,
+        detail="Document preview is disabled. Source documents are private.",
+    )

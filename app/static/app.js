@@ -1116,75 +1116,7 @@ function renderCalculationBreakdown(data) {
   panel.classList.remove("hidden");
 }
 
-let _visualPdfDoc = null;
-let _visualPdfPage = 1;
 let _visualDiags = [];
-
-async function renderVisualPdfPage(pageNum, highlightIdx = -1) {
-  if (!_visualPdfDoc) return;
-  const total = _visualPdfDoc.numPages || 1;
-  _visualPdfPage = Math.max(1, Math.min(total, pageNum));
-  const lbl = document.getElementById("visual-pdf-page-label");
-  if (lbl) lbl.textContent = `Page ${_visualPdfPage} / ${total}`;
-
-  const page = await _visualPdfDoc.getPage(_visualPdfPage);
-  const viewport = page.getViewport({ scale: 1.35 });
-  const canvas = document.getElementById("pdf-render-canvas");
-  const overlays = document.getElementById("pdf-red-overlays");
-  if (!canvas || !overlays) return;
-
-  canvas.width = viewport.width;
-  canvas.height = viewport.height;
-  const ctx = canvas.getContext("2d");
-  await page.render({ canvasContext: ctx, viewport }).promise;
-
-  overlays.innerHTML = "";
-  let fallbackSlot = 0;
-  let activeBox = null;
-  _visualDiags.forEach((d, idx) => {
-    const targetPage = Number(d.page_a || 1);
-    if (targetPage !== _visualPdfPage) return;
-
-    let [x0, y0, x1, y1] = Array.isArray(d.bbox) && d.bbox.length >= 4
-      ? d.bbox.map(Number)
-      : [0, 0, 0, 0];
-
-    if (!isFinite(x0) || !isFinite(y0) || !isFinite(x1) || !isFinite(y1) || x1 <= x0 || y1 <= y0) {
-      const top = Math.min(0.86, 0.04 + fallbackSlot * 0.055);
-      x0 = 0.04;
-      y0 = top;
-      x1 = 0.96;
-      y1 = top + 0.04;
-      fallbackSlot += 1;
-    }
-
-    const box = document.createElement("div");
-    const isActive = idx === highlightIdx;
-    box.className = "pdf-red-box" + (isActive ? " active-pulse" : "");
-    box.style.left = `${(Math.max(0, x0) * 100).toFixed(2)}%`;
-    box.style.top = `${(Math.max(0, y0) * 100).toFixed(2)}%`;
-    box.style.width = `${Math.max(6, (x1 - x0) * 100).toFixed(2)}%`;
-    box.style.height = `${Math.max(2.6, (y1 - y0) * 100).toFixed(2)}%`;
-    box.title = `#${idx + 1} ${d.title || ""}: ${d.reason || d.description || ""}`;
-    box.onclick = () => focusVisualFinding(idx);
-
-    const tag = document.createElement("span");
-    tag.className = "pdf-error-tag";
-    tag.textContent = `#${idx + 1} ${d.code || "ERR"}`;
-    box.appendChild(tag);
-
-    overlays.appendChild(box);
-    if (isActive) activeBox = box;
-  });
-
-  if (activeBox) {
-    activeBox.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-}
-
-function changeVisualPdfPage(delta) {
-  if (_visualPdfDoc) renderVisualPdfPage(_visualPdfPage + delta);
-}
 
 function focusVisualFinding(idx) {
   const d = _visualDiags[idx];
@@ -1192,36 +1124,19 @@ function focusVisualFinding(idx) {
   document.querySelectorAll("#visual-error-sidebar .visual-error-card").forEach((el, i) => {
     el.classList.toggle("active", i === idx);
   });
-  if (_visualPdfDoc) {
-    renderVisualPdfPage(d.page_a || 1, idx);
-  }
-  const docxWrap = document.getElementById("docx-preview-container");
-  if (docxWrap && !docxWrap.classList.contains("hidden") && d.block_id) {
-    docxWrap.querySelectorAll(".docx-block-error").forEach(el => el.style.boxShadow = "");
-    const target = docxWrap.querySelector(`[data-block-id="${CSS.escape(d.block_id)}"]`);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
-      target.style.boxShadow = "0 0 0 4px rgba(239, 68, 68, 0.4)";
-    }
-  }
 }
 
 async function renderVisualEvidenceViewer(data) {
   const panel = document.getElementById("visual-evidence-viewer-panel");
-  const pdfStage = document.getElementById("pdf-canvas-stage");
-  const docxWrap = document.getElementById("docx-preview-container");
-  const fallback = document.getElementById("visual-fallback-msg");
   const sidebar = document.getElementById("visual-error-sidebar");
   if (!panel || !sidebar) return;
 
   _visualDiags = (data.compiler_diagnostics && data.compiler_diagnostics.diagnostics) || data.diagnostics || [];
-  _visualPdfDoc = null;
 
   panel.classList.remove("hidden");
-  [pdfStage, docxWrap, fallback].forEach(el => el && el.classList.add("hidden"));
 
   sidebar.innerHTML = _visualDiags.length === 0
-    ? `<div class="alert alert-success mb-0">0 errors to highlight. Document passed visual inspection.</div>`
+    ? `<div class="alert alert-success mb-0">0 errors detected. Document passed inspection.</div>`
     : _visualDiags.map((d, idx) => `
         <div class="visual-error-card ${idx === 0 ? "active" : ""}" onclick="focusVisualFinding(${idx})">
           <div class="d-flex justify-content-between align-items-center mb-1">
@@ -1233,48 +1148,6 @@ async function renderVisualEvidenceViewer(data) {
           <div class="text-teal" style="font-size:12px;"><strong>Rectification:</strong> ${escapeHtml(d.rectification || "Review and attach missing evidence.")}</div>
         </div>
       `).join("");
-
-  const fmt = (data.file_format || (data.file_name || "").split(".").pop() || "").toUpperCase();
-  if (fmt === "PDF" && data.document_id && window.pdfjsLib) {
-    pdfStage.classList.remove("hidden");
-    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-    try {
-      const token = getAuthToken();
-      const resp = await fetch(`${API_BASE}/documents/${data.document_id}/file`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {}
-      });
-      if (!resp.ok) throw new Error("PDF stream unavailable");
-      const buf = await resp.arrayBuffer();
-      _visualPdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
-      const firstErrPage = _visualDiags.length > 0 ? (_visualDiags[0].page_a || 1) : 1;
-      await renderVisualPdfPage(firstErrPage, _visualDiags.length > 0 ? 0 : -1);
-    } catch (e) {
-      pdfStage.classList.add("hidden");
-      if (fallback) {
-        fallback.textContent = `Could not render PDF preview: ${e.message}`;
-        fallback.classList.remove("hidden");
-      }
-    }
-  } else if (fmt === "DOCX" && (data.preview_html || data.document_id)) {
-    docxWrap.classList.remove("hidden");
-    let htmlStr = data.preview_html || "";
-    if (!htmlStr && data.document_id) {
-      const r = await apiFetch(`${API_BASE}/documents/${data.document_id}/preview-html`);
-      if (r.ok) {
-        const j = await r.json();
-        htmlStr = j.html || "";
-      }
-    }
-    docxWrap.innerHTML = htmlStr || "<div class='text-secondary'>Empty Word document.</div>";
-    _visualDiags.forEach(d => {
-      if (d.block_id) {
-        const blk = docxWrap.querySelector(`[data-block-id="${CSS.escape(d.block_id)}"]`);
-        if (blk) blk.classList.add("docx-block-error");
-      }
-    });
-  } else if (fallback) {
-    fallback.classList.remove("hidden");
-  }
 }
 
 function renderStatelessUploadResult(data) {
@@ -1683,8 +1556,7 @@ async function searchIpRules() {
               </div>
             </div>
             <div class="fw-bold mb-1" style="font-size:13px;">${escapeHtml(r.title)}</div>
-            <div class="text-secondary mb-1" style="font-size:12px;">${escapeHtml(r.requirement)}</div>
-            <div class="text-muted font-mono mb-2" style="font-size:10px;">Source: ${escapeHtml(r.source_file || "CDSCO")} | ${escapeHtml(r.clause_citation || "")}</div>
+            <div class="text-secondary mb-2" style="font-size:12px;">${escapeHtml(r.requirement)}</div>
             <div class="d-flex gap-2">
               <button type="button" class="btn btn-outline-success btn-sm py-0" onclick="reviewLearnedRuleItem('${escapeHtml(r.rule_id)}','APPROVED')">Approve</button>
               <button type="button" class="btn btn-outline-danger btn-sm py-0" onclick="reviewLearnedRuleItem('${escapeHtml(r.rule_id)}','REJECTED')">Reject</button>

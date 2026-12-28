@@ -112,14 +112,16 @@ def test_document_upload_and_visual_preview_endpoints():
         doc_id = data["document_id"]
         assert doc_id is not None
         assert data["file_format"] == "DOCX"
-        assert "preview_html" in data and data["preview_html"]
+        assert "preview_html" not in data
 
         prev_resp = client.get(f"/api/v1/documents/{doc_id}/preview-html", headers=headers)
-        assert prev_resp.status_code == 200
-        assert "TEST-DOCX-01" in prev_resp.json()["html"]
+        assert prev_resp.status_code == 403
 
         file_resp = client.get(f"/api/v1/documents/{doc_id}/file", headers=headers)
-        assert file_resp.status_code == 200
+        assert file_resp.status_code == 403
+
+        dl_resp = client.get(f"/api/v1/documents/{doc_id}/download", headers=headers)
+        assert dl_resp.status_code == 403
     finally:
         if os.path.exists(tmp_path):
             os.remove(tmp_path)

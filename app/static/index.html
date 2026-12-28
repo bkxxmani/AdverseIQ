@@ -431,33 +431,16 @@
             </div>
           </div>
 
-          <!-- VISUAL DOCUMENT & RED-ERROR INSPECTOR (PDF.JS + DOCX HTML) -->
+          <!-- FINDINGS & RECTIFICATION SUMMARY (SOURCE DOCUMENTS KEPT PRIVATE) -->
           <div id="visual-evidence-viewer-panel" class="suite-card mb-3 hidden">
             <div class="suite-card-header">
               <div>
-                <h3 class="suite-card-title"><i class="ti ti-file-alert text-red me-1"></i> Visual Error Inspector (Page Highlights &amp; Rectification)</h3>
-                <div class="text-secondary" style="font-size:11px;">Click any finding on the right to jump to the exact page/block highlighted in red</div>
-              </div>
-              <div class="d-flex align-items-center gap-2">
-                <button type="button" id="btn-pdf-prev" class="btn btn-sm btn-outline-secondary" onclick="changeVisualPdfPage(-1)">Prev</button>
-                <span id="visual-pdf-page-label" class="font-mono" style="font-size:12px;">Page 1 / 1</span>
-                <button type="button" id="btn-pdf-next" class="btn btn-sm btn-outline-secondary" onclick="changeVisualPdfPage(1)">Next</button>
+                <h3 class="suite-card-title"><i class="ti ti-file-alert text-red me-1"></i> Findings &amp; Rectification Summary</h3>
+                <div class="text-secondary" style="font-size:11px;">Source documents are kept private and are not displayed or downloadable. Review each finding and its rectification below.</div>
               </div>
             </div>
             <div class="suite-card-body">
-              <div class="visual-split-pane">
-                <div>
-                  <div id="pdf-canvas-stage" class="pdf-canvas-stage hidden">
-                    <div class="pdf-page-inner">
-                      <canvas id="pdf-render-canvas"></canvas>
-                      <div id="pdf-red-overlays"></div>
-                    </div>
-                  </div>
-                  <div id="docx-preview-container" class="docx-preview-surface hidden"></div>
-                  <div id="visual-fallback-msg" class="alert alert-secondary hidden mb-0">Visual preview is available for PDF and DOCX files.</div>
-                </div>
-                <div id="visual-error-sidebar" class="d-flex flex-column gap-2" style="max-height:680px; overflow-y:auto;"></div>
-              </div>
+              <div id="visual-error-sidebar" class="d-flex flex-column gap-2" style="max-height:680px; overflow-y:auto;"></div>
             </div>
           </div>
 

@@ -437,7 +437,10 @@ def get_book_chunks(
     offset: int = 0,
     db: Session = Depends(get_db)
 ):
-    book = db.query(RegulatoryBook).filter(RegulatoryBook.id == book_id).first()
+    raise HTTPException(
+        status_code=403,
+        detail="Regulatory source documents are private and cannot be displayed.",
+    )
     query = db.query(RuleChunk).filter(RuleChunk.book_id == book_id)
     if q:
         query = query.filter(RuleChunk.content_text.ilike(f"%{q}%"))

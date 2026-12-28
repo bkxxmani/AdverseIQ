@@ -54,8 +54,9 @@ def test_uploaded_file_encrypted_at_rest_and_decrypted_on_fetch():
             db.close()
 
         prev = client.get(f"/api/v1/documents/{doc_id}/preview-html", headers=headers)
-        assert prev.status_code == 200
-        assert "ENC-TEST-01" in prev.json()["html"]
+        assert prev.status_code == 403
+        dl = client.get(f"/api/v1/documents/{doc_id}/download", headers=headers)
+        assert dl.status_code == 403
     finally:
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
